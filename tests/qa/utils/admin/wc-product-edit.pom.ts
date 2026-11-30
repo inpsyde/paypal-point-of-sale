@@ -63,7 +63,7 @@ export class WcProductEditPage extends PostEditClassic {
 
 	update = async () => {
 		await this.publishPostButton().click();
-		await this.page.waitForLoadState( 'load' );
+		await expect( this.page.getByText( 'Product updated.' ) ).toBeVisible();
 	};
 
 	getProductIdFromUrl = (): number => {
