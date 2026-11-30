@@ -79,7 +79,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		try {
 			await wcProducts.assertSyncStatusColumnVisible();
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -98,7 +98,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				product.id
 			);
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -138,7 +138,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				posSimpleProductLifecycle.name
 			);
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -178,7 +178,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				posDeleteMeProduct.name
 			);
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -246,7 +246,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				posUpdatedProductName
 			);
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -303,7 +303,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				} )
 				.toBeUndefined();
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -391,7 +391,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				posTypeChangeProduct.name
 			);
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -539,7 +539,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				product.id
 			);
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -603,7 +603,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				)
 			);
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 			await requestUtils.rest( {
 				path: `/wc/v3/taxes/classes/${ taxClass.slug }`,
 				method: 'DELETE',
@@ -692,7 +692,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert no orphaned variant UUID mapping remains after the last variation is deleted'
 			).toBeNull();
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
@@ -731,7 +731,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert product with hidden catalog visibility does not exist in the PayPal POS product library'
 			).toBeUndefined();
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
@@ -797,7 +797,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert SKU is updated in the PayPal POS product library after a product update'
 			).toBe( posSkuOnUpdate );
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
@@ -836,7 +836,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert private product does not exist in the PayPal POS product library'
 			).toBeUndefined();
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
@@ -923,7 +923,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 			// The plugin persisted DISABLED while the currency mismatched and never re-enables
 			// it. Restore only after the currency, or the next admin request re-forces it.
 			await setPriceSyncStrategy( cli, originalPriceSyncStrategy );
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
