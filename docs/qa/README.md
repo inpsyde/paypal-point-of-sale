@@ -150,9 +150,9 @@ npm run e2e:test                 # or e2e:smoke / e2e:critical / e2e:regression
 
 ## Test Dependency Model
 
-A run always follows this order: plugin foundation → onboarding → connect to PayPal POS → product sync → stock sync → webhook → disconnect. PayPal POS is connected once and shared by the last three, rather than each reconnecting on its own.
+A run always follows this order: environment reset (opt-in) → WooCommerce store settings → plugin foundation → onboarding → connect to PayPal POS → product sync, stock sync and webhook → disconnect. The store is set up once, and PayPal POS is connected once and shared by product sync, stock sync and webhook. Playwright doesn't fix the order of these three, so none of them relies on another's state.
 
-Every test also sets up what it needs by itself (installs the plugin, connects to POS, etc., only if that isn't already done) — that's what makes `--no-deps` safe when you just want to run one test in isolation.
+With `--no-deps`, the product sync and stock sync specs still check once per worker that the plugin is active, PayPal POS is connected and the WooCommerce API keys work, and fix what isn't. The other store settings (site visibility, general settings, taxes) come only from the store setup, so on a fresh site run a full suite once, or `npx playwright test --project=setup:woocommerce`, before you use `--no-deps`.
 
 You'll always see one test show as skipped — that's `setup:env`'s destructive reset, which only runs when you explicitly call `npm run e2e:env:reset`.
 
