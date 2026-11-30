@@ -19,8 +19,13 @@ class PastSalesNoticeTest extends BrainMonkeyWpTestCase
         stubTranslationFunctions();
         when('esc_url')->returnArg();
         when('admin_url')->alias(static fn (string $path = ''): string => 'https://example.test/wp-admin/' . $path);
+        when('remove_query_arg')->alias(
+            static fn ($keys): string => $keys === ['action', '_wpnonce']
+                ? 'https://example.test/wp-admin/index.php'
+                : 'https://example.test/wp-admin/index.php?action=run_tool&_wpnonce=abc'
+        );
         when('add_query_arg')->alias(
-            static fn (string $key, string $value): string => 'https://example.test/wp-admin/index.php?' . $key . '=' . $value
+            static fn (string $key, string $value, string $base): string => $base . '?' . $key . '=' . $value
         );
         when('wp_nonce_url')->alias(
             static fn (string $url, string $action, string $name): string => $url . '&' . $name . '=nonce-for-' . $action
@@ -35,14 +40,6 @@ class PastSalesNoticeTest extends BrainMonkeyWpTestCase
         }
 
         return new PastSalesNotice($this->setupInfo->container(), $orderCreationEnabled);
-    }
-
-    private function rendered(PastSalesNotice $notice): string
-    {
-        ob_start();
-        $notice->render();
-
-        return (string) ob_get_clean();
     }
 
     private function currentScreenIs(?string $screenId): void
@@ -100,42 +97,41 @@ class PastSalesNoticeTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN a pending notice and a user who manages WooCommerce
+     * GIVEN a pending notice
      * WHEN the notice is rendered
      * THEN it links to the WooCommerce Tools page
      * AND Dismiss links to WooCommerce's hide-notice handler with its nonce
+     * AND the Dismiss link drops the current URL's action and nonce, so dismissing can't rerun a tool
      */
     public function testRenderShowsLinksToToolsAndWooCommerceDismiss(): void
     {
-        when('current_user_can')->justReturn(true);
-        $this->currentScreenIs('dashboard');
-
-        $output = $this->rendered($this->notice());
+        $markup = $this->notice()->render();
 
         self::assertStringContainsString(
             'href="https://example.test/wp-admin/admin.php?page=wc-status&tab=tools"',
-            $output
+            $markup
         );
         self::assertStringContainsString(
             'href="https://example.test/wp-admin/index.php?wc-hide-notice=' . PastSalesNotice::WOOCOMMERCE_NOTICE_NAME
             . '&_wc_notice_nonce=nonce-for-woocommerce_hide_notices_nonce"',
-            $output
+            $markup
         );
+        self::assertStringNotContainsString('_wpnonce=abc', $markup);
     }
 
     /**
-     * GIVEN a pending notice and a user who manages WooCommerce
-     * WHEN the notice is rendered on a screen that shows WooCommerce notices
-     * THEN the notice is output
+     * GIVEN a pending notice, order creation on and a user who manages WooCommerce
+     * WHEN the notice is asked whether it applies on a screen that shows WooCommerce notices
+     * THEN it accepts
      *
      * @dataProvider noticeScreens
      */
-    public function testRenderOutputsNoticeOnWooCommerceNoticeScreens(string $screenId): void
+    public function testAcceptsOnWooCommerceNoticeScreens(string $screenId): void
     {
         when('current_user_can')->justReturn(true);
         $this->currentScreenIs($screenId);
 
-        self::assertStringContainsString('notice-info', $this->rendered($this->notice()));
+        self::assertTrue($this->notice()->accepts('any-state'));
     }
 
     /**
@@ -151,14 +147,14 @@ class PastSalesNoticeTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN one of the render conditions is not met
-     * WHEN the notice is rendered
-     * THEN nothing is output
+     * GIVEN one of the display conditions is not met
+     * WHEN the notice is asked whether it applies
+     * THEN it does not accept
      * AND a pending notice stays pending
      *
-     * @dataProvider silentRenderStates
+     * @dataProvider rejectedStates
      */
-    public function testRenderOutputsNothing(
+    public function testRejectsWhenADisplayConditionIsNotMet(
         bool $pending,
         bool $orderCreationEnabled,
         bool $userCanManage,
@@ -170,14 +166,14 @@ class PastSalesNoticeTest extends BrainMonkeyWpTestCase
         $this->currentScreenIs($screenId);
         $notice = $this->notice($pending, $orderCreationEnabled);
 
-        self::assertSame('', $this->rendered($notice));
+        self::assertFalse($notice->accepts('any-state'));
         self::assertSame($pending, $notice->isPending());
     }
 
     /**
      * @return array<string, array{bool, bool, bool, ?string}>
      */
-    public function silentRenderStates(): array
+    public function rejectedStates(): array
     {
         return [
             'not pending' => [false, true, true, 'dashboard'],

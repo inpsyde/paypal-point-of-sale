@@ -1048,6 +1048,7 @@
             "require": {
                 "inpsyde/inpsyde-queue": "*",
                 "inpsyde/modularity": "^1.7",
+                "inpsyde/paypal-pos-notices": "*",
                 "inpsyde/paypal-pos-php-sdk": "*",
                 "inpsyde/paypal-pos-webhooks": "*"
             },

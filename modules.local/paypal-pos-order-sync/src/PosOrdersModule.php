@@ -52,7 +52,7 @@ class PosOrdersModule implements ServiceModule, ExtendingModule, ExecutableModul
         $sideEffects->preventStockChanges();
         add_action('current_screen', [OrderScreenPaymentMethod::class, 'register']);
         add_filter('wc_order_attribution_origin_label', [self::class, 'filterOriginLabel'], 10, 3);
-        // Runs before OrderSyncModule's priority-10 callback, which dismisses it.
+        // Marks the notice pending before OrderSyncModule's priority-10 dismissal, which needs the order-sync flag.
         add_action(
             'paypal-pos.onboarding.completed',
             static function () use ($container) {

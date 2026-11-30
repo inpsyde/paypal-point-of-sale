@@ -36,7 +36,7 @@ class BackfillTools
             'callback' => fn (): string => $this->startMessage(
                 fn (): bool => $this->startHistoryImport()
             ),
-            // Reload the tool list after running, so the status in 'desc' is current.
+            // The status in 'desc' changes after a run.
             'requires_refresh' => true,
         ];
         $tools['zettle_sync_missed_orders'] = [
@@ -47,7 +47,7 @@ class BackfillTools
                 'paypal-point-of-sale'
             ),
             'callback' => fn (): string => $this->startMessage(fn (): bool => $this->backfill->startMissed()),
-            // Also changes the status shown on the import tool.
+            // Also changes the import tool's status in 'desc'.
             'requires_refresh' => true,
         ];
 
@@ -60,7 +60,7 @@ class BackfillTools
             return false;
         }
 
-        // The notice only points to this import, so dismiss it once the import has started.
+        // The notice only points to this import, which has now started.
         $this->pastSalesNotice->dismiss();
 
         return true;

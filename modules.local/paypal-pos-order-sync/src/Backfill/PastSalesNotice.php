@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Syde\PayPal\PointOfSale\OrderSync\Backfill;
 
 use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
+use Syde\PayPal\PointOfSale\Notices\Notice\NoticeInterface;
 
 /**
- * Points merchants who onboarded with the order-sync flag off to the historical import. Shown
- * until dismissed or the import starts.
+ * Points merchants who onboarded with the order-sync flag off to the historical import.
  */
-class PastSalesNotice
+class PastSalesNotice implements NoticeInterface
 {
-    // Set by PosOrdersModule, which loads even with the order-sync flag off.
+    // Set by PosOrdersModule, which also loads with the order-sync flag off.
     public const PENDING_KEY = 'order_sync_past_sales_notice';
-    // Sent as wc-hide-notice; WooCommerce then fires woocommerce_hide_paypal_pos_past_sales_notice.
+    // WooCommerce fires woocommerce_hide_{name}_notice on dismiss.
     public const WOOCOMMERCE_NOTICE_NAME = 'paypal_pos_past_sales';
 
     private WritableContainerInterface $setupInfo;
@@ -39,22 +39,30 @@ class PastSalesNotice
         }
     }
 
-    public function render(): void
+    public function accepts(string $currentState): bool
     {
-        // Kept pending while order creation is off, so it shows once the merchant turns it on.
+        // Stays pending while order creation is off, so it shows once the merchant turns it on.
         if (!$this->orderCreationEnabled || !$this->isPending()) {
-            return;
-        }
-        if (!current_user_can('manage_woocommerce') || !$this->isShownOnCurrentScreen()) {
-            return;
+            return false;
         }
 
+        return current_user_can('manage_woocommerce') && $this->isShownOnCurrentScreen();
+    }
+
+    public function render(): string
+    {
         $toolsUrl = admin_url('admin.php?page=wc-status&tab=tools');
+        // WooCommerce doesn't redirect on dismiss: a kept action and _wpnonce would rerun that action.
         $dismissUrl = wp_nonce_url(
-            add_query_arg('wc-hide-notice', self::WOOCOMMERCE_NOTICE_NAME),
+            add_query_arg(
+                'wc-hide-notice',
+                self::WOOCOMMERCE_NOTICE_NAME,
+                remove_query_arg(['action', '_wpnonce'])
+            ),
             'woocommerce_hide_notices_nonce',
             '_wc_notice_nonce'
         );
+        ob_start();
         ?>
         <div class="notice notice-info">
             <p>
@@ -73,9 +81,10 @@ class PastSalesNotice
             </p>
         </div>
         <?php
+        return (string) ob_get_clean();
     }
 
-    // Where WooCommerce shows its own notices: its screens, the dashboard and Plugins.
+    // WooCommerce's notice screens, plus the dashboard and Plugins.
     private function isShownOnCurrentScreen(): bool
     {
         $screen = get_current_screen();

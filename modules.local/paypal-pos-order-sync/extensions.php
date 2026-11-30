@@ -36,6 +36,12 @@ return [
 
         return $items;
     },
+    'paypal-pos.notices.notification.notices' =>
+        static function (array $notices, ContainerInterface $container): array {
+            $notices[] = $container->get('paypal-pos.order-sync.past-sales-notice');
+
+            return $notices;
+        },
     'paypal-pos.webhook.handlers' => static function (array $handlers, ContainerInterface $container): array {
         $handlers[] = $container->get('paypal-pos.order-sync.purchase-created-handler');
 
