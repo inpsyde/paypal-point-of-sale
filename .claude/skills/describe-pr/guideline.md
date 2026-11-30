@@ -10,6 +10,8 @@ A reviewer skims, and the usual failure is a draft that is too long. Start with 
 
 A plain description of what the PR does, for a reviewer, in the imperative. No issue ID, no type prefix.
 
+One exception: a PR from a QA branch (`dev/qa/*`) starts with `[QA] `, so QA PRs stand out in the PR list.
+
 Example: `Limit product descriptions by UTF-8 bytes, not characters`.
 
 ## Changelog
