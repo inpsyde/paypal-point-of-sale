@@ -11,7 +11,7 @@ import type {
 } from '@inpsyde/playwright-utils/build';
 import type { PosSettingsPage } from '../admin';
 import { ensurePluginState } from './plugin.helper';
-import { ensureStoreConfigured } from './woocommerce.helper';
+import { ensureWooCommerceApiKeys } from './woocommerce.helper';
 import { e2ePlugins } from '../../resources';
 
 export type AnyCli = VipCli | SshCli | WpEnvCli | LocalhostCli | DdevCli;
@@ -122,6 +122,22 @@ export async function ensurePosConnected(
 	await posSettings.connect( apiKey, cli );
 }
 
+let posReadyInWorker = false;
+
+/**
+ * Cheap guard for `--no-deps` runs: makes sure the WooCommerce API keys work, the
+ * plugin is active, PayPal POS is connected and price sync is enabled. A full run
+ * already did this in the setup projects, so it runs once per worker; a failed test
+ * starts a new worker, which checks again. The other store settings come from
+ * setup:woocommerce only.
+ * @param fixtures
+ * @param fixtures.requestUtils
+ * @param fixtures.plugins
+ * @param fixtures.wooCommerceUtils
+ * @param fixtures.wooCommerceApi
+ * @param fixtures.posSettings
+ * @param fixtures.cli
+ */
 export async function ensurePosTestReady( fixtures: {
 	requestUtils: RequestUtils;
 	plugins: Plugins;
@@ -130,15 +146,22 @@ export async function ensurePosTestReady( fixtures: {
 	posSettings: PosSettingsPage;
 	cli: AnyCli;
 } ): Promise< void > {
+	if ( posReadyInWorker ) {
+		return;
+	}
+
+	// Each worker starts with the API keys from the main process, which may be stale
+	// when setup:woocommerce created new ones in its own worker.
+	await ensureWooCommerceApiKeys(
+		fixtures.wooCommerceUtils,
+		fixtures.wooCommerceApi
+	);
 	await ensurePluginState(
 		fixtures.requestUtils,
 		fixtures.plugins,
 		e2ePlugins.paypalPos
 	);
-	await ensureStoreConfigured(
-		fixtures.wooCommerceUtils,
-		fixtures.wooCommerceApi
-	);
 	await ensurePosConnected( fixtures.posSettings, fixtures.cli );
 	await ensurePriceSyncEnabled( fixtures.cli );
+	posReadyInWorker = true;
 }

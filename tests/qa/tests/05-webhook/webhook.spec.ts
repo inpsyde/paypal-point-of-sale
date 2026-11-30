@@ -13,6 +13,13 @@ const WEBHOOK_ENDPOINT = '/wp-json/zettle/v1/webhook/listen';
 const CLIENT_ID = 'de149dc7-44b5-4390-ab64-88e301771f06';
 
 test.describe( 'Webhooks', () => {
+	// Skip before the beforeEach disconnects the store, so a skipped run leaves the
+	// connection for the other shards.
+	test.skip(
+		! canReceiveWebhooks(),
+		'WP_BASE_URL is not publicly reachable (no ngrok) — webhook registration cannot succeed'
+	);
+
 	test.beforeEach( async ( { requestUtils, plugins, cli } ) => {
 		await ensurePluginState( requestUtils, plugins, e2ePlugins.paypalPos );
 		await resetOnboarding( cli );
@@ -26,11 +33,6 @@ test.describe( 'Webhooks', () => {
 		test.setTimeout( 5 * 60_000 );
 
 		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
-
-		test.skip(
-			! canReceiveWebhooks(),
-			'WP_BASE_URL is not publicly reachable (no ngrok) — webhook registration cannot succeed'
-		);
 
 		await posSettings.connect( apiKey, cli );
 
