@@ -9,12 +9,6 @@ export const posColumnTestProduct: CreateProductData = {
 	regular_price: '5.00',
 };
 
-export const posDraftProduct: CreateProductData = {
-	name: uniqueValue( 'POS-573 Draft Product' ),
-	status: 'draft',
-	regular_price: '9.99',
-};
-
 export const posSimpleProductLifecycle: StockManagedProductData = {
 	name: uniqueValue( 'POS-581 Simple Product' ),
 	regular_price: '19.99',
@@ -57,13 +51,6 @@ export const posShirtVariableProduct: VariableAttributeProductData = {
 	],
 };
 
-export const posNoTaxRateProduct: CreateProductData = {
-	name: uniqueValue( 'POS-650 No Tax Rate' ),
-	regular_price: '15.00',
-};
-
-export const posNoRatesTaxClassName = uniqueValue( 'POS-650 No Rates' );
-
 export const posLastVariationProduct: VariableAttributeProductData = {
 	name: uniqueValue( 'POS-662 Last Variation' ),
 	type: 'variable',
@@ -77,12 +64,6 @@ export const posLastVariationProduct: VariableAttributeProductData = {
 	],
 };
 
-export const posHiddenCatalogProduct: CreateProductData = {
-	name: uniqueValue( 'POS-651 Hidden Catalog Visibility' ),
-	regular_price: '10.00',
-	catalog_visibility: 'hidden',
-};
-
 export const posSkuOnCreate = uniqueValue( 'WC-SKU-0001', '-' );
 export const posSkuOnUpdate = uniqueValue( 'WC-SKU-0002', '-' );
 
@@ -90,12 +71,6 @@ export const posSkuSyncProduct: CreateProductData = {
 	name: uniqueValue( 'POS-664 SKU Sync Product' ),
 	regular_price: '12.00',
 	sku: posSkuOnCreate,
-};
-
-export const posPrivateProduct: CreateProductData = {
-	name: uniqueValue( 'POS-665 Private Product' ),
-	regular_price: '10.00',
-	status: 'private',
 };
 
 export const posCurrencyMismatchProduct: CreateProductData = {
