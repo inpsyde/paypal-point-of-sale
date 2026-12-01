@@ -1,4 +1,5 @@
-import { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext, APIResponse } from '@playwright/test';
+import { runCleanup } from '../helpers/cleanup.helper';
 
 export type ZettleWebhookSubscription = {
 	uuid: string;
@@ -58,7 +59,13 @@ export class ZettleApiClient {
 				},
 			}
 		);
+		await this.assertOk( response, 'POST token' );
 		const body = await response.json();
+		if ( ! body.access_token ) {
+			throw new Error(
+				'ZettleApiClient: the token response has no access_token'
+			);
+		}
 		return body.access_token;
 	}
 
@@ -69,6 +76,7 @@ export class ZettleApiClient {
 			'https://products.izettle.com/organizations/self/products/v2',
 			{ headers: await this.authHeaders() }
 		);
+		await this.assertOk( response, 'GET products' );
 		return response.json();
 	}
 
@@ -84,19 +92,19 @@ export class ZettleApiClient {
 		if ( response.status() === 404 ) {
 			return undefined;
 		}
-		if ( ! response.ok() ) {
-			throw new Error(
-				`ZettleApiClient: GET product ${ uuid } failed with ${ response.status() }: ${ await response.text() }`
-			);
-		}
+		await this.assertOk( response, `GET product ${ uuid }` );
 		return response.json();
 	}
 
 	async deleteProduct( uuid: string ): Promise< void > {
-		await this.request.delete(
+		const response = await this.request.delete(
 			`https://products.izettle.com/organizations/self/products/${ uuid }`,
 			{ headers: await this.authHeaders() }
 		);
+		// 404: the product is already gone, which is what the caller wants.
+		if ( response.status() !== 404 ) {
+			await this.assertOk( response, `DELETE product ${ uuid }` );
+		}
 	}
 
 	// Only for products that never synced, so they have no UUID; use getProduct() otherwise.
@@ -114,10 +122,12 @@ export class ZettleApiClient {
 	 * @param name
 	 */
 	async deleteProductByName( name: string ): Promise< void > {
-		const found = await this.findProductByName( name );
-		if ( found?.uuid ) {
-			await this.deleteProduct( found.uuid );
-		}
+		await runCleanup( `PayPal POS product "${ name }"`, async () => {
+			const found = await this.findProductByName( name );
+			if ( found?.uuid ) {
+				await this.deleteProduct( found.uuid );
+			}
+		} );
 	}
 
 	// ── Inventory ─────────────────────────────────────────────────────────────
@@ -139,11 +149,10 @@ export class ZettleApiClient {
 		if ( response.status() === 404 ) {
 			return [];
 		}
-		if ( ! response.ok() ) {
-			throw new Error(
-				`ZettleApiClient: GET stock of product ${ productUuid } failed with ${ response.status() }: ${ await response.text() }`
-			);
-		}
+		await this.assertOk(
+			response,
+			`GET stock of product ${ productUuid }`
+		);
 		const stock = ( await response.json() ) as ZettleVariantStock[];
 		return stock.map( ( variant ) => ( {
 			...variant,
@@ -156,11 +165,7 @@ export class ZettleApiClient {
 			'https://inventory.izettle.com/v3/inventories',
 			{ headers: await this.authHeaders() }
 		);
-		if ( ! response.ok() ) {
-			throw new Error(
-				`ZettleApiClient: GET inventories failed with ${ response.status() }: ${ await response.text() }`
-			);
-		}
+		await this.assertOk( response, 'GET inventories' );
 		const inventories = ( await response.json() ) as {
 			inventoryUuid: string;
 			inventoryType: string;
@@ -181,10 +186,22 @@ export class ZettleApiClient {
 			'https://pusher.izettle.com/organizations/self/subscriptions',
 			{ headers: await this.authHeaders() }
 		);
+		await this.assertOk( response, 'GET webhook subscriptions' );
 		return response.json();
 	}
 
 	// ── Helpers ───────────────────────────────────────────────────────────────
+
+	private async assertOk(
+		response: APIResponse,
+		request: string
+	): Promise< void > {
+		if ( ! response.ok() ) {
+			throw new Error(
+				`ZettleApiClient: ${ request } failed with ${ response.status() }: ${ await response.text() }`
+			);
+		}
+	}
 
 	private async authHeaders(): Promise< Record< string, string > > {
 		this.token ??= await this.requestToken();
