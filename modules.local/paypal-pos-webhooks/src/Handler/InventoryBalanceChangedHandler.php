@@ -8,8 +8,10 @@ use Inpsyde\Queue\Exception\QueueRuntimeException;
 use Inpsyde\Queue\Queue\Job\Context;
 use Inpsyde\Queue\Queue\Job\EphemeralJobRepository;
 use Psr\Log\LoggerInterface;
+use Syde\PayPal\PointOfSale\PhpSdk\API\Inventory\Locations;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToManyMapInterface;
 use Syde\PayPal\PointOfSale\Webhooks\EventName;
 use Syde\PayPal\PointOfSale\Webhooks\Job\InventoryBalanceChangedJob;
@@ -20,6 +22,8 @@ class InventoryBalanceChangedHandler implements WebhookHandler
 
     private OneToManyMapInterface $variantIdMap;
 
+    private Locations $locations;
+
     private string $integrationUuid;
 
     private LoggerInterface $logger;
@@ -28,12 +32,14 @@ class InventoryBalanceChangedHandler implements WebhookHandler
         InventoryBalanceChangedJob $inventoryBalanceChanged,
         LoggerInterface $logger,
         OneToManyMapInterface $variantIdMap,
+        Locations $locations,
         string $integrationUuid
     ) {
 
         $this->inventoryBalanceChanged = $inventoryBalanceChanged;
         $this->logger = $logger;
         $this->variantIdMap = $variantIdMap;
+        $this->locations = $locations;
         $this->integrationUuid = $integrationUuid;
     }
 
@@ -68,37 +74,49 @@ class InventoryBalanceChangedHandler implements WebhookHandler
     }
 
     /**
-     * @inheritDoc
-     *
      * @throws QueueRuntimeException
+     * @throws ZettleRestException
      * phpcs:disable Syde.Functions.FunctionLength.TooLong
      */
     public function handle(Payload $payload): void
     {
+        $storeLocation = $this->locations->all()['STORE'] ?? null;
+        if ($storeLocation === null) {
+            $this->logger->warning(
+                sprintf(
+                    'Ignoring %s event: could not resolve the PayPal Point of Sale STORE location.',
+                    EventName::INVENTORY_BALANCE_CHANGED
+                )
+            );
+
+            return;
+        }
+
         $eventPayload = $payload->payload();
 
-        $variantsBefore = [];
-        foreach ($eventPayload['balanceBefore'] as $item) {
-            $variantsBefore[$item['variantUuid']] = $item;
-        }
+        $storeBalancesBefore = $this->storeBalancesByVariant(
+            $eventPayload['balanceBefore'] ?? [],
+            $storeLocation->uuid(),
+            'balanceBefore'
+        );
+        $storeBalancesAfter = $this->storeBalancesByVariant(
+            $eventPayload['balanceAfter'] ?? [],
+            $storeLocation->uuid(),
+            'balanceAfter'
+        );
 
-        $variantsAfter = [];
-        foreach ($eventPayload['balanceAfter'] as $item) {
-            $variantsAfter[$item['variantUuid']] = $item;
-        }
-
-        if (count($variantsBefore) !== count($variantsAfter)) {
+        if (count($storeBalancesBefore) !== count($storeBalancesAfter)) {
             $this->logger->warning(
                 sprintf(
                     'balanceBefore has %d items while balanceAfter has %d items.',
-                    count($variantsBefore),
-                    count($variantsAfter)
+                    count($storeBalancesBefore),
+                    count($storeBalancesAfter)
                 )
             );
         }
 
-        foreach ($variantsBefore as $variantUuid => $itemBefore) {
-            if (!array_key_exists($variantUuid, $variantsAfter)) {
+        foreach ($storeBalancesBefore as $variantUuid => $balanceBefore) {
+            if (!array_key_exists($variantUuid, $storeBalancesAfter)) {
                 $this->logger->warning(
                     sprintf(
                         'variantUuid %s not found in balanceAfter.',
@@ -107,7 +125,7 @@ class InventoryBalanceChangedHandler implements WebhookHandler
                 );
                 continue;
             }
-            $itemAfter = $variantsAfter[$variantUuid];
+            $balanceAfter = $storeBalancesAfter[$variantUuid];
 
             try {
                 $localId = $this->variantIdMap->localId($variantUuid);
@@ -122,9 +140,6 @@ class InventoryBalanceChangedHandler implements WebhookHandler
 
                 continue;
             }
-
-            $balanceBefore = $itemBefore['balance'];
-            $balanceAfter = $itemAfter['balance'];
 
             $remoteStockDiff = $balanceAfter - $balanceBefore;
 
@@ -149,5 +164,57 @@ class InventoryBalanceChangedHandler implements WebhookHandler
                 $this->logger
             );
         }
+    }
+
+    /**
+     * @return array<string, int> Balances keyed by variant UUID.
+     */
+    private function storeBalancesByVariant(
+        mixed $entries,
+        string $storeLocationUuid,
+        string $listName
+    ): array {
+
+        if (!is_array($entries)) {
+            $this->logger->warning(sprintf('%s is not a list of balances.', $listName));
+
+            return [];
+        }
+
+        $balances = [];
+        foreach ($entries as $entry) {
+            if (
+                !is_array($entry)
+                || !is_string($entry['variantUuid'] ?? null)
+                || !is_string($entry['locationUuid'] ?? '')
+                || !is_numeric($entry['balance'] ?? null)
+            ) {
+                $this->logger->warning(sprintf('Skipping a malformed %s entry.', $listName));
+                continue;
+            }
+
+            $variantUuid = $entry['variantUuid'];
+            $locationUuid = $entry['locationUuid'] ?? null;
+            $balance = (int) $entry['balance'];
+
+            // Skip only entries that name another location, so a payload without locations still syncs.
+            if ($locationUuid !== null && $locationUuid !== $storeLocationUuid) {
+                $this->logger->info(
+                    sprintf(
+                        'Ignoring %s balance %d of variant %s in location %s, which is not the STORE location %s.',
+                        $listName,
+                        $balance,
+                        $variantUuid,
+                        $locationUuid,
+                        $storeLocationUuid
+                    )
+                );
+                continue;
+            }
+
+            $balances[$variantUuid] = $balance;
+        }
+
+        return $balances;
     }
 }
