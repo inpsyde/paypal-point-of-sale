@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Brain\Monkey\Functions;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
 use Psr\Http\Message\UriInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Inventory\Locations;
@@ -9,13 +10,21 @@ use Syde\PayPal\PointOfSale\PhpSdk\Builder\BuilderInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Location\Location;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Location\Type\LocationType;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\BuilderNotFoundException;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\PhpSdk\RestClientInterface;
 
 class LocationsTest extends BrainMonkeyWpTestCase
 {
+    private const TRANSIENT_KEY = 'test_locations_key';
+    private const TRANSIENT_EXPIRATION = 3600;
+
     private $restClient;
 
     private $sut;
+
+    private array $cache = [];
+
+    private array $storedTransients = [];
 
     protected function setUp(): void
     {
@@ -44,7 +53,27 @@ class LocationsTest extends BrainMonkeyWpTestCase
             }
         );
 
-        $this->sut = new Locations($uri, $this->restClient, $builder);
+        $this->cache = [];
+        $this->storedTransients = [];
+
+        Functions\when('get_transient')->alias(
+            fn (string $key) => $this->cache[$key] ?? false
+        );
+        Functions\when('set_transient')->alias(
+            function (string $key, $value, int $expiration): bool {
+                $this->storedTransients[] = [$key, $value, $expiration];
+
+                return true;
+            }
+        );
+
+        $this->sut = new Locations(
+            $uri,
+            $this->restClient,
+            $builder,
+            self::TRANSIENT_KEY,
+            self::TRANSIENT_EXPIRATION
+        );
     }
 
     private function payload(string $uuid, string $type, ?bool $default = null): array
@@ -171,5 +200,98 @@ class LocationsTest extends BrainMonkeyWpTestCase
             ['STORE' => 'store', 'SOLD' => 'sold'],
             $this->uuidsByType($this->sut->all())
         );
+    }
+
+    /**
+     * GIVEN locations were cached by an earlier lookup
+     * WHEN all locations are fetched
+     * THEN the PayPal POS API is not called
+     * AND the cached locations are returned with the default STORE winning
+     */
+    public function testAllUsesCachedPayloadsWithoutCallingApi(): void
+    {
+        $this->cache[self::TRANSIENT_KEY] = [
+            $this->payload('store-a', 'STORE', false),
+            $this->payload('store-b', 'STORE', true),
+            $this->payload('sold', 'SOLD'),
+        ];
+        $this->restClient->expects('get')->never();
+
+        $result = $this->sut->all();
+
+        self::assertSame(
+            ['STORE' => 'store-b', 'SOLD' => 'sold'],
+            $this->uuidsByType($result)
+        );
+        self::assertSame([], $this->storedTransients);
+    }
+
+    /**
+     * GIVEN no cached locations
+     * WHEN all locations are fetched
+     * THEN the raw API payload is cached once under the configured key and expiration
+     */
+    public function testAllCachesRawPayloadOnCacheMiss(): void
+    {
+        $payloads = [
+            $this->payload('store', 'STORE', true),
+            $this->payload('sold', 'SOLD'),
+        ];
+        $this->restClient->allows('get')->andReturn($payloads);
+
+        $this->sut->all();
+
+        self::assertSame(
+            [[self::TRANSIENT_KEY, $payloads, self::TRANSIENT_EXPIRATION]],
+            $this->storedTransients
+        );
+    }
+
+    /**
+     * GIVEN no cached locations and an API result without any usable location
+     * WHEN all locations are fetched
+     * THEN nothing is cached
+     *
+     * @dataProvider unusableResultProvider
+     */
+    public function testAllDoesNotCacheWhenNoLocationCanBeBuilt(array $payloads): void
+    {
+        $this->restClient->allows('get')->andReturn($payloads);
+
+        $result = $this->sut->all();
+
+        self::assertSame([], $result);
+        self::assertSame([], $this->storedTransients);
+    }
+
+    public function unusableResultProvider(): array
+    {
+        $broken = $this->payload('broken', 'STORE', true);
+        $broken['unbuildable'] = true;
+
+        return [
+            'empty result' => [[]],
+            'only unbuildable entries' => [[$broken]],
+        ];
+    }
+
+    /**
+     * GIVEN no cached locations and a failing PayPal POS API
+     * WHEN all locations are fetched
+     * THEN the REST exception propagates
+     * AND nothing is cached
+     */
+    public function testAllPropagatesRestExceptionWithoutCaching(): void
+    {
+        $this->restClient->allows('get')->andThrow(new ZettleRestException('API down', 500));
+
+        try {
+            $this->sut->all();
+            self::fail('Expected ZettleRestException was not thrown.');
+        } catch (ZettleRestException $exception) {
+            self::assertSame('API down', $exception->getMessage());
+        }
+
+        self::assertSame([], $this->storedTransients);
     }
 }
