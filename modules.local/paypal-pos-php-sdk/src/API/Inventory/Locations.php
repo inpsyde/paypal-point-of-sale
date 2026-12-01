@@ -42,9 +42,16 @@ class Locations
         $locations = [];
         foreach ($result as $locationPayload) {
             try {
-                $locations[$locationPayload['inventoryType']] = $this->builder->build(Location::class, $locationPayload);
+                $location = $this->builder->build(Location::class, $locationPayload);
             } catch (BuilderException $exception) {
-                // TODO may wanna log, but an error is pretty unlikely to occur here
+                continue;
+            }
+
+            // An account can have several STORE locations. Keep the default one, which the POS app uses.
+            $inventoryType = $locationPayload['inventoryType'];
+            $existing = $locations[$inventoryType] ?? null;
+            if ($existing === null || ($location->isDefault() && !$existing->isDefault())) {
+                $locations[$inventoryType] = $location;
             }
         }
 
