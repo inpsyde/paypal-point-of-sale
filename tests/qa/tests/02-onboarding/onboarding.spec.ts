@@ -29,8 +29,7 @@ test.describe( 'Onboarding', () => {
 		await posSettings.connectButton().click();
 		await posSettings.assertApiCredentialsState();
 
-		await posSettings.apiKeyInput().fill( INVALID_API_KEY );
-		await posSettings.authenticateButton().click();
+		await posSettings.submitApiKey( INVALID_API_KEY );
 
 		await posSettings.assertInvalidCredentialsState();
 	} );
@@ -42,8 +41,7 @@ test.describe( 'Onboarding', () => {
 
 		await posSettings.connectButton().click();
 		await posSettings.assertApiCredentialsState();
-		await posSettings.apiKeyInput().fill( INVALID_API_KEY );
-		await posSettings.authenticateButton().click();
+		await posSettings.submitApiKey( INVALID_API_KEY );
 		await posSettings.assertInvalidCredentialsState();
 
 		await posSettings.startOverButton().click();

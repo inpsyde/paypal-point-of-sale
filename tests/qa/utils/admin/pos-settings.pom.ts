@@ -106,13 +106,17 @@ export class PosSettingsPage extends WpPage {
 		}
 	};
 
+	submitApiKey = async ( apiKey: string ) => {
+		await this.apiKeyInput().fill( apiKey );
+		await this.authenticateButton().click();
+	};
+
 	connect = async ( apiKey: string, posUtils: PosUtils ) => {
 		await this.visit();
 		await this.assertWelcomeState();
 		await this.connectButton().click();
 		await this.assertApiCredentialsState();
-		await this.apiKeyInput().fill( apiKey );
-		await this.authenticateButton().click();
+		await this.submitApiKey( apiKey );
 		// Wait for the next wizard step before checking for the merge option:
 		// `selectMergeStrategyIfOffered()` uses `isVisible()`, which doesn't wait.
 		await expect( this.authenticateButton() ).toBeHidden();
