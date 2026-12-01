@@ -63,7 +63,10 @@ export class WcProductEditPage extends PostEditClassic {
 
 	update = async () => {
 		await this.publishPostButton().click();
-		await expect( this.page.getByText( 'Product updated.' ) ).toBeVisible();
+		await expect(
+			this.page.getByText( 'Product updated.' ),
+			'Assert WooCommerce saved the product'
+		).toBeVisible();
 	};
 
 	getProductIdFromUrl = (): number => {
@@ -86,7 +89,10 @@ export class WcProductEditPage extends PostEditClassic {
 
 	openPosTab = async () => {
 		await this.posTabLink().click();
-		await expect( this.posPanel() ).toBeVisible();
+		await expect(
+			this.posPanel(),
+			'Assert the PayPal POS tab of the product data is open'
+		).toBeVisible();
 	};
 
 	setExcludeFromSync = async ( exclude: boolean ) => {
