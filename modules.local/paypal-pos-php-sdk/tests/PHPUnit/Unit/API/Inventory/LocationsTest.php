@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Http\Message\UriInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Inventory\Locations;
 use Syde\PayPal\PointOfSale\PhpSdk\Builder\BuilderInterface;
@@ -199,6 +200,57 @@ class LocationsTest extends BrainMonkeyWpTestCase
         self::assertSame(
             ['STORE' => 'store', 'SOLD' => 'sold'],
             $this->uuidsByType($this->sut->all())
+        );
+    }
+
+    /**
+     * GIVEN an inventories response with malformed entries next to valid ones
+     * WHEN all locations are fetched with the real Location builder
+     * THEN only the valid locations are returned
+     * AND no exception escapes
+     */
+    public function testAllSkipsMalformedEntriesWithRealLocationBuilder(): void
+    {
+        $factories = require dirname(__DIR__, 5) . '/builders.array.php';
+        $locationBuilder = $factories['paypal-pos.sdk.builder.array.' . Location::class](
+            Mockery::mock(ContainerInterface::class)
+        );
+        $builder = new class ($locationBuilder) implements BuilderInterface {
+            private BuilderInterface $inner;
+
+            public function __construct(BuilderInterface $inner)
+            {
+                $this->inner = $inner;
+            }
+
+            public function build(string $className, mixed $payload, ?BuilderInterface $builder = null): mixed
+            {
+                return $this->inner->build($className, $payload, $builder ?? $this);
+            }
+        };
+
+        $uri = Mockery::mock(UriInterface::class);
+        $uri->allows('withPath')->andReturnSelf();
+        $uri->allows('__toString')->andReturn('https://inventory.example/v3/inventories');
+
+        $sut = new Locations($uri, $this->restClient, $builder, self::TRANSIENT_KEY, self::TRANSIENT_EXPIRATION);
+
+        $unknownType = $this->payload('in-transit', 'IN_TRANSIT');
+        $nullName = $this->payload('nameless', 'BIN');
+        $nullName['name'] = null;
+
+        $this->restClient->allows('get')->andReturn(
+            [
+                $unknownType,
+                $this->payload('store', 'STORE', true),
+                $nullName,
+                $this->payload('sold', 'SOLD'),
+            ]
+        );
+
+        self::assertSame(
+            ['STORE' => 'store', 'SOLD' => 'sold'],
+            $this->uuidsByType($sut->all())
         );
     }
 
