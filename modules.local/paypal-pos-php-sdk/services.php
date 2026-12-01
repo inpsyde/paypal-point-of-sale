@@ -533,8 +533,13 @@ return array_merge(
             return new Locations(
                 $uriFactory->createUri('https://inventory.izettle.com'),
                 $container->get('paypal-pos.sdk.rest-client'),
-                $container->get('paypal-pos.sdk.builder')
+                $container->get('paypal-pos.sdk.builder'),
+                $container->get('paypal-pos.sdk.api.inventory.locations.transient-key'),
+                HOUR_IN_SECONDS
             );
+        },
+        'paypal-pos.sdk.api.inventory.locations.transient-key' => static function (): string {
+            return 'paypal_pos_inventory_locations';
         },
         'paypal-pos.sdk.api.auth-check' => static function (C $container): callable {
             return static function () use ($container): bool {
