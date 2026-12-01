@@ -172,67 +172,75 @@ test.describe( 'Stock Sync', () => {
 		);
 
 		try {
-			await posUtils.syncAndAssertStatus(
-				posWebhookStockProduct.name,
-				'synced',
-				product.id
-			);
+			const { signingKey, variantUuid } =
+				await test.step( 'Sync the product and register the webhook', async () => {
+					await posUtils.syncAndAssertStatus(
+						posWebhookStockProduct.name,
+						'synced',
+						product.id
+					);
 
-			const signingKey = await posUtils.ensureWebhookRegistered();
-			expect(
-				signingKey,
-				'Assert webhook is registered and has a signing key'
-			).toBeTruthy();
+					const key = await posUtils.ensureWebhookRegistered();
+					expect(
+						key,
+						'Assert webhook is registered and has a signing key'
+					).toBeTruthy();
 
-			const variantUuid = await posUtils.getPosVariantUuid( product.id );
-			expect(
-				variantUuid,
-				'Assert synced product has a POS variant UUID in the ID map'
-			).not.toBeNull();
+					const uuid = await posUtils.getPosVariantUuid( product.id );
+					expect(
+						uuid,
+						'Assert synced product has a POS variant UUID in the ID map'
+					).not.toBeNull();
+					return { signingKey: key, variantUuid: uuid };
+				} );
 
-			const timestamp = String( Date.now() );
-			const eventPayload = JSON.stringify( {
-				balanceBefore: [ { variantUuid, balance: 20 } ],
-				balanceAfter: [ { variantUuid, balance: 18 } ],
-			} );
-			const fullPayload = JSON.stringify( {
-				eventName: 'InventoryBalanceChanged',
-				organizationUuid: 'test-org',
-				messageId: crypto.randomUUID(),
-				timestamp,
-				payload: eventPayload,
-			} );
+			await test.step( 'Send a signed InventoryBalanceChanged webhook', async () => {
+				const timestamp = String( Date.now() );
+				const eventPayload = JSON.stringify( {
+					balanceBefore: [ { variantUuid, balance: 20 } ],
+					balanceAfter: [ { variantUuid, balance: 18 } ],
+				} );
+				const fullPayload = JSON.stringify( {
+					eventName: 'InventoryBalanceChanged',
+					organizationUuid: 'test-org',
+					messageId: crypto.randomUUID(),
+					timestamp,
+					payload: eventPayload,
+				} );
 
-			const signature = signWebhookPayload(
-				timestamp,
-				eventPayload,
-				signingKey
-			);
+				const signature = signWebhookPayload(
+					timestamp,
+					eventPayload,
+					signingKey
+				);
 
-			const response = await page.request.post( WEBHOOK_ENDPOINT, {
-				headers: {
-					'Content-Type': 'application/json',
-					'X-Izettle-Signature': signature,
-				},
-				data: fullPayload,
-			} );
-
-			await expect( response ).toBeOK();
-
-			await expect
-				.poll(
-					async () => {
-						const updated = await wooCommerceApi.getProduct(
-							product.id
-						);
-						return updated.stock_quantity;
+				const response = await page.request.post( WEBHOOK_ENDPOINT, {
+					headers: {
+						'Content-Type': 'application/json',
+						'X-Izettle-Signature': signature,
 					},
-					{
-						message:
-							'Assert stock quantity reflects the InventoryBalanceChanged webhook payload',
-					}
-				)
-				.toBe( 18 );
+					data: fullPayload,
+				} );
+
+				await expect( response ).toBeOK();
+			} );
+
+			await test.step( 'Check that WooCommerce took the stock from the webhook', async () => {
+				await expect
+					.poll(
+						async () => {
+							const updated = await wooCommerceApi.getProduct(
+								product.id
+							);
+							return updated.stock_quantity;
+						},
+						{
+							message:
+								'Assert stock quantity reflects the InventoryBalanceChanged webhook payload',
+						}
+					)
+					.toBe( 18 );
+			} );
 		} finally {
 			await posUtils.deleteProduct( product.id );
 		}
