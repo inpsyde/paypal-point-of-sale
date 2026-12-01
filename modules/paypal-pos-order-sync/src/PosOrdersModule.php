@@ -8,6 +8,8 @@ use Syde\Vendor\Zettle\Inpsyde\Modularity\Module\ExtendingModule;
 use Syde\Vendor\Zettle\Inpsyde\Modularity\Module\ModuleClassNameIdTrait;
 use Syde\Vendor\Zettle\Inpsyde\Modularity\Module\ServiceModule;
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Backfill\PastSalesNotice;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Backfill\PurchaseBackfill;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order\OrderScreenPaymentMethod;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order\OrderSideEffects;
@@ -43,6 +45,12 @@ class PosOrdersModule implements ServiceModule, ExtendingModule, ExecutableModul
         $sideEffects->preventStockChanges();
         add_action('current_screen', [OrderScreenPaymentMethod::class, 'register']);
         add_filter('wc_order_attribution_origin_label', [self::class, 'filterOriginLabel'], 10, 3);
+        // Marks the notice pending before OrderSyncModule's priority-10 dismissal, which needs the order-sync flag.
+        add_action('paypal-pos.onboarding.completed', static function () use ($container) {
+            $setupInfo = $container->get('paypal-pos.setup-info');
+            assert($setupInfo instanceof WritableContainerInterface);
+            $setupInfo->set(PastSalesNotice::PENDING_KEY, time());
+        }, 5);
         return \true;
     }
     /**

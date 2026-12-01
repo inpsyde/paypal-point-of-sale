@@ -9,6 +9,7 @@ use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use Syde\Vendor\Zettle\Psr\Log\NullLogger;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\OnboardingState;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Backfill\BackfillTools;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Backfill\PastSalesNotice;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Backfill\PurchaseBackfill;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Handler\PurchaseCreatedHandler;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Job\BackfillJob;
@@ -47,7 +48,9 @@ return [$job(CreateOrderJob::TYPE) => static function (C $container): Job {
 }, 'paypal-pos.order-sync.backfill' => static function (C $container): PurchaseBackfill {
     return new PurchaseBackfill($container->get('inpsyde.queue.enqueue-job'), $container->get('paypal-pos.order-sync.enabled'), $container->get('paypal-pos.order-sync.is-onboarded'), $container->get('paypal-pos.setup-info'), $container->get('paypal-pos.order-sync.setting.yes')('order_sync_auto_recovery'), $container->get('paypal-pos.order-sync.setting.yes')('order_sync_import_on_setup'));
 }, 'paypal-pos.order-sync.backfill-tools' => static function (C $container): BackfillTools {
-    return new BackfillTools($container->get('paypal-pos.order-sync.backfill'));
+    return new BackfillTools($container->get('paypal-pos.order-sync.backfill'), $container->get('paypal-pos.order-sync.past-sales-notice'));
+}, 'paypal-pos.order-sync.past-sales-notice' => static function (C $container): PastSalesNotice {
+    return new PastSalesNotice($container->get('paypal-pos.setup-info'), $container->get('paypal-pos.order-sync.enabled'));
 }, 'paypal-pos.order-sync.setting.yes' => static function (C $container): callable {
     $settings = $container->get('paypal-pos.settings');
     // Yes/no settings default to yes until saved.

@@ -14,6 +14,10 @@
         },
         {
             "type": "path",
+            "url": "..\/paypal-pos-notices"
+        },
+        {
+            "type": "path",
             "url": "..\/paypal-pos-php-sdk"
         },
         {
@@ -24,6 +28,7 @@
     "require": {
         "inpsyde\/modularity": "^1.7",
         "inpsyde\/inpsyde-queue": "*",
+        "inpsyde\/paypal-pos-notices": "*",
         "inpsyde\/paypal-pos-php-sdk": "*",
         "inpsyde\/paypal-pos-webhooks": "*"
     },

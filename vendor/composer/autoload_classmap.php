@@ -682,6 +682,7 @@ return array(
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Onboarding\\Settings\\WriteOnlyPasswordFieldChecker' => $baseDir . '/modules/paypal-pos-onboarding/src/Settings/WriteOnlyPasswordFieldChecker.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Onboarding\\SyncCollisionStrategy' => $baseDir . '/modules/paypal-pos-onboarding/src/SyncCollisionStrategy.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Backfill\\BackfillTools' => $baseDir . '/modules/paypal-pos-order-sync/src/Backfill/BackfillTools.php',
+    'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Backfill\\PastSalesNotice' => $baseDir . '/modules/paypal-pos-order-sync/src/Backfill/PastSalesNotice.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Backfill\\PurchaseBackfill' => $baseDir . '/modules/paypal-pos-order-sync/src/Backfill/PurchaseBackfill.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Backfill\\SetupImportChoice' => $baseDir . '/modules/paypal-pos-order-sync/src/Backfill/SetupImportChoice.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Handler\\PurchaseCreatedHandler' => $baseDir . '/modules/paypal-pos-order-sync/src/Handler/PurchaseCreatedHandler.php',

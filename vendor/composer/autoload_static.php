@@ -996,6 +996,7 @@ class ComposerStaticInit9923ac96b64fbb51f9d935f4d6d2d483
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Onboarding\\Settings\\WriteOnlyPasswordFieldChecker' => __DIR__ . '/../..' . '/modules/paypal-pos-onboarding/src/Settings/WriteOnlyPasswordFieldChecker.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Onboarding\\SyncCollisionStrategy' => __DIR__ . '/../..' . '/modules/paypal-pos-onboarding/src/SyncCollisionStrategy.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Backfill\\BackfillTools' => __DIR__ . '/../..' . '/modules/paypal-pos-order-sync/src/Backfill/BackfillTools.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Backfill\\PastSalesNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-order-sync/src/Backfill/PastSalesNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Backfill\\PurchaseBackfill' => __DIR__ . '/../..' . '/modules/paypal-pos-order-sync/src/Backfill/PurchaseBackfill.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Backfill\\SetupImportChoice' => __DIR__ . '/../..' . '/modules/paypal-pos-order-sync/src/Backfill/SetupImportChoice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\OrderSync\\Handler\\PurchaseCreatedHandler' => __DIR__ . '/../..' . '/modules/paypal-pos-order-sync/src/Handler/PurchaseCreatedHandler.php',
