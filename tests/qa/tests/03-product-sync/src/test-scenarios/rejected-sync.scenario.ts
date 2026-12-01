@@ -6,8 +6,6 @@ import {
 	test,
 	requireEnv,
 	createProduct,
-	deleteProduct,
-	syncAndAssertStatus,
 	type CreateProductData,
 	type ProductSyncStatus,
 } from '../../../../utils';
@@ -31,36 +29,28 @@ export type RejectedSyncCase = {
  * @param data
  */
 export const testRejectedProductSync = ( data: RejectedSyncCase ) => {
-	test(
-		data.title,
-		async ( { wcProducts, requestUtils, wooCommerceApi, cli } ) => {
-			test.setTimeout( data.timeout ?? 5 * 60_000 );
+	test( data.title, async ( { requestUtils, wooCommerceApi, posUtils } ) => {
+		test.setTimeout( data.timeout ?? 5 * 60_000 );
 
-			requireEnv( 'PAYPAL_POS_API_KEY' );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
-			const product = await createProduct(
-				wooCommerceApi,
-				data.productData
-			);
+		const product = await createProduct( wooCommerceApi, data.productData );
 
-			try {
-				if ( data.beforeSync ) {
-					await data.beforeSync(
-						{ requestUtils, wooCommerceApi },
-						product.id
-					);
-				}
-
-				await syncAndAssertStatus(
-					cli,
-					wcProducts,
-					data.productData.name,
-					data.expectedStatus,
+		try {
+			if ( data.beforeSync ) {
+				await data.beforeSync(
+					{ requestUtils, wooCommerceApi },
 					product.id
 				);
-			} finally {
-				await deleteProduct( wooCommerceApi, cli, product.id );
 			}
+
+			await posUtils.syncAndAssertStatus(
+				data.productData.name,
+				data.expectedStatus,
+				product.id
+			);
+		} finally {
+			await posUtils.deleteProduct( product.id );
 		}
-	);
+	} );
 };

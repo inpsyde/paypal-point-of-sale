@@ -2,20 +2,9 @@ import { expect } from '@inpsyde/playwright-utils/build';
 import {
 	test,
 	requireEnv,
-	processQueue,
-	syncAndAssertStatus,
-	ensurePosTestReady,
 	createProduct,
-	deleteProduct,
-	assertDeletionUnsyncsFromPos,
-	getPosProductUuid,
-	getSyncedPosProduct,
-	getPosVariantUuid,
-	ZettleApiClient,
 	getCurrency,
 	setCurrency,
-	getPriceSyncStrategy,
-	setPriceSyncStrategy,
 	PriceSyncMode,
 } from '../../utils';
 import {
@@ -41,35 +30,17 @@ import {
 	testRejectedProductSync,
 } from './src';
 
-const ZETTLE_CLIENT_ID = 'de149dc7-44b5-4390-ab64-88e301771f06';
-
 // ── tests ─────────────────────────────────────────────────────────────────────
 
 test.describe( 'Product Sync (WC → POS)', () => {
-	test.beforeEach(
-		async ( {
-			requestUtils,
-			plugins,
-			wooCommerceUtils,
-			wooCommerceApi,
-			posSettings,
-			cli,
-		} ) => {
-			await ensurePosTestReady( {
-				requestUtils,
-				plugins,
-				wooCommerceUtils,
-				wooCommerceApi,
-				posSettings,
-				cli,
-			} );
-		}
-	);
+	test.beforeEach( async ( { posUtils } ) => {
+		await posUtils.ensurePosTestReady();
+	} );
 
 	test( 'POS-579 | Sync status column appears in product list @regression', async ( {
 		wcProducts,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
 		const product = await createProduct(
 			wooCommerceApi,
@@ -79,14 +50,14 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		try {
 			await wcProducts.assertSyncStatusColumnVisible();
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-573 | Draft product is not synced to POS @regression', async ( {
 		wcProducts,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
 		const product = await createProduct( wooCommerceApi, posDraftProduct );
 
@@ -98,22 +69,17 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				product.id
 			);
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-581 | Simple product created syncs to POS @critical', async ( {
-		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -121,39 +87,28 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posSimpleProductLifecycle.name,
 				'synced',
 				product.id
 			);
 
-			await assertDeletionUnsyncsFromPos(
-				wooCommerceApi,
-				cli,
-				wcProducts,
-				zettleApi,
+			await posUtils.assertDeletionUnsyncsFromPos(
 				product.id,
 				posSimpleProductLifecycle.name
 			);
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-582 | Simple product deleted is removed from POS @regression', async ( {
-		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -161,39 +116,28 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posDeleteMeProduct.name,
 				'synced',
 				product.id
 			);
 
-			await assertDeletionUnsyncsFromPos(
-				wooCommerceApi,
-				cli,
-				wcProducts,
-				zettleApi,
+			await posUtils.assertDeletionUnsyncsFromPos(
 				product.id,
 				posDeleteMeProduct.name
 			);
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-583 | Simple product name and price update syncs to POS @regression', async ( {
-		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -201,9 +145,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posOriginalNameProduct.name,
 				'synced',
 				product.id
@@ -214,17 +156,13 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				regular_price: '29.99',
 			} );
 
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posUpdatedProductName,
 				'synced',
 				product.id
 			);
 
-			const remoteProduct = await getSyncedPosProduct(
-				cli,
-				zettleApi,
+			const remoteProduct = await posUtils.getSyncedPosProduct(
 				product.id
 			);
 			expect(
@@ -237,32 +175,25 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert updated price was synced to the PayPal POS product library'
 			).toBe( 2999 );
 
-			await assertDeletionUnsyncsFromPos(
-				wooCommerceApi,
-				cli,
-				wcProducts,
-				zettleApi,
+			await posUtils.assertDeletionUnsyncsFromPos(
 				product.id,
 				posUpdatedProductName
 			);
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-578 | Excluded product is removed from POS and shows Excluded status @regression', async ( {
 		wcProducts,
 		wcProductEdit,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
+		zettleApi,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -270,15 +201,13 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posExcludeMeProduct.name,
 				'synced',
 				product.id
 			);
 
-			const posUuid = await getPosProductUuid( cli, product.id );
+			const posUuid = await posUtils.getPosProductUuid( product.id );
 			expect(
 				posUuid,
 				'Assert synced product has a PayPal POS UUID in the ID map'
@@ -288,7 +217,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 			await wcProductEdit.setExcludeFromSync( true );
 			await wcProductEdit.update();
 
-			await processQueue( cli );
+			await posUtils.processQueue();
 
 			await wcProducts.visit();
 			await wcProducts.assertProductSyncStatus(
@@ -303,22 +232,17 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				} )
 				.toBeUndefined();
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-580 | Product type changed simple to variable re-syncs to POS @regression', async ( {
-		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -326,9 +250,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posTypeChangeProduct.name,
 				'synced',
 				product.id
@@ -354,9 +276,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				stock_quantity: 5,
 			} );
 
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posTypeChangeProduct.name,
 				'synced',
 				product.id
@@ -367,11 +287,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				.poll(
 					async () =>
 						(
-							await getSyncedPosProduct(
-								cli,
-								zettleApi,
-								product.id
-							)
+							await posUtils.getSyncedPosProduct( product.id )
 						)?.variants?.map(
 							( variant ) => variant.price?.amount
 						),
@@ -382,32 +298,25 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				)
 				.toEqual( [ 2500 ] );
 
-			await assertDeletionUnsyncsFromPos(
-				wooCommerceApi,
-				cli,
-				wcProducts,
-				zettleApi,
+			await posUtils.assertDeletionUnsyncsFromPos(
 				product.id,
 				posTypeChangeProduct.name
 			);
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-584 | Variable product full lifecycle — create, add variation, delete variation @regression', async ( {
 		wcProducts,
 		requestUtils,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
+		zettleApi,
 	} ) => {
 		test.setTimeout( 10 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -417,9 +326,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		// Each size has its own price (S 15.00, L 17.00, XL 19.00), so the prices
 		// tell which variants PayPal POS has.
 		const posVariantPrices = async () =>
-			(
-				await getSyncedPosProduct( cli, zettleApi, product.id )
-			)?.variants
+			( await posUtils.getSyncedPosProduct( product.id ) )?.variants
 				?.map( ( variant ) => variant.price?.amount ?? 0 )
 				.sort( ( a, b ) => a - b );
 
@@ -446,9 +353,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				}
 			);
 
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posShirtVariableProduct.name,
 				'synced',
 				product.id
@@ -470,9 +375,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				}
 			);
 
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posShirtVariableProduct.name,
 				'synced',
 				product.id
@@ -489,7 +392,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				params: { force: true },
 			} );
 
-			await processQueue( cli );
+			await posUtils.processQueue();
 			await wcProducts.visit();
 			await wcProducts.assertProductSyncStatus(
 				posShirtVariableProduct.name,
@@ -505,7 +408,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 
 			// Read the UUID first: deleting the last variation removes the product
 			// from PayPal POS and from the ID map.
-			const posUuid = await getPosProductUuid( cli, product.id );
+			const posUuid = await posUtils.getPosProductUuid( product.id );
 			expect(
 				posUuid,
 				'Assert synced product has a PayPal POS UUID in the ID map'
@@ -522,7 +425,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				params: { force: true },
 			} );
 
-			await processQueue( cli );
+			await posUtils.processQueue();
 			await expect
 				.poll( () => zettleApi.getProduct( posUuid as string ), {
 					message:
@@ -531,7 +434,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				.toBeUndefined();
 
 			await wooCommerceApi.deleteProduct( product.id );
-			await processQueue( cli );
+			await posUtils.processQueue();
 			await wcProducts.visit( 'trash' );
 			await wcProducts.assertProductSyncStatus(
 				posShirtVariableProduct.name,
@@ -539,7 +442,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				product.id
 			);
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
@@ -548,21 +451,17 @@ test.describe( 'Product Sync (WC → POS)', () => {
 	}
 
 	test( 'POS-650 | Product With Invalid/Unconfigured Tax Class Is Not Synced @regression', async ( {
-		wcProducts,
 		wcStatusLogs,
 		requestUtils,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
+		zettleApi,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const PRODUCT_NAME = posNoTaxRateProduct.name;
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
 
 		const taxClass = await requestUtils.rest< { slug: string } >( {
 			path: '/wc/v3/taxes/classes',
@@ -576,9 +475,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		} );
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				PRODUCT_NAME,
 				'no-tax-rate',
 				product.id
@@ -603,7 +500,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				)
 			);
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 			await requestUtils.rest( {
 				path: `/wc/v3/taxes/classes/${ taxClass.slug }`,
 				method: 'DELETE',
@@ -615,20 +512,16 @@ test.describe( 'Product Sync (WC → POS)', () => {
 	} );
 
 	test( "POS-662 | Deleting a Variable Product's Last Variation Removes It From PayPal POS (Cleanup) @regression", async ( {
-		wcProducts,
 		requestUtils,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
+		zettleApi,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const PRODUCT_NAME = posLastVariationProduct.name;
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -647,16 +540,13 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				}
 			);
 
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				PRODUCT_NAME,
 				'synced',
 				product.id
 			);
 
-			const productUuidBefore = await getPosProductUuid(
-				cli,
+			const productUuidBefore = await posUtils.getPosProductUuid(
 				product.id
 			);
 			expect(
@@ -670,21 +560,22 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				params: { force: true },
 			} );
 
-			await processQueue( cli );
+			await posUtils.processQueue();
 
 			expect(
 				await zettleApi.getProduct( productUuidBefore as string ),
 				'Assert product no longer exists in the PayPal POS product library once its last variation is deleted'
 			).toBeUndefined();
 
-			const productUuidAfter = await getPosProductUuid( cli, product.id );
+			const productUuidAfter = await posUtils.getPosProductUuid(
+				product.id
+			);
 			expect(
 				productUuidAfter,
 				'Assert no orphaned product UUID mapping remains after the last variation is deleted'
 			).toBeNull();
 
-			const variantUuidAfter = await getPosVariantUuid(
-				cli,
+			const variantUuidAfter = await posUtils.getPosVariantUuid(
 				variation.id
 			);
 			expect(
@@ -692,25 +583,21 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert no orphaned variant UUID mapping remains after the last variation is deleted'
 			).toBeNull();
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
 
 	test( 'POS-651 | Product With Hidden Catalog Visibility Is Not Synced @regression', async ( {
-		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
+		zettleApi,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const PRODUCT_NAME = posHiddenCatalogProduct.name;
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -718,9 +605,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				PRODUCT_NAME,
 				'not-visible',
 				product.id
@@ -731,25 +616,21 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert product with hidden catalog visibility does not exist in the PayPal POS product library'
 			).toBeUndefined();
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
 
 	test( 'POS-664 | Product SKU syncs to POS and stays in sync after an update @regression', async ( {
-		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
+		zettleApi,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const PRODUCT_NAME = posSkuSyncProduct.name;
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -757,17 +638,13 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				PRODUCT_NAME,
 				'synced',
 				product.id
 			);
 
-			const foundAfterCreate = await getSyncedPosProduct(
-				cli,
-				zettleApi,
+			const foundAfterCreate = await posUtils.getSyncedPosProduct(
 				product.id
 			);
 			expect(
@@ -779,17 +656,13 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				sku: posSkuOnUpdate,
 			} );
 
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				PRODUCT_NAME,
 				'synced',
 				product.id
 			);
 
-			const foundAfterUpdate = await getSyncedPosProduct(
-				cli,
-				zettleApi,
+			const foundAfterUpdate = await posUtils.getSyncedPosProduct(
 				product.id
 			);
 			expect(
@@ -797,25 +670,21 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert SKU is updated in the PayPal POS product library after a product update'
 			).toBe( posSkuOnUpdate );
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
 
 	test( 'POS-665 | Product Set to Private Visibility Is Not Synced @regression', async ( {
-		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
+		zettleApi,
 	} ) => {
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const PRODUCT_NAME = posPrivateProduct.name;
-
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
 
 		const product = await createProduct(
 			wooCommerceApi,
@@ -823,9 +692,7 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				PRODUCT_NAME,
 				'not-published',
 				product.id
@@ -836,18 +703,17 @@ test.describe( 'Product Sync (WC → POS)', () => {
 				'Assert private product does not exist in the PayPal POS product library'
 			).toBeUndefined();
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );
 
 	test( 'POS-590 | Price Sync After Currency Change @regression', async ( {
-		wcProducts,
 		wcProductEdit,
 		posSettings,
 		wooCommerceApi,
-		request,
-		cli,
+		posUtils,
+		zettleApi,
 	} ) => {
 		// Known bug POS-679 (https://inpsyde.atlassian.net/browse/POS-679): the settings page
 		// still shows "Prices syncing: Yes" after the currency mismatch. Remove once it's fixed;
@@ -855,17 +721,14 @@ test.describe( 'Product Sync (WC → POS)', () => {
 		test.fail( true, 'Known bug POS-679' );
 		test.setTimeout( 5 * 60_000 );
 
-		const apiKey = requireEnv( 'PAYPAL_POS_API_KEY' );
+		requireEnv( 'PAYPAL_POS_API_KEY' );
 
 		const PRODUCT_NAME = posCurrencyMismatchProduct.name;
 		// Arbitrary currency that won't match the connected PayPal POS sandbox account.
 		const MISMATCHED_CURRENCY = 'JPY';
 
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate( ZETTLE_CLIENT_ID, apiKey );
-
 		const originalCurrency = await getCurrency( wooCommerceApi );
-		const originalPriceSyncStrategy = await getPriceSyncStrategy( cli );
+		const originalPriceSyncStrategy = await posUtils.getPriceSyncStrategy();
 		const product = await createProduct(
 			wooCommerceApi,
 			posCurrencyMismatchProduct
@@ -879,16 +742,16 @@ test.describe( 'Product Sync (WC → POS)', () => {
 			await posSettings.visit();
 			await posSettings.assertPriceSyncDisabled();
 			expect(
-				await getPriceSyncStrategy( cli ),
+				await posUtils.getPriceSyncStrategy(),
 				'Assert price sync strategy is forced to disabled after currency mismatch'
 			).toBe( PriceSyncMode.DISABLED );
 
 			// Manually re-enabling it doesn't stick while the currencies still mismatch —
 			// the next admin request re-forces it back to disabled.
-			await setPriceSyncStrategy( cli, PriceSyncMode.ENABLED );
+			await posUtils.setPriceSyncStrategy( PriceSyncMode.ENABLED );
 			await posSettings.visit();
 			expect(
-				await getPriceSyncStrategy( cli ),
+				await posUtils.getPriceSyncStrategy(),
 				'Assert manually re-enabled price sync reverts to disabled on next admin load'
 			).toBe( PriceSyncMode.DISABLED );
 
@@ -897,17 +760,13 @@ test.describe( 'Product Sync (WC → POS)', () => {
 			await wcProductEdit.update();
 			await wcProductEdit.assertNoErrors();
 
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				PRODUCT_NAME,
 				'synced',
 				product.id
 			);
 
-			const remoteProduct = await getSyncedPosProduct(
-				cli,
-				zettleApi,
+			const remoteProduct = await posUtils.getSyncedPosProduct(
 				product.id
 			);
 			expect(
@@ -922,8 +781,8 @@ test.describe( 'Product Sync (WC → POS)', () => {
 			await setCurrency( wooCommerceApi, originalCurrency );
 			// The plugin persisted DISABLED while the currency mismatched and never re-enables
 			// it. Restore only after the currency, or the next admin request re-forces it.
-			await setPriceSyncStrategy( cli, originalPriceSyncStrategy );
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.setPriceSyncStrategy( originalPriceSyncStrategy );
+			await posUtils.deleteProduct( product.id );
 			await zettleApi.deleteProductByName( PRODUCT_NAME );
 		}
 	} );

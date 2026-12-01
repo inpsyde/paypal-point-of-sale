@@ -1,8 +1,4 @@
-import { expect, type WooCommerceApi } from '@inpsyde/playwright-utils/build';
-import { processQueue, syncProduct, type AnyCli } from './pos-cli.helper';
-import { getPosProductUuid } from './webhook.helper';
-import type { WcProductsPage, ProductSyncStatus } from '../admin';
-import type { ZettleApiClient } from '../api';
+import type { WooCommerceApi } from '@inpsyde/playwright-utils/build';
 
 export type CreateProductData = { name: string } & Record< string, unknown >;
 
@@ -33,87 +29,6 @@ export async function createProduct(
 		status: 'publish',
 		...data,
 	} );
-}
-
-/**
- * Delete a WC product permanently, for test cleanup, and let the plugin process the
- * resulting queue jobs. pw-utils' deleteProduct() only moves it to the trash (M6),
- * so this sends the REST request with `force` itself.
- * @param wooCommerceApi
- * @param cli
- * @param productId
- */
-export async function deleteProduct(
-	wooCommerceApi: WooCommerceApi,
-	cli: AnyCli,
-	productId: number
-): Promise< void > {
-	await wooCommerceApi
-		.wcRequest( 'delete', `products/${ productId }`, { force: true } )
-		.catch( () => {} );
-	await processQueue( cli );
-}
-
-/**
- * Trigger a sync for a product and assert the resulting status shown in the admin list —
- * the sequence nearly every product-sync/stock-sync test ends up repeating.
- * @param cli
- * @param wcProducts
- * @param productName
- * @param status
- * @param productId
- */
-export async function syncAndAssertStatus(
-	cli: AnyCli,
-	wcProducts: WcProductsPage,
-	productName: string,
-	status: ProductSyncStatus,
-	productId: number
-): Promise< void > {
-	await syncProduct( cli, productId );
-	await wcProducts.visit();
-	await wcProducts.assertProductSyncStatus( productName, status, productId );
-}
-
-/**
- * Delete a product and assert the admin list shows it as not-synced afterward, and
- * that PayPal POS no longer has it.
- * @param wooCommerceApi
- * @param cli
- * @param wcProducts
- * @param zettleApi
- * @param productId
- * @param productName
- */
-export async function assertDeletionUnsyncsFromPos(
-	wooCommerceApi: WooCommerceApi,
-	cli: AnyCli,
-	wcProducts: WcProductsPage,
-	zettleApi: ZettleApiClient,
-	productId: number,
-	productName: string
-): Promise< void > {
-	// Read the UUID first: deleting the product removes it from the ID map.
-	const posUuid = await getPosProductUuid( cli, productId );
-	expect(
-		posUuid,
-		`Assert WC product ${ productId } has a PayPal POS UUID before deletion`
-	).not.toBeNull();
-
-	await wooCommerceApi.deleteProduct( productId );
-	await processQueue( cli );
-	await wcProducts.visit( 'trash' );
-	await wcProducts.assertProductSyncStatus(
-		productName,
-		'not-synced',
-		productId
-	);
-	await expect
-		.poll( () => zettleApi.getProduct( posUuid as string ), {
-			message:
-				'Assert deleted product is removed from the PayPal POS product library',
-		} )
-		.toBeUndefined();
 }
 
 /**
