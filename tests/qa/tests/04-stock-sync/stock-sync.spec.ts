@@ -222,7 +222,10 @@ test.describe( 'Stock Sync', () => {
 					data: fullPayload,
 				} );
 
-				await expect( response ).toBeOK();
+				await expect(
+					response,
+					'Assert the webhook endpoint accepted the signed event'
+				).toBeOK();
 			} );
 
 			await test.step( 'Check that WooCommerce took the stock from the webhook', async () => {
