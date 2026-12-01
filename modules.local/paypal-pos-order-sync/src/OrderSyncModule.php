@@ -30,6 +30,7 @@ class OrderSyncModule implements ServiceModule, ExtendingModule, ExecutableModul
         add_action('paypal-pos.onboarding.sync-params.after', [Backfill\SetupImportChoice::class, 'render']);
 
         $this->registerBackfillTools($container);
+        $this->registerPastSalesNoticeDismissal($container);
 
         $settingsFilter = $container->get('paypal-pos.order-sync.settings-filter');
         assert($settingsFilter instanceof OrderSyncSettingsFilter);
@@ -66,10 +67,30 @@ class OrderSyncModule implements ServiceModule, ExtendingModule, ExecutableModul
         // Imports past sales once, if the merchant kept that onboarding choice on.
         add_action(
             'paypal-pos.onboarding.completed',
-            static function () use ($backfill) {
+            static function () use ($backfill, $container) {
                 $backfill()->startSetupImport();
+                // The merchant saw the import choice.
+                self::pastSalesNotice($container)->dismiss();
             }
         );
+    }
+
+    private function registerPastSalesNoticeDismissal(ContainerInterface $container): void
+    {
+        add_action(
+            'woocommerce_hide_' . Backfill\PastSalesNotice::WOOCOMMERCE_NOTICE_NAME . '_notice',
+            static function () use ($container) {
+                self::pastSalesNotice($container)->dismiss();
+            }
+        );
+    }
+
+    private static function pastSalesNotice(ContainerInterface $container): Backfill\PastSalesNotice
+    {
+        $notice = $container->get('paypal-pos.order-sync.past-sales-notice');
+        assert($notice instanceof Backfill\PastSalesNotice);
+
+        return $notice;
     }
 
     private function registerBackfillTools(ContainerInterface $container): void
