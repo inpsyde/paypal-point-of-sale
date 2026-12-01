@@ -3,7 +3,7 @@ import {
 	expect,
 	wooCommerceUrls,
 } from '@inpsyde/playwright-utils/build';
-import { processQueue, type AnyCli } from '../helpers';
+import type { PosUtils } from '../helpers';
 
 export class PosSettingsPage extends WpPage {
 	url = `${ wooCommerceUrls.admin.settings.home }&tab=zettle`;
@@ -106,7 +106,7 @@ export class PosSettingsPage extends WpPage {
 		}
 	};
 
-	connect = async ( apiKey: string, cli: AnyCli ) => {
+	connect = async ( apiKey: string, posUtils: PosUtils ) => {
 		await this.visit();
 		await this.assertWelcomeState();
 		await this.connectButton().click();
@@ -126,7 +126,7 @@ export class PosSettingsPage extends WpPage {
 		let syncComplete = false;
 		const queueWorker = ( async () => {
 			while ( ! syncComplete ) {
-				await processQueue( cli );
+				await posUtils.processQueue();
 				// processQueue swallows errors; the pause keeps a failing CLI from spinning.
 				await new Promise( ( resolve ) =>
 					setTimeout( resolve, 1_000 )
