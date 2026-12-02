@@ -41,6 +41,9 @@ jobs:
   # Same reusable build, pin and inputs as build.yml, so the tests install the
   # package we ship. When build.yml already built this commit into the same
   # build branch, the reusable workflow reuses that build instead of rebuilding.
+  # The test jobs zip its artifact as tests/qa/resources/files/paypal-point-of-sale.zip,
+  # the file the tests install; the plugin folder stays zettle-pos-integration/,
+  # as on WordPress.org.
   build:
     name: Build plugin package
     uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@47877d3342b79def152fb5e800c5ee6fef48dc67 # main as of 2026-10-26
@@ -55,33 +58,9 @@ jobs:
       NODE_VERSION: 20
       PACKAGE_NAME: 'zettle-pos-integration'
 
-  # Zips the built package as paypal-point-of-sale.zip, the file the tests
-  # install. The folder is renamed so the plugin keeps installing into
-  # wp-content/plugins/paypal-point-of-sale/ on the test sites.
-  package:
-    name: Zip plugin package
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.build.outputs.artifact }}
-          path: plugin-package
-
-      - name: Zip plugin package
-        run: |
-          mv plugin-package/zettle-pos-integration plugin-package/paypal-point-of-sale
-          (cd plugin-package && zip -rq ../paypal-point-of-sale.zip paypal-point-of-sale)
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: paypal-point-of-sale
-          path: paypal-point-of-sale.zip
-          retention-days: 1
-
   smoke:
     name: Smoke Tests
-    needs: package
+    needs: build
     if: github.event_name == 'push'
     uses: inpsyde/reusable-workflows/.github/workflows/test-playwright.yml@main
     with:
@@ -97,7 +76,8 @@ jobs:
       COMPOSER_DEPS_INSTALL: false
       PRE_SCRIPT: |
         mkdir -p tests/qa/resources/files storage-states
-        gh run download ${{ github.run_id }} -n "paypal-point-of-sale" -D tests/qa/resources/files/
+        gh run download ${{ github.run_id }} -n "${{ needs.build.outputs.artifact }}" -D /tmp/plugin-package
+        (cd /tmp/plugin-package && zip -rq "$GITHUB_WORKSPACE/tests/qa/resources/files/paypal-point-of-sale.zip" zettle-pos-integration)
         npx wp-env run cli wp rewrite structure '/%postname%/' --hard
         npx wp-env run cli wp plugin activate woocommerce
     secrets:
@@ -110,7 +90,7 @@ jobs:
 
   e2e:
     name: Run Playwright E2E Tests
-    needs: package
+    needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.TARGET != 'kinsta'
     uses: inpsyde/reusable-workflows/.github/workflows/test-playwright.yml@main
     with:
@@ -127,7 +107,8 @@ jobs:
       XRAY_TEST_EXEC_KEY: ${{ inputs.XRAY_TEST_EXEC_KEY }}
       PRE_SCRIPT: |
         mkdir -p tests/qa/resources/files storage-states
-        gh run download ${{ github.run_id }} -n "paypal-point-of-sale" -D tests/qa/resources/files/
+        gh run download ${{ github.run_id }} -n "${{ needs.build.outputs.artifact }}" -D /tmp/plugin-package
+        (cd /tmp/plugin-package && zip -rq "$GITHUB_WORKSPACE/tests/qa/resources/files/paypal-point-of-sale.zip" zettle-pos-integration)
         npx wp-env run cli wp rewrite structure '/%postname%/' --hard
         npx wp-env run cli wp plugin activate woocommerce
     secrets:
@@ -140,7 +121,7 @@ jobs:
 
   e2e-kinsta:
     name: Run Playwright E2E Tests (Kinsta tst)
-    needs: package
+    needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.TARGET == 'kinsta'
     runs-on: ubuntu-latest
     steps:
@@ -169,11 +150,16 @@ jobs:
           ssh-keyscan -H -p ${{ secrets.QA_KINSTA_SSH_PORT }} \
             ${{ secrets.QA_KINSTA_SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Download plugin zip
+      - name: Download plugin package
         uses: actions/download-artifact@v4
         with:
-          name: paypal-point-of-sale
-          path: tests/qa/resources/files/
+          name: ${{ needs.build.outputs.artifact }}
+          path: /tmp/plugin-package
+
+      - name: Zip plugin package
+        run: |
+          mkdir -p tests/qa/resources/files
+          (cd /tmp/plugin-package && zip -rq "$GITHUB_WORKSPACE/tests/qa/resources/files/paypal-point-of-sale.zip" zettle-pos-integration)
 
       - name: Write .env.ci
         run: echo "${{ secrets.QA_KINSTA_ENV_FILE }}" > .env.ci
