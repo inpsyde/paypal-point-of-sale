@@ -26,7 +26,7 @@ class ProductValidatorTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN a product with a variant and a name of exactly the maximum length
+     * GIVEN a product with a variant and a name of exactly 256 UTF-16 code units
      * WHEN the product is validated
      * THEN it passes
      *
@@ -34,20 +34,22 @@ class ProductValidatorTest extends BrainMonkeyWpTestCase
      */
     public function testValidatePassesWhenNameIsWithinLimit(string $name): void
     {
-        self::assertSame(256, mb_strlen($name));
+        self::assertSame(256, $this->utf16Length($name));
         self::assertTrue($this->sut->validate($this->productNamed($name)));
     }
 
     /**
-     * GIVEN a product whose name is one character over the maximum length
+     * GIVEN a product whose name is over 256 UTF-16 code units
      * WHEN the product is validated
      * THEN a too-long-name exception is thrown
      * AND its error code is too-long-product-name
+     *
+     * @dataProvider namesOverLimitProvider
      */
-    public function testValidateRejectsNameOneCharacterOverLimit(): void
+    public function testValidateRejectsNameOverLimit(string $name): void
     {
         try {
-            $this->sut->validate($this->productNamed(str_repeat('a', 257)));
+            $this->sut->validate($this->productNamed($name));
             self::fail('Expected MaximumProductNameLengthException was not thrown.');
         } catch (MaximumProductNameLengthException $exception) {
             self::assertSame(['too-long-product-name'], $exception->errorCodes());
@@ -85,7 +87,29 @@ class ProductValidatorTest extends BrainMonkeyWpTestCase
         return [
             'ascii name of exactly 256 characters' => [str_repeat('a', 256)],
             'multibyte name of 256 characters (512 bytes)' => [str_repeat('ä', 256)],
+            'emoji name of 128 characters (256 UTF-16 units)' => [str_repeat('😀', 128)],
         ];
+    }
+
+    public function namesOverLimitProvider(): array
+    {
+        return [
+            'ascii name of 257 characters' => [str_repeat('a', 257)],
+            'emoji name of 129 characters (258 UTF-16 units)' => [str_repeat('😀', 129)],
+            'family emoji name of 24 emoji (264 UTF-16 units)' => [$this->familyEmojiRepeated(24)],
+        ];
+    }
+
+    private function familyEmojiRepeated(int $times): string
+    {
+        $family = "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}\u{200D}\u{1F466}";
+
+        return str_repeat($family, $times);
+    }
+
+    private function utf16Length(string $name): int
+    {
+        return intdiv(strlen(mb_convert_encoding($name, 'UTF-16LE', 'UTF-8')), 2);
     }
 
     private function productNamed(string $name): ProductInterface
