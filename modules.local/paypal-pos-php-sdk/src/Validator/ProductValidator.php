@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Syde\PayPal\PointOfSale\PhpSdk\Validator;
 
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\ProductInterface;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\MaximumProductNameLengthException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\MaximumVariantsException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\MinimumVariantsException;
 
@@ -13,6 +14,7 @@ class ProductValidator implements ValidatorInterface
 {
     public const MINIMUM_VARIANTS_AMOUNT = 0;
     public const MAXIMUM_VARIANTS_AMOUNT = 99;
+    public const MAXIMUM_NAME_LENGTH = 256;
 
     public function accepts(mixed $entity): bool
     {
@@ -20,6 +22,8 @@ class ProductValidator implements ValidatorInterface
     }
 
     /**
+     * @throws MaximumProductNameLengthException
+     *
      * @throws MaximumVariantsException
      *
      * @throws MinimumVariantsException
@@ -28,10 +32,24 @@ class ProductValidator implements ValidatorInterface
     {
         assert($product instanceof ProductInterface);
 
+        $this->validateNameLength($product);
         $this->validateMinimumVariants($product);
         $this->validateMaximumVariants($product);
 
         return true;
+    }
+
+    /**
+     * @throws MaximumProductNameLengthException
+     */
+    private function validateNameLength(ProductInterface $product): void
+    {
+        $nameLength = mb_strlen($product->name());
+
+        if ($nameLength > self::MAXIMUM_NAME_LENGTH) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+            throw new MaximumProductNameLengthException($nameLength, self::MAXIMUM_NAME_LENGTH);
+        }
     }
 
     /**
