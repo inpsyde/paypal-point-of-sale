@@ -35,8 +35,8 @@ class ComposerAutoloaderInit90f41f063576f9e0b2fc8af17b0983fd
 
         $filesToLoad = \Composer\Autoload\ComposerStaticInit90f41f063576f9e0b2fc8af17b0983fd::$files;
         $requireFile = \Closure::bind(static function ($fileIdentifier, $file) {
-            if (empty($GLOBALS['__composer_autoload_files_f3f91dbc2ca8551556d556a67cadaf311f8fe440'][$fileIdentifier])) {
-                $GLOBALS['__composer_autoload_files_f3f91dbc2ca8551556d556a67cadaf311f8fe440'][$fileIdentifier] = true;
+            if (empty($GLOBALS['__composer_autoload_files_34b6dba8a163634dea135cc3ff78c519183572da'][$fileIdentifier])) {
+                $GLOBALS['__composer_autoload_files_34b6dba8a163634dea135cc3ff78c519183572da'][$fileIdentifier] = true;
 
                 require $file;
             }
