@@ -57,6 +57,43 @@ class ProductValidatorTest extends BrainMonkeyWpTestCase
     }
 
     /**
+     * GIVEN a product whose name is over 256 UTF-16 code units
+     * WHEN the product is validated
+     * THEN the exception message states the length in characters when every character is one UTF-16 code unit
+     * AND it states the length in UTF-16 code units, not in characters, when the name contains characters of several units
+     *
+     * @dataProvider overLimitMessageProvider
+     */
+    public function testValidateExplainsTooLongNameInMessage(
+        string $name,
+        string $expectedFragment,
+        string $unexpectedFragment
+    ): void {
+        try {
+            $this->sut->validate($this->productNamed($name));
+            self::fail('Expected MaximumProductNameLengthException was not thrown.');
+        } catch (MaximumProductNameLengthException $exception) {
+            self::assertStringContainsString($expectedFragment, $exception->getMessage());
+            self::assertStringNotContainsString($unexpectedFragment, $exception->getMessage());
+        }
+    }
+
+    /**
+     * GIVEN a product with an empty name
+     * WHEN the product is validated
+     * THEN the exception message says the product name is empty
+     */
+    public function testValidateExplainsEmptyNameInMessage(): void
+    {
+        try {
+            $this->sut->validate($this->productNamed(''));
+            self::fail('Expected MinimumProductNameLengthException was not thrown.');
+        } catch (MinimumProductNameLengthException $exception) {
+            self::assertSame('The product name is empty.', $exception->getMessage());
+        }
+    }
+
+    /**
      * GIVEN a product with an empty name
      * WHEN the product is validated
      * THEN a too-short-name exception is thrown
@@ -97,6 +134,27 @@ class ProductValidatorTest extends BrainMonkeyWpTestCase
             'ascii name of 257 characters' => [str_repeat('a', 257)],
             'emoji name of 129 characters (258 UTF-16 units)' => [str_repeat('😀', 129)],
             'family emoji name of 24 emoji (264 UTF-16 units)' => [$this->familyEmojiRepeated(24)],
+        ];
+    }
+
+    public function overLimitMessageProvider(): array
+    {
+        return [
+            'ascii name states characters and omits UTF-16' => [
+                str_repeat('a', 257),
+                '257 characters long',
+                'UTF-16',
+            ],
+            'emoji name states UTF-16 units instead of code points' => [
+                str_repeat('😀', 129),
+                '258 UTF-16 code units long',
+                '129 characters',
+            ],
+            'family emoji name states UTF-16 units instead of code points' => [
+                $this->familyEmojiRepeated(24),
+                '264 UTF-16 code units long',
+                '168 characters',
+            ],
         ];
     }
 

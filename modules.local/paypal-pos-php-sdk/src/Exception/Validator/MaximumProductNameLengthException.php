@@ -7,13 +7,27 @@ namespace Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator;
 use Exception;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidationErrorCodes;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidatorException;
+use Syde\PayPal\PointOfSale\PhpSdk\Validator\ProductValidator;
 
 final class MaximumProductNameLengthException extends Exception implements ValidatorException
 {
-    public function __construct(int $nameLength, int $maxLength)
+    public function __construct(int $characterCount, int $nameUtf16Length)
     {
+        $maxLength = ProductValidator::MAXIMUM_NAME_LENGTH;
+
+        if ($nameUtf16Length === $characterCount) {
+            parent::__construct(
+                "The product name is {$characterCount} characters long. "
+                . "The maximum is {$maxLength} characters."
+            );
+
+            return;
+        }
+
         parent::__construct(
-            "The product name has {$nameLength} characters, more than the maximum of {$maxLength}"
+            "The product name is {$nameUtf16Length} UTF-16 code units long. "
+            . "The maximum is {$maxLength} UTF-16 code units. "
+            . "Emoji and some other characters count as more than one unit."
         );
     }
 

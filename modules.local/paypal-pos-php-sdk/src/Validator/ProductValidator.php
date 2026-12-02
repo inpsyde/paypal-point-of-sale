@@ -50,17 +50,17 @@ class ProductValidator implements ValidatorInterface
      */
     private function validateNameLength(ProductInterface $product): void
     {
+        $name = $product->name();
         // PayPal POS counts UTF-16 code units: each code point outside the Basic Multilingual Plane counts as 2 (e.g. emoji).
-        $nameUtf16Length = intdiv(strlen(mb_convert_encoding($product->name(), 'UTF-16LE', 'UTF-8')), 2);
+        $nameUtf16Length = intdiv(strlen(mb_convert_encoding($name, 'UTF-16LE', 'UTF-8')), 2);
 
         if ($nameUtf16Length < self::MINIMUM_NAME_LENGTH) {
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-            throw new MinimumProductNameLengthException(self::MINIMUM_NAME_LENGTH);
+            throw new MinimumProductNameLengthException();
         }
 
         if ($nameUtf16Length > self::MAXIMUM_NAME_LENGTH) {
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-            throw new MaximumProductNameLengthException($nameUtf16Length, self::MAXIMUM_NAME_LENGTH);
+            throw new MaximumProductNameLengthException(mb_strlen($name), $nameUtf16Length);
         }
     }
 

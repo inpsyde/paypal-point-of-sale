@@ -10,11 +10,9 @@ use Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidatorException;
 
 final class MinimumProductNameLengthException extends Exception implements ValidatorException
 {
-    public function __construct(int $minLength)
+    public function __construct()
     {
-        parent::__construct(
-            "The product name is shorter than the minimum of {$minLength} characters"
-        );
+        parent::__construct('The product name is empty.');
     }
 
     public function errorCodes(): array
