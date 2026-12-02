@@ -1,0 +1,174 @@
+name: E2E Tests
+# The triggers below implement the minimum required by the QA automation standard:
+#   - Smoke tests on every push to a dev/** branch (every PR branch here is dev/**)
+#   - Full regression suite on workflow_dispatch (pre-release)
+#
+# Push instead of pull_request: the reusable build-and-distribute workflow checks out
+# github.ref_name, which on pull_request is the merge ref (e.g. "19/merge") and fails.
+# It also keeps CI from running on pull requests from outside the organization.
+concurrency:
+  group: e2e-tests-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  push:
+    branches: [ 'dev/**' ]
+  workflow_dispatch:
+    inputs:
+      TEST_SUITE:
+        description: 'Test suite to run'
+        required: true
+        default: 'critical'
+        type: choice
+        options:
+          - smoke
+          - critical
+          - regression
+          - test
+      XRAY_TEST_EXEC_KEY:
+        description: 'Xray test execution key (optional)'
+        required: false
+        default: ''
+      TARGET:
+        description: 'Target environment (wpenv = local wp-env, kinsta = Kinsta tst)'
+        required: false
+        default: 'wpenv'
+        type: choice
+        options:
+          - wpenv
+          - kinsta
+
+jobs:
+  # Same reusable build, pin and inputs as build.yml, so the tests install the
+  # package we ship. When build.yml already built this commit into the same
+  # build branch, the reusable workflow reuses that build instead of rebuilding.
+  # The test jobs zip its artifact as tests/qa/resources/files/paypal-point-of-sale.zip,
+  # the file the tests install; the plugin folder stays zettle-pos-integration/,
+  # as on WordPress.org.
+  build:
+    name: Build plugin package
+    uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@47877d3342b79def152fb5e800c5ee6fef48dc67 # main as of 2026-10-26
+    secrets:
+      GITHUB_USER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
+      GITHUB_USER_NAME: ${{ secrets.DEPLOYBOT_USER }}
+      GITHUB_USER_SSH_KEY: ${{ secrets.DEPLOYBOT_SSH_PRIVATE_KEY }}
+      GITHUB_USER_SSH_PUBLIC_KEY: ${{ secrets.DEPLOYBOT_SSH_PUBLIC_KEY }}
+      COMPOSER_AUTH_JSON: ${{ secrets.PACKAGIST_AUTH_JSON }}
+      NPM_REGISTRY_TOKEN: ${{ secrets.DEPLOYBOT_PACKAGES_READ_ACCESS_TOKEN }}
+    with:
+      NODE_VERSION: 20
+      PACKAGE_NAME: 'zettle-pos-integration'
+
+  smoke:
+    name: Smoke Tests
+    needs: build
+    if: github.event_name == 'push'
+    uses: inpsyde/reusable-workflows/.github/workflows/test-playwright.yml@main
+    with:
+      PLAYWRIGHT_SCRIPT: e2e:smoke:ci
+      PLAYWRIGHT_ARTIFACT_PATH: |
+        playwright-report/
+        test-results/
+      PLAYWRIGHT_ARTIFACT_INCLUDE_HIDDEN_FILES: true
+      PLAYWRIGHT_ARTIFACT_NAME: e2e-smoke-report
+      PLAYWRIGHT_ARTIFACT_RETENTION_DAYS: 14
+      NODE_VERSION: 22
+      PLAYWRIGHT_BROWSER_ARGS: 'chromium --with-deps'
+      COMPOSER_DEPS_INSTALL: false
+      PRE_SCRIPT: |
+        mkdir -p tests/qa/resources/files storage-states
+        gh run download ${{ github.run_id }} -n "${{ needs.build.outputs.artifact }}" -D /tmp/plugin-package
+        (cd /tmp/plugin-package && zip -rq "$GITHUB_WORKSPACE/tests/qa/resources/files/paypal-point-of-sale.zip" zettle-pos-integration)
+        npx wp-env run cli wp rewrite structure '/%postname%/' --hard
+        npx wp-env run cli wp plugin activate woocommerce
+    secrets:
+      ENV_FILE_DATA: ${{ secrets.QA_ENV_FILE }}
+      NPM_REGISTRY_TOKEN: ${{ secrets.DEPLOYBOT_PACKAGES_READ_ACCESS_TOKEN }}
+      COMPOSER_AUTH_JSON: ${{ secrets.PACKAGIST_AUTH_JSON }}
+      GITHUB_USER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
+      GITHUB_USER_NAME: ${{ secrets.DEPLOYBOT_USER }}
+      GITHUB_USER_SSH_KEY: ${{ secrets.DEPLOYBOT_SSH_PRIVATE_KEY }}
+
+  e2e:
+    name: Run Playwright E2E Tests
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.TARGET != 'kinsta'
+    uses: inpsyde/reusable-workflows/.github/workflows/test-playwright.yml@main
+    with:
+      PLAYWRIGHT_SCRIPT: e2e:${{ inputs.TEST_SUITE }}:ci
+      PLAYWRIGHT_ARTIFACT_PATH: |
+        playwright-report/
+        test-results/
+      PLAYWRIGHT_ARTIFACT_INCLUDE_HIDDEN_FILES: true
+      PLAYWRIGHT_ARTIFACT_NAME: e2e-report
+      PLAYWRIGHT_ARTIFACT_RETENTION_DAYS: 30
+      NODE_VERSION: 22
+      PLAYWRIGHT_BROWSER_ARGS: 'chromium --with-deps'
+      COMPOSER_DEPS_INSTALL: false
+      XRAY_TEST_EXEC_KEY: ${{ inputs.XRAY_TEST_EXEC_KEY }}
+      PRE_SCRIPT: |
+        mkdir -p tests/qa/resources/files storage-states
+        gh run download ${{ github.run_id }} -n "${{ needs.build.outputs.artifact }}" -D /tmp/plugin-package
+        (cd /tmp/plugin-package && zip -rq "$GITHUB_WORKSPACE/tests/qa/resources/files/paypal-point-of-sale.zip" zettle-pos-integration)
+        npx wp-env run cli wp rewrite structure '/%postname%/' --hard
+        npx wp-env run cli wp plugin activate woocommerce
+    secrets:
+      ENV_FILE_DATA: ${{ secrets.QA_ENV_FILE }}
+      NPM_REGISTRY_TOKEN: ${{ secrets.DEPLOYBOT_PACKAGES_READ_ACCESS_TOKEN }}
+      COMPOSER_AUTH_JSON: ${{ secrets.PACKAGIST_AUTH_JSON }}
+      GITHUB_USER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
+      GITHUB_USER_NAME: ${{ secrets.DEPLOYBOT_USER }}
+      GITHUB_USER_SSH_KEY: ${{ secrets.DEPLOYBOT_SSH_PRIVATE_KEY }}
+
+  e2e-kinsta:
+    name: Run Playwright E2E Tests (Kinsta tst)
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.TARGET == 'kinsta'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@inpsyde'
+
+      - name: Install npm dependencies
+        run: npm ci --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.DEPLOYBOT_PACKAGES_READ_ACCESS_TOKEN }}
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium --with-deps
+
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.QA_KINSTA_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H -p ${{ secrets.QA_KINSTA_SSH_PORT }} \
+            ${{ secrets.QA_KINSTA_SSH_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Download plugin package
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.artifact }}
+          path: /tmp/plugin-package
+
+      - name: Zip plugin package
+        run: |
+          mkdir -p tests/qa/resources/files
+          (cd /tmp/plugin-package && zip -rq "$GITHUB_WORKSPACE/tests/qa/resources/files/paypal-point-of-sale.zip" zettle-pos-integration)
+
+      - name: Write .env.ci
+        run: echo "${{ secrets.QA_KINSTA_ENV_FILE }}" > .env.ci
+
+      - name: Create storage-states directory
+        run: mkdir -p storage-states
+
+      - name: Run Playwright tests
+        run: npm run e2e:${{ inputs.TEST_SUITE }}:ci
+        env:
+          XRAY_TEST_EXEC_KEY: ${{ inputs.XRAY_TEST_EXEC_KEY }}
+          E2E_CONFIRM_RESET: 'true'
