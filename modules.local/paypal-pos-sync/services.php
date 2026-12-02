@@ -13,6 +13,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\TaxationType;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Tax\TaxRate;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Provider\Organization\OrganizationProvider;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidationErrorCodes;
+use Syde\PayPal\PointOfSale\PhpSdk\Validator\ProductValidator as SdkProductValidator;
 use Syde\PayPal\PointOfSale\PhpSdk\Validator\VariantOptionDefinitionsValidator;
 use Syde\PayPal\PointOfSale\PhpSdk\Validator\VariantOptionValidator;
 use Syde\PayPal\PointOfSale\Sync\Cli\ExcludeCommand;
@@ -71,6 +72,15 @@ return [
             SyncStatusCodes::UNPURCHASABLE => __('Not purchasable', 'paypal-point-of-sale'),
             SyncStatusCodes::INVISIBLE => __('Not visible', 'paypal-point-of-sale'),
 
+            ValidationErrorCodes::TOO_SHORT_PRODUCT_NAME => __('Empty product name', 'paypal-point-of-sale'),
+            ValidationErrorCodes::TOO_LONG_PRODUCT_NAME => sprintf(
+                /* translators: %1$d maximum product name length (e.g. 256) */
+                __(
+                    'Product name too long, maximum %1$d characters (emoji count as more than one)',
+                    'paypal-point-of-sale'
+                ),
+                SdkProductValidator::MAXIMUM_NAME_LENGTH
+            ),
             ValidationErrorCodes::NO_VARIANTS => __('No variations', 'paypal-point-of-sale'),
             ValidationErrorCodes::TOO_MANY_VARIANTS => __('Too many variations', 'paypal-point-of-sale'),
             ValidationErrorCodes::NO_VARIANT_OPTIONS => __('No variation attributes', 'paypal-point-of-sale'),
