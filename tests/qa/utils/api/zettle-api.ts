@@ -24,11 +24,14 @@ export type ZettleVariantStock = {
 	balance: number;
 };
 
+// The client ID of the PayPal POS app; the API key of the test account is the assertion.
+const CLIENT_ID = 'de149dc7-44b5-4390-ab64-88e301771f06';
+
 /**
  * API client for Zettle / PayPal POS endpoints.
  *
  * Covers:
- *  - OAuth token exchange (client_credentials grant)
+ *  - OAuth token exchange, on the first request
  *  - Product Library v2  — CRUD on Zettle products
  *  - Inventory v3        — stock balance reads & updates
  *  - Webhook subscriptions — list what's actually registered remotely
@@ -36,27 +39,27 @@ export type ZettleVariantStock = {
 export class ZettleApiClient {
 	private token: string | null = null;
 
-	// eslint-disable-next-line no-useless-constructor -- TS parameter property; base rule doesn't recognize it assigns this.request
-	constructor( private readonly request: APIRequestContext ) {}
+	// eslint-disable-next-line no-useless-constructor -- TS parameter properties; base rule doesn't recognize they assign this.request and this.apiKey
+	constructor(
+		private readonly request: APIRequestContext,
+		private readonly apiKey: string
+	) {}
 
 	// ── OAuth ─────────────────────────────────────────────────────────────────
 
-	async authenticate(
-		clientId: string,
-		clientSecret: string
-	): Promise< void > {
+	private async requestToken(): Promise< string > {
 		const response = await this.request.post(
 			'https://oauth.izettle.com/token',
 			{
 				form: {
 					grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-					client_id: clientId,
-					assertion: clientSecret,
+					client_id: CLIENT_ID,
+					assertion: this.apiKey,
 				},
 			}
 		);
 		const body = await response.json();
-		this.token = body.access_token;
+		return body.access_token;
 	}
 
 	// ── Product Library ───────────────────────────────────────────────────────
@@ -64,7 +67,7 @@ export class ZettleApiClient {
 	async getProducts(): Promise< unknown[] > {
 		const response = await this.request.get(
 			'https://products.izettle.com/organizations/self/products/v2',
-			{ headers: this.authHeaders() }
+			{ headers: await this.authHeaders() }
 		);
 		return response.json();
 	}
@@ -76,7 +79,7 @@ export class ZettleApiClient {
 	async getProduct( uuid: string ): Promise< ZettleProduct | undefined > {
 		const response = await this.request.get(
 			`https://products.izettle.com/organizations/self/products/${ uuid }`,
-			{ headers: this.authHeaders() }
+			{ headers: await this.authHeaders() }
 		);
 		if ( response.status() === 404 ) {
 			return undefined;
@@ -92,7 +95,7 @@ export class ZettleApiClient {
 	async deleteProduct( uuid: string ): Promise< void > {
 		await this.request.delete(
 			`https://products.izettle.com/organizations/self/products/${ uuid }`,
-			{ headers: this.authHeaders() }
+			{ headers: await this.authHeaders() }
 		);
 	}
 
@@ -131,7 +134,7 @@ export class ZettleApiClient {
 		const storeUuid = await this.getStoreInventoryUuid();
 		const response = await this.request.get(
 			`https://inventory.izettle.com/v3/stock/${ storeUuid }/products/${ productUuid }`,
-			{ headers: this.authHeaders() }
+			{ headers: await this.authHeaders() }
 		);
 		if ( response.status() === 404 ) {
 			return [];
@@ -151,7 +154,7 @@ export class ZettleApiClient {
 	private async getStoreInventoryUuid(): Promise< string > {
 		const response = await this.request.get(
 			'https://inventory.izettle.com/v3/inventories',
-			{ headers: this.authHeaders() }
+			{ headers: await this.authHeaders() }
 		);
 		if ( ! response.ok() ) {
 			throw new Error(
@@ -176,17 +179,15 @@ export class ZettleApiClient {
 	async getWebhookSubscriptions(): Promise< ZettleWebhookSubscription[] > {
 		const response = await this.request.get(
 			'https://pusher.izettle.com/organizations/self/subscriptions',
-			{ headers: this.authHeaders() }
+			{ headers: await this.authHeaders() }
 		);
 		return response.json();
 	}
 
 	// ── Helpers ───────────────────────────────────────────────────────────────
 
-	private authHeaders(): Record< string, string > {
-		if ( ! this.token ) {
-			throw new Error( 'ZettleApiClient: call authenticate() first' );
-		}
+	private async authHeaders(): Promise< Record< string, string > > {
+		this.token ??= await this.requestToken();
 		return { Authorization: `Bearer ${ this.token }` };
 	}
 }
