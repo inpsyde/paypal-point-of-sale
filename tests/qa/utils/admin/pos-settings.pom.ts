@@ -48,6 +48,8 @@ export class PosSettingsPage extends WpPage {
 
 	// --- Sync progress ---
 	cancelButton = () => this.page.getByRole( 'button', { name: 'Cancel' } );
+	completeSetupButton = () =>
+		this.page.getByRole( 'button', { name: 'Complete setup' } );
 
 	// --- Connected state ---
 	productsCountText = () =>
@@ -108,20 +110,16 @@ export class PosSettingsPage extends WpPage {
 		await this.visit();
 		await this.assertWelcomeState();
 		await this.connectButton().click();
-		await this.page.waitForLoadState( 'load' );
 		await this.assertApiCredentialsState();
 		await this.apiKeyInput().fill( apiKey );
 		await this.authenticateButton().click();
-		await this.page.waitForLoadState( 'load' );
 		// Wait for the next wizard step before checking for the merge option:
 		// `selectMergeStrategyIfOffered()` uses `isVisible()`, which doesn't wait.
 		await expect( this.authenticateButton() ).toBeHidden();
 		await expect( this.nextButton() ).toBeVisible();
 		await this.selectMergeStrategyIfOffered();
 		await this.nextButton().click();
-		await this.page.waitForLoadState( 'load' );
 		await this.startSyncButton().click();
-		await this.page.waitForLoadState( 'load' );
 
 		// Work the queue in the background while the UI shows the initial sync. The worker
 		// is awaited below, so no `queue process` run outlives connect().
@@ -136,20 +134,18 @@ export class PosSettingsPage extends WpPage {
 			}
 		} )();
 
+		// Wait for the screen after the sync, not for Cancel to hide: right after
+		// the click, Cancel may not be shown yet, so a hidden check passes at once.
 		try {
-			await expect(
-				this.page.locator( 'button[name="cancel"]' )
-			).toBeHidden( { timeout: 180_000 } );
+			await expect( this.completeSetupButton() ).toBeVisible( {
+				timeout: 180_000,
+			} );
 		} finally {
 			syncComplete = true;
 			await queueWorker;
 		}
 
-		await this.page.waitForLoadState( 'load' );
-		await this.page
-			.getByRole( 'button', { name: 'Complete setup' } )
-			.click();
-		await this.page.waitForLoadState( 'load' );
+		await this.completeSetupButton().click();
 		await this.assertConnectedState();
 	};
 
@@ -157,7 +153,7 @@ export class PosSettingsPage extends WpPage {
 		await this.disconnectTrigger().click();
 		await this.disconnectModalHeading().waitFor();
 		await this.disconnectConfirm().click();
-		await this.page.waitForLoadState( 'load' );
+		await expect( this.welcomeHeading() ).toBeVisible();
 	};
 
 	assertTabVisible = async () => {
