@@ -12,6 +12,25 @@ export type ProductSyncStatus =
 	| 'no-tax-rate'
 	| 'not-visible';
 
+// The texts the PayPal POS column shows for each status of a product it doesn't sync.
+const notSyncedStatusTexts: Record<
+	Exclude< ProductSyncStatus, 'synced' | 'not-synced' >,
+	string[]
+> = {
+	'not-published': [ 'Not synced', 'Not syncable', 'Not published' ],
+	excluded: [ 'Excluded' ],
+	'unsupported-product-type': [ 'Unsupported product type' ],
+	// Zettle allows at most 3 variant option definitions per product
+	// (VariantOptionDefinitionsValidator::MAXIMUM_DEFINITIONS_AMOUNT).
+	'too-many-variant-options': [
+		'Too many variation attributes, more than 3',
+	],
+	// Zettle allows at most 99 variants per product (ProductValidator::MAXIMUM_VARIANTS_AMOUNT).
+	'too-many-variants': [ 'Too many variations' ],
+	'no-tax-rate': [ 'Not synced', 'Not syncable', 'No tax rate' ],
+	'not-visible': [ 'Not synced', 'Not syncable', 'Not visible' ],
+};
+
 /**
  * WooCommerce product admin list page with PayPal POS sync-status column assertions.
  *
@@ -54,7 +73,10 @@ export class WcProductsPage extends PostList {
 
 	assertSyncStatusColumnVisible = async () => {
 		await this.visit();
-		await expect( this.syncStatusColumnHeader() ).toBeVisible();
+		await expect(
+			this.syncStatusColumnHeader(),
+			'Assert the product list has the PayPal POS sync status column'
+		).toBeVisible();
 	};
 
 	assertProductSyncStatus = async (
@@ -66,55 +88,35 @@ export class WcProductsPage extends PostList {
 			productId !== undefined
 				? this.syncStatusCellById( productId )
 				: this.syncStatusCell( productName );
+		const product =
+			productId !== undefined
+				? `WC product ${ productId }`
+				: `"${ productName }"`;
 
 		await cell
 			.locator( '.loader' )
 			.first()
 			.waitFor( { state: 'hidden', timeout: 15_000 } );
 
-		switch ( status ) {
-			case 'synced':
-				await expect( cell.locator( 'b.is-synced' ) ).toHaveText(
-					'Synced'
-				);
-				break;
-			case 'not-synced':
-				await expect( cell.locator( 'b.not-synced' ) ).toBeVisible();
-				break;
-			case 'not-published':
-				await expect( cell ).toContainText( 'Not synced' );
-				await expect( cell ).toContainText( 'Not syncable' );
-				await expect( cell ).toContainText( 'Not published' );
-				break;
-			case 'excluded':
-				await expect( cell ).toContainText( 'Excluded' );
-				break;
-			case 'unsupported-product-type':
-				await expect( cell ).toContainText(
-					'Unsupported product type'
-				);
-				break;
-			case 'too-many-variant-options':
-				// Zettle allows at most 3 variant option definitions per product
-				// (VariantOptionDefinitionsValidator::MAXIMUM_DEFINITIONS_AMOUNT).
-				await expect( cell ).toContainText(
-					'Too many variation attributes, more than 3'
-				);
-				break;
-			case 'too-many-variants':
-				// Zettle allows at most 99 variants per product (ProductValidator::MAXIMUM_VARIANTS_AMOUNT).
-				await expect( cell ).toContainText( 'Too many variations' );
-				break;
-			case 'no-tax-rate':
-				await expect( cell ).toContainText( 'Not synced' );
-				await expect( cell ).toContainText( 'Not syncable' );
-				await expect( cell ).toContainText( 'No tax rate' );
-				break;
-			case 'not-visible':
-				await expect( cell ).toContainText( 'Not synced' );
-				await expect( cell ).toContainText( 'Not syncable' );
-				await expect( cell ).toContainText( 'Not visible' );
-				break;
+		if ( status === 'synced' ) {
+			await expect(
+				cell.locator( 'b.is-synced' ),
+				`Assert ${ product } shows "Synced" in the PayPal POS column`
+			).toHaveText( 'Synced' );
+			return;
+		}
+		if ( status === 'not-synced' ) {
+			await expect(
+				cell.locator( 'b.not-synced' ),
+				`Assert ${ product } shows "Not synced" in the PayPal POS column`
+			).toBeVisible();
+			return;
+		}
+		for ( const text of notSyncedStatusTexts[ status ] ) {
+			await expect(
+				cell,
+				`Assert ${ product } shows "${ text }" in the PayPal POS column`
+			).toContainText( text );
 		}
 	};
 }
