@@ -7,6 +7,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\ProductInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantCollection;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\MaximumProductNameLengthException;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\MinimumProductNameLengthException;
 use Syde\PayPal\PointOfSale\PhpSdk\Validator\ProductValidator;
 
 use function Brain\Monkey\Functions\when;
@@ -51,6 +52,32 @@ class ProductValidatorTest extends BrainMonkeyWpTestCase
         } catch (MaximumProductNameLengthException $exception) {
             self::assertSame(['too-long-product-name'], $exception->errorCodes());
         }
+    }
+
+    /**
+     * GIVEN a product with an empty name
+     * WHEN the product is validated
+     * THEN a too-short-name exception is thrown
+     * AND its error code is too-short-product-name
+     */
+    public function testValidateRejectsEmptyName(): void
+    {
+        try {
+            $this->sut->validate($this->productNamed(''));
+            self::fail('Expected MinimumProductNameLengthException was not thrown.');
+        } catch (MinimumProductNameLengthException $exception) {
+            self::assertSame(['too-short-product-name'], $exception->errorCodes());
+        }
+    }
+
+    /**
+     * GIVEN a product with a variant and a one-character name, the minimum length
+     * WHEN the product is validated
+     * THEN it passes
+     */
+    public function testValidatePassesWhenNameHasMinimumLength(): void
+    {
+        self::assertTrue($this->sut->validate($this->productNamed('a')));
     }
 
     public function namesWithinLimitProvider(): array

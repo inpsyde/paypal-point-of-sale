@@ -6,6 +6,7 @@ namespace Syde\PayPal\PointOfSale\PhpSdk\Exception;
 
 interface ValidationErrorCodes
 {
+    public const TOO_SHORT_PRODUCT_NAME = 'too-short-product-name';
     public const TOO_LONG_PRODUCT_NAME = 'too-long-product-name';
 
     public const NO_VARIANTS = 'no-variants';

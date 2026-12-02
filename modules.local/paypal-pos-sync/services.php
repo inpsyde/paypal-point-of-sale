@@ -72,6 +72,7 @@ return [
             SyncStatusCodes::UNPURCHASABLE => __('Not purchasable', 'paypal-point-of-sale'),
             SyncStatusCodes::INVISIBLE => __('Not visible', 'paypal-point-of-sale'),
 
+            ValidationErrorCodes::TOO_SHORT_PRODUCT_NAME => __('Empty product name', 'paypal-point-of-sale'),
             ValidationErrorCodes::TOO_LONG_PRODUCT_NAME => sprintf(
                 /* translators: %1$d maximum product name length (e.g. 256) */
                 __(
