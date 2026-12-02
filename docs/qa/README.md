@@ -50,7 +50,7 @@ npx wp-env start
 npm run e2e:setup
 ```
 
-This builds a distributable plugin zip (`composer install` + asset build), installs it into wp-env via WP-CLI, and prepares WordPress (pretty permalinks, WooCommerce activation) — the same way CI does it. Tests install from this zip rather than a source bind-mount, so they exercise the real end-user install path.
+This builds a plugin zip from your working tree (`composer install` + asset build), installs it into wp-env via WP-CLI, and prepares WordPress (pretty permalinks, WooCommerce activation). Tests install from this zip rather than a source bind-mount, so they exercise the real end-user install path. CI tests the Build and distribute package instead (see [CI](#ci)); to test that package locally, download it from a Build and distribute run and save it as `tests/qa/resources/files/paypal-point-of-sale.zip`.
 
 ---
 
@@ -194,11 +194,11 @@ Tests run automatically via `.github/workflows/e2e-tests.yml`:
 
 | Job | Trigger | Target |
 |-----|---------|--------|
-| Smoke tests | Every pull request | wp-env (local) |
+| Smoke tests | Every push to a `dev/**` branch | wp-env (local) |
 | Full E2E suite | `workflow_dispatch` → `TARGET=wpenv` | wp-env (local) |
 | Kinsta E2E suite | `workflow_dispatch` → `TARGET=kinsta` | Kinsta tst (`stg-tstpaypalpospaypal-ppostest.kinsta.cloud`) |
 
-The wp-env PRE_SCRIPT mirrors `npm run e2e:setup`. The Kinsta job SCPs the zip to Kinsta and pre-installs via SSH before Playwright runs.
+Every job tests the package we ship: the `build` job runs the reusable Build and distribute workflow (same pin and inputs as `build.yml`, so PHP-Scoper and `.distignore` apply), and the `package` job zips it as `paypal-point-of-sale.zip`. The smoke tests run on push rather than on `pull_request`, because Build and distribute can't check out the pull request merge ref. The wp-env PRE_SCRIPT then prepares WordPress like `npm run e2e:setup`. The Kinsta job SCPs the zip to Kinsta and pre-installs via SSH before Playwright runs.
 
 **Why Kinsta:** ngrok isn't configured for PayPal POS yet, so the wp-env site in CI can't receive webhooks from PayPal POS. The webhook tests (POS-585, POS-591) skip on wp-env and run only on Kinsta, which is publicly reachable.
 
