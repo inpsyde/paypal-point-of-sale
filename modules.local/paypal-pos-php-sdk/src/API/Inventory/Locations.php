@@ -19,15 +19,23 @@ class Locations
 
     private BuilderInterface $builder;
 
+    private string $transientKey;
+
+    private int $transientExpiration;
+
     public function __construct(
         UriInterface $uri,
         RestClientInterface $restClient,
-        BuilderInterface $builder
+        BuilderInterface $builder,
+        string $transientKey,
+        int $transientExpiration
     ) {
 
         $this->uri = $uri;
         $this->restClient = $restClient;
         $this->builder = $builder;
+        $this->transientKey = $transientKey;
+        $this->transientExpiration = $transientExpiration;
     }
 
     /**
@@ -36,15 +44,42 @@ class Locations
      */
     public function all(): array
     {
-        $url = (string) $this->uri->withPath('/v3/inventories');
+        // Stock webhooks resolve the STORE location here. Serve the last successful inventories response
+        // from the transient so an API outage does not drop the stock change.
+        $cachedPayloads = get_transient($this->transientKey);
+        if (is_array($cachedPayloads)) {
+            return $this->buildLocations($cachedPayloads);
+        }
 
-        $result = $this->restClient->get($url, []);
+        $url = (string) $this->uri->withPath('/v3/inventories');
+        $payloads = $this->restClient->get($url, []);
+        $locations = $this->buildLocations($payloads);
+
+        if ($locations !== []) {
+            set_transient($this->transientKey, $payloads, $this->transientExpiration);
+        }
+
+        return $locations;
+    }
+
+    /**
+     * @return array<string, Location> Keyed by inventory type.
+     */
+    private function buildLocations(array $payloads): array
+    {
         $locations = [];
-        foreach ($result as $locationPayload) {
+        foreach ($payloads as $locationPayload) {
             try {
-                $locations[$locationPayload['inventoryType']] = $this->builder->build(Location::class, $locationPayload);
+                $location = $this->builder->build(Location::class, $locationPayload);
             } catch (BuilderException $exception) {
-                // TODO may wanna log, but an error is pretty unlikely to occur here
+                continue;
+            }
+
+            // An account can have several STORE locations. Keep the default one, which the POS app uses.
+            $inventoryType = $locationPayload['inventoryType'];
+            $existing = $locations[$inventoryType] ?? null;
+            if ($existing === null || ($location->isDefault() && !$existing->isDefault())) {
+                $locations[$inventoryType] = $location;
             }
         }
 

@@ -32,5 +32,9 @@ require_once $vendor.'inpsyde/wc-product-contracts/src/ProductType.php';
 unset($root);
 unset($vendor);
 
+if (!defined('HOUR_IN_SECONDS')) {
+    define('HOUR_IN_SECONDS', 3600);
+}
+
 putenv('TESTS_PATH='.__DIR__);
 ini_set('error_reporting', E_ALL);
