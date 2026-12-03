@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9923ac96b64fbb51f9d935f4d6d2d483",
+    "content-hash": "52e8fe50a43690a93cfdd68d1e04e6ce",
     "packages": [
         {
             "name": "brain/nonces",
@@ -447,16 +447,16 @@
         },
         {
             "name": "inpsyde/feature-flags",
-            "version": "2.1.0",
+            "version": "2.2.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:inpsyde/feature-flags.git",
-                "reference": "45438db3c15715afb734a2eae94b30b6d164680a"
+                "reference": "d517697b82d146a9c6dc5eca0037a725a11ec2bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inpsyde/feature-flags/zipball/45438db3c15715afb734a2eae94b30b6d164680a",
-                "reference": "45438db3c15715afb734a2eae94b30b6d164680a",
+                "url": "https://api.github.com/repos/inpsyde/feature-flags/zipball/d517697b82d146a9c6dc5eca0037a725a11ec2bb",
+                "reference": "d517697b82d146a9c6dc5eca0037a725a11ec2bb",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -565,11 +565,11 @@
             ],
             "description": "Hooks-based high-level API for gating features behind flags.",
             "support": {
-                "source": "https://github.com/inpsyde/feature-flags/tree/2.1.0",
+                "source": "https://github.com/inpsyde/feature-flags/tree/2.2.0",
                 "issues": "https://github.com/inpsyde/feature-flags/issues"
             },
-            "time": "2026-11-09T15:01:25+00:00",
-            "published-time": "2026-11-09T15:01:30+00:00"
+            "time": "2026-12-03T15:49:46+00:00",
+            "published-time": "2026-12-03T15:49:52+00:00"
         },
         {
             "name": "inpsyde/inpsyde-debug",
@@ -909,10 +909,10 @@
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-feature-flags",
-                "reference": "963c3a198add89e16b7bdb5dac84e2de66b2947b"
+                "reference": "9cff3228011ac3579bda30bda6542e9326c64678"
             },
             "require": {
-                "inpsyde/feature-flags": "^2.1",
+                "inpsyde/feature-flags": "^2.2",
                 "inpsyde/modularity": "^1.7",
                 "inpsyde/psr-18-wp-http-client": "^0.1",
                 "inpsyde/wc-status-report": "*",
