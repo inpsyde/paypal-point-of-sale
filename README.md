@@ -86,11 +86,7 @@ to execute it only in a single module (after `cd` to its directory inside `modul
 
 ### Feature flags
 
-Features can be gated behind flags in [Unleash](https://www.getunleash.io/), through
-[`inpsyde/feature-flags`](https://github.com/inpsyde/feature-flags). `bootstrap.php` connects the plugin to the
-PayPal POS project in Unleash before it loads the modules, so a flag can decide whether a module is active at all.
-Flags are evaluated on the site; Unleash only receives the requests for the flag configuration, daily usage counts and
-the project name as instance ID.
+Features can be gated behind flags in [Unleash](https://www.getunleash.io/), through [`inpsyde/feature-flags`](https://github.com/inpsyde/feature-flags). `bootstrap.php` connects the plugin to the PayPal POS project in Unleash before it loads the modules, so a flag can decide whether a module is active at all. Flags are evaluated on the site; Unleash only receives the requests for the flag configuration, a daily usage report and the project name as instance ID. The report lists each flag result the site saw that day (on, off, and the variant if any) once, so the counts in Unleash are sites per day, not flag checks.
 
 Check a flag from a module through the `paypal-pos.feature-flags` service. It works anywhere, also in service
 definitions:
@@ -103,12 +99,26 @@ if ($flags->isOn('my-flag')) {
 }
 ```
 
-The second argument of `isOn()` is the default, `false` unless given. It is returned for flags that don't exist
-in Unleash, when the plugin has no connection to Unleash, and when Unleash can't be reached and no earlier response is
-cached. Choose the default that is safe for merchants. Snippets and support can also check a flag through the filter
-`syde.feature-flags.paypal-pos`, and override it with a callback at a priority above 10, after the one that asks
-Unleash. An override that should decide which modules are loaded must be added before `plugins_loaded`, e.g. in a
-must-use plugin.
+The second argument of `isOn()` is the default, `false` unless given. It is returned for flags that don't exist in Unleash, when the plugin has no connection to Unleash, and when Unleash can't be reached and no earlier response is cached. Choose the default that is safe for merchants. Snippets and support can also check a flag through the filter `syde.feature-flags.paypal-pos`, and override it with a callback at a priority above 10, after the one that asks Unleash. An override that should decide which modules are loaded must be added before `plugins_loaded`, e.g. in a must-use plugin. Such an override changes only the result: the plugin still reads the cached configuration, fetches it from Unleash when it is due and reports usage.
+
+To answer every check on one site without contacting Unleash, e.g. for QA, replace the project with a `LocalProject` through the `syde.feature-flags.registered-project` filter, in a must-use plugin. Release builds prefix the library's classes with `Syde\Vendor\Zettle\`; development builds use them without the prefix:
+
+```php
+<?php
+// wp-content/mu-plugins/paypal-pos-flags.php
+use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Feature\LocalFeature;
+use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Project\LocalProject;
+
+add_filter('syde.feature-flags.registered-project', static function ($project) {
+    if ($project->getName() !== 'paypal-pos') {
+        return $project;
+    }
+
+    return new LocalProject('paypal-pos', new LocalFeature('order-sync', true));
+});
+```
+
+Flags that the `LocalProject` doesn't list return their default. Other plugins that bundle the library run the same filter, so the callback returns every other project unchanged. A class of the wrong build fails like an invalid connection (`Flags::connect()`). The library's README covers the details in [Overriding flags locally](https://github.com/inpsyde/feature-flags#overriding-flags-locally).
 
 To make a whole module active only while a flag is on, wrap it in a `FlaggedModule` in `modules.php`:
 
