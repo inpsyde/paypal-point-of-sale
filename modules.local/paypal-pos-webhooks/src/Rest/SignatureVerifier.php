@@ -31,6 +31,10 @@ class SignatureVerifier implements Verifier
             return true;
         }
 
+        if ($this->signingKey === '') {
+            return false;
+        }
+
         $signature = $request->get_header('X-Izettle-Signature');
 
         if (!$signature) {

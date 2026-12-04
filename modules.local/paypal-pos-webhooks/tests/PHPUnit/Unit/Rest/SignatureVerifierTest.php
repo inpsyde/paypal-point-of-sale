@@ -47,6 +47,44 @@ class SignatureVerifierTest extends BrainMonkeyWpTestCase
         $this->assertTrue($result);
     }
 
+    /**
+     * GIVEN no signing key is stored
+     * WHEN a request signed with the empty key arrives
+     * THEN the request is rejected
+     */
+    public function testRejectsRequestSignedWithEmptyKeyWhenNoSigningKeyIsStored(): void
+    {
+        $timestamp = (new DateTime())->format('c');
+        $payload = json_encode(['foo' => 'bar']);
+
+        $request = Mockery::mock(WP_REST_Request::class, ArrayAccess::class);
+        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->andReturn(
+            $this->sign('', $timestamp, $payload)
+        );
+        $request->shouldReceive('offsetGet')->with('eventName')->andReturn('');
+        $request->shouldReceive('offsetGet')->with('timestamp')->andReturn($timestamp);
+        $request->shouldReceive('offsetGet')->with('payload')->andReturn($payload);
+
+        $this->assertFalse((new SignatureVerifier(''))->verify($request));
+    }
+
+    /**
+     * GIVEN no signing key is stored yet, as while the subscription is being created
+     * WHEN PayPal POS sends the test message
+     * THEN the request is accepted
+     */
+    public function testAcceptsTestMessageWhenNoSigningKeyIsStored(): void
+    {
+        $request = Mockery::mock(WP_REST_Request::class, ArrayAccess::class);
+        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->andReturn(null);
+        $request->shouldReceive('offsetGet')->with('eventName')->andReturn('TestMessage');
+        $request->shouldReceive('offsetGet')->with('payload')->andReturn(
+            json_encode(['data' => 'payload'])
+        );
+
+        $this->assertTrue((new SignatureVerifier(''))->verify($request));
+    }
+
     public function validTestData()
     {
         yield 'first' => [
