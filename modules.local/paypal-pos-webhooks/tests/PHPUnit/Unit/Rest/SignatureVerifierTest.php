@@ -85,6 +85,27 @@ class SignatureVerifierTest extends BrainMonkeyWpTestCase
         $this->assertTrue((new SignatureVerifier(''))->verify($request));
     }
 
+    /**
+     * GIVEN a signing key is stored
+     * WHEN a request with a signature made with another key arrives
+     * THEN the request is rejected
+     */
+    public function testRejectsWrongSignature(): void
+    {
+        $timestamp = (new DateTime())->format('c');
+        $payload = json_encode(['foo' => 'bar']);
+
+        $request = Mockery::mock(WP_REST_Request::class, ArrayAccess::class);
+        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->andReturn(
+            $this->sign('another-key', $timestamp, $payload)
+        );
+        $request->shouldReceive('offsetGet')->with('eventName')->andReturn('');
+        $request->shouldReceive('offsetGet')->with('timestamp')->andReturn($timestamp);
+        $request->shouldReceive('offsetGet')->with('payload')->andReturn($payload);
+
+        $this->assertFalse((new SignatureVerifier('stored-key'))->verify($request));
+    }
+
     public function validTestData()
     {
         yield 'first' => [
