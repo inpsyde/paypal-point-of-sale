@@ -113,7 +113,11 @@ final class Abilities
         if (!FeatureFlags::hasProject($projectName)) {
             return new \WP_Error('feature_flags_unknown_project', "Feature Flags project {$projectName} not found", ['status' => 404]);
         }
-        $project = FeatureFlags::getProject($projectName);
-        return array_values(array_map(static fn(Feature $feature): array => ['name' => $feature->getName(), 'label' => $feature->getLabel(), 'description' => $feature->getDescription(), 'enabled' => $project->isEnabled($feature->getName())], $project->getFeatures()));
+        $hook = FeatureFlags::HOOK_BASE . ".{$projectName}";
+        return array_values(array_map(
+            // Through the project's filter like any check, so overrides by other callbacks show.
+            static fn(Feature $feature): array => ['name' => $feature->getName(), 'label' => $feature->getLabel(), 'description' => $feature->getDescription(), 'enabled' => (bool) apply_filters($hook, \false, $feature->getName())],
+            FeatureFlags::getProject($projectName)->getFeatures()
+        ));
     }
 }

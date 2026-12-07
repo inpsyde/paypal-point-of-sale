@@ -15,7 +15,7 @@
     ],
     "require": {
         "php": "^8.2",
-        "inpsyde\/feature-flags": "^2.1",
+        "inpsyde\/feature-flags": "^2.2",
         "inpsyde\/modularity": "^1.7",
         "inpsyde\/psr-18-wp-http-client": "^0.1",
         "inpsyde\/wc-status-report": "*",

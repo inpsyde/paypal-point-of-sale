@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit9923ac96b64fbb51f9d935f4d6d2d483
+class ComposerStaticInit52e8fe50a43690a93cfdd68d1e04e6ce
 {
     public static $files = array (
         '9c67151ae59aff4788964ce8eb2a0f43' => __DIR__ . '/..' . '/clue/stream-filter/src/functions_include.php',
@@ -673,13 +673,11 @@ class ComposerStaticInit9923ac96b64fbb51f9d935f4d6d2d483
         'Syde\\Vendor\\Zettle\\Inpsyde\\Debug\\MethodSignature' => __DIR__ . '/../..' . '/modules/inpsyde-debug/src/MethodSignature.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\Debug\\TypeDelegatingFormatter' => __DIR__ . '/../..' . '/modules/inpsyde-debug/src/TypeDelegatingFormatter.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Abilities' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Abilities.php',
-        'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Cache\\MetricsBuffer' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Cache/MetricsBuffer.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Cache\\OptionsCache' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Cache/OptionsCache.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\ContextProvider' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/ContextProvider.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Http\\FeatureResponseCheck' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Http/FeatureResponseCheck.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Http\\InvalidFeatureResponse' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Http/InvalidFeatureResponse.php',
-        'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Http\\MetricsNotSent' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Http/MetricsNotSent.php',
-        'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Http\\MetricsSendGate' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Http/MetricsSendGate.php',
+        'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Metrics\\ExposureMetricsHandler' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Metrics/ExposureMetricsHandler.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\RegistrationMode' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/RegistrationMode.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Status\\ConnectionError' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Status/ConnectionError.php',
         'Syde\\Vendor\\Zettle\\Inpsyde\\FeatureFlags\\Adapter\\Unleash\\Status\\ConnectionMonitor' => __DIR__ . '/..' . '/inpsyde/feature-flags/src/Adapter/Unleash/Status/ConnectionMonitor.php',
@@ -1571,9 +1569,9 @@ class ComposerStaticInit9923ac96b64fbb51f9d935f4d6d2d483
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit9923ac96b64fbb51f9d935f4d6d2d483::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit9923ac96b64fbb51f9d935f4d6d2d483::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit9923ac96b64fbb51f9d935f4d6d2d483::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit52e8fe50a43690a93cfdd68d1e04e6ce::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit52e8fe50a43690a93cfdd68d1e04e6ce::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit52e8fe50a43690a93cfdd68d1e04e6ce::$classMap;
 
         }, null, ClassLoader::class);
     }

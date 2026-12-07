@@ -21,8 +21,12 @@ final class UnleashProject implements Project
     /**
      * @internal Use UnleashProject::builder(). Without an SDK client (because it could not be
      *     built), every flag check returns the caller's default.
+     *
+     * @param (\Closure(): void)|null $onFirstUse Runs before the first flag check or feature
+     *     list, e.g. to hook the metrics and the registration to shutdown. A project that is
+     *     never used, e.g. because it was replaced, has no side effects.
      */
-    public function __construct(private readonly string $name, private readonly ConnectionMonitor $monitor, private readonly ?UnleashRepository $repository = null, private readonly ?Unleash $client = null)
+    public function __construct(private readonly string $name, private readonly ConnectionMonitor $monitor, private readonly ?UnleashRepository $repository = null, private readonly ?Unleash $client = null, private ?\Closure $onFirstUse = null)
     {
     }
     public static function builder(string $project): UnleashProjectBuilder
@@ -42,6 +46,7 @@ final class UnleashProject implements Project
         if (!$this->client) {
             return $default;
         }
+        $this->use();
         try {
             return $this->client->isEnabled($flag, null, $default);
         } catch (\Throwable) {
@@ -53,6 +58,7 @@ final class UnleashProject implements Project
         if (!$this->repository) {
             return [];
         }
+        $this->use();
         try {
             $features = $this->repository->getFeatures();
         } catch (\Throwable) {
@@ -68,5 +74,14 @@ final class UnleashProject implements Project
     public function connectionStatus(): ConnectionStatus
     {
         return $this->monitor->status();
+    }
+    private function use(): void
+    {
+        if (!$this->onFirstUse) {
+            return;
+        }
+        $onFirstUse = $this->onFirstUse;
+        $this->onFirstUse = null;
+        $onFirstUse();
     }
 }

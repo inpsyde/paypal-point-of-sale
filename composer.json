@@ -47,7 +47,7 @@
         "ext-json": "*",
         "ext-mbstring": "*",
         "inpsyde\/assets": "^2.1",
-        "inpsyde\/feature-flags": "^2.1",
+        "inpsyde\/feature-flags": "^2.2",
         "inpsyde\/inpsyde-debug": "*",
         "inpsyde\/inpsyde-http-client": "*",
         "inpsyde\/inpsyde-queue": "*",
@@ -148,5 +148,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+pos-623-order-sync-including-tap-to-pay.05aa3c1"
+    "version": "2.0.1+pos-623-order-sync-including-tap-to-pay.5802dd0"
 }

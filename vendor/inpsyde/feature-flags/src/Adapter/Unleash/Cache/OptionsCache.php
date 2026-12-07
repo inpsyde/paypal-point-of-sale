@@ -37,14 +37,16 @@ final class OptionsCache implements CacheInterface
     // The SDK's flag list (read on every request) and its stale copy of the last response.
     private const KEY_FEATURES = 'unleash.client.feature.list';
     private const KEY_FEATURES_RESPONSE = 'unleash.client.feature.response';
-    private const KEY_METRICS_BUCKET = 'unleash.client.metrics.bucket';
+    // Written by the SDK's metrics handler, which was used before ExposureMetricsHandler.
+    public const KEY_LEGACY_METRICS_BUCKET = 'unleash.client.metrics.bucket';
     // Keys of this package, stored next to the SDK's.
     public const KEY_CONNECTION_STATUS = 'feature-flags.connection-status';
     public const KEY_REGISTERED_VERSION = 'feature-flags.registered-version';
+    public const KEY_METRICS = 'feature-flags.metrics';
     private const KEY_REFRESH_LOCK = 'feature-flags.refresh-lock';
     private const KEY_METRICS_SENT = 'feature-flags.metrics-sent';
-    // Read on every request, and written at most every few minutes (see MetricsBuffer).
-    private const AUTOLOADED_KEYS = [self::KEY_FEATURES, self::KEY_METRICS_BUCKET, self::KEY_REGISTERED_VERSION];
+    // Read on every request, and written rarely (see ExposureMetricsHandler).
+    private const AUTOLOADED_KEYS = [self::KEY_FEATURES, self::KEY_METRICS, self::KEY_REGISTERED_VERSION];
     // All cache keys start with one of these. purge() matches them to tell a project's options
     // apart from those of a project whose name continues with "_{12 hex characters}".
     private const KEY_PREFIXES = ['unleash.client.', 'feature-flags.'];
@@ -275,10 +277,22 @@ final class OptionsCache implements CacheInterface
     /**
      * Claims sending the metrics, unless a request has claimed it less than $interval seconds
      * ago. Like the refresh lock, add_option() decides between concurrent requests.
+     *
+     * @param int $now Stored as the claim time. The sending request starts the next interval
+     *     at the same time, so later requests can tell that interval apart from the sent one.
      */
-    public function claimMetricsSend(int $interval): bool
+    public function claimMetricsSend(int $interval, int $now): bool
     {
-        return $this->claim(self::KEY_METRICS_SENT, $interval);
+        return $this->claim(self::KEY_METRICS_SENT, $interval, $now);
+    }
+    /**
+     * When a request last claimed sending the metrics, or null if none has. Not autoloaded, so
+     * the first call in a request reads the current value from the database.
+     */
+    public function lastMetricsSendClaim(): ?int
+    {
+        $claimedAt = get_option($this->optionName(self::KEY_METRICS_SENT), null);
+        return is_numeric($claimedAt) ? (int) $claimedAt : null;
     }
     /**
      * add_option() fails if the option exists, so only one request gets the lock.
@@ -288,13 +302,13 @@ final class OptionsCache implements CacheInterface
         return $this->claim(self::KEY_REFRESH_LOCK, self::REFRESH_LOCK_TIMEOUT);
     }
     /**
-     * Stores the current time under the key, unless it holds a time less than $timeout
-     * seconds ago.
+     * Stores the current time, or $now, under the key, unless it holds a time less than
+     * $timeout seconds before.
      */
-    private function claim(string $key, int $timeout): bool
+    private function claim(string $key, int $timeout, ?int $now = null): bool
     {
         $name = $this->optionName($key);
-        $now = ($this->clock)();
+        $now ??= ($this->clock)();
         if (add_option($name, $now, '', \false)) {
             return \true;
         }

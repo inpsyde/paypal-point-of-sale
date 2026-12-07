@@ -1,3 +1,16 @@
+# [2.2.0](https://github.com/inpsyde/feature-flags/compare/2.1.0...2.2.0) (2026-12-03)
+
+### Bug Fixes
+
+* keep sent metrics from being sent again and count variant sites once ([05b13a4](https://github.com/inpsyde/feature-flags/commit/05b13a40af3c0c26dc7bb8d700dc6040bc70192a))
+* show overrides in the get-flags ability ([1d2d726](https://github.com/inpsyde/feature-flags/commit/1d2d726df36ac1c81f70f525649617b5b4894d20))
+* start the next metrics interval at the time of the send claim ([14e46d0](https://github.com/inpsyde/feature-flags/commit/14e46d007ff5a4b7d2c6f8e66eef60b2adb9181e))
+
+### Features
+
+* keep a replaced Unleash project from contacting Unleash ([#26](https://github.com/inpsyde/feature-flags/issues/26)) ([318175e](https://github.com/inpsyde/feature-flags/commit/318175e30a47615fb40e7069edff700a3f9f0a58))
+* report per-site flag exposure instead of evaluation counts in Unleash metrics ([5796b01](https://github.com/inpsyde/feature-flags/commit/5796b0126fa5215884109c174fb72fcfa912305e))
+
 # [2.1.0](https://github.com/inpsyde/feature-flags/compare/2.0.0...2.1.0) (2026-11-09)
 
 

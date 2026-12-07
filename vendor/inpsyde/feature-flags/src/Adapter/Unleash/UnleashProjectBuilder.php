@@ -5,10 +5,9 @@ namespace Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash;
 
 use Syde\Vendor\Zettle\Http\Discovery\Psr17FactoryDiscovery;
 use Syde\Vendor\Zettle\Http\Discovery\Psr18ClientDiscovery;
-use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Cache\MetricsBuffer;
 use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Cache\OptionsCache;
 use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Http\FeatureResponseCheck;
-use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Http\MetricsSendGate;
+use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Metrics\ExposureMetricsHandler;
 use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Status\ConnectionMonitor;
 use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Status\ConnectionSource;
 use Syde\Vendor\Zettle\Psr\Http\Client\ClientInterface;
@@ -136,6 +135,10 @@ final class UnleashProjectBuilder
         $clone->ttlJitter = $ratio;
         return $clone;
     }
+    /**
+     * Whether and how often usage metrics are sent. Each distinct flag outcome is reported
+     * once per site and interval, so the counts in Unleash are sites, not evaluations.
+     */
     public function withMetrics(bool $enabled, int $intervalSeconds = self::DEFAULT_METRICS_INTERVAL): self
     {
         $clone = clone $this;
@@ -184,7 +187,8 @@ final class UnleashProjectBuilder
         return $clone;
     }
     /**
-     * Replaces time() for the cache and the connection status, e.g. to simulate days in tests.
+     * Replaces time() for the cache, the connection status and the metrics interval, e.g. to
+     * simulate days in tests.
      *
      * @param \Closure(): int $clock Returns the current Unix timestamp.
      */
@@ -210,9 +214,8 @@ final class UnleashProjectBuilder
         $cache = new OptionsCache($project, OptionsCache::connectionId($appUrl, $apiToken, $appName), $clock, $this->ttlJitter);
         $monitor = new ConnectionMonitor($cache, $apiToken, $clock);
         $cache->onResponseStored($monitor->recordSuccess(...));
-        $metricsBuffer = new MetricsBuffer($cache, $clock);
-        [$builder, $metricsGate] = $this->sdkBuilder($appUrl, $appName, $instanceId, $cache);
-        $builder = $builder->withCacheHandler($cache, $this->freshTtl)->withStaleCacheHandler($cache)->withStaleTtl($this->staleTtl)->withBootstrap(['version' => 1, 'features' => []])->withMetricsEnabled($this->metricsEnabled)->withMetricsInterval($this->metricsInterval * 1000)->withMetricsCacheHandler($metricsBuffer)->withAutomaticRegistrationEnabled(\false)->withEventSubscriber($monitor)->withHeader('Authorization', $apiToken);
+        $metricsHandler = $this->metricsEnabled ? new ExposureMetricsHandler($cache, $clock, $this->metricsInterval) : null;
+        $builder = $this->sdkBuilder($appUrl, $appName, $instanceId)->withCacheHandler($cache, $this->freshTtl)->withStaleCacheHandler($cache)->withStaleTtl($this->staleTtl)->withBootstrap(['version' => 1, 'features' => []])->withMetricsEnabled($this->metricsEnabled)->withMetricsInterval($this->metricsInterval * 1000)->withMetricsHandler($metricsHandler)->withAutomaticRegistrationEnabled(\false)->withEventSubscriber($monitor)->withHeader('Authorization', $apiToken);
         try {
             $repository = $builder->buildRepository();
             $client = $builder->build();
@@ -220,15 +223,20 @@ final class UnleashProjectBuilder
             $monitor->recordFailure($error, ConnectionSource::Defaults);
             return new UnleashProject($project, $monitor);
         }
-        add_action('shutdown', [$metricsBuffer, 'flush']);
-        if ($metricsGate) {
-            add_action('shutdown', $metricsGate->sendPending(...));
-        }
-        if ($this->registration === RegistrationMode::PerVersion) {
-            // Registering sends a request, so it shouldn't delay the page.
-            add_action('shutdown', fn() => $this->registerPerVersion($client, $cache));
-        }
-        return new UnleashProject($project, $monitor, $repository, $client);
+        $registerPerVersion = $this->registration === RegistrationMode::PerVersion;
+        // Hooked only once the project is used, so a project that is built but replaced, e.g.
+        // through the "registered-project" filter, never contacts Unleash.
+        $hookShutdown = function () use ($metricsHandler, $registerPerVersion, $client, $cache): void {
+            if ($metricsHandler) {
+                // Sending metrics, if they are due, shouldn't delay the page.
+                add_action('shutdown', $metricsHandler->flush(...));
+            }
+            if ($registerPerVersion) {
+                // Registering sends a request, so it shouldn't delay the page.
+                add_action('shutdown', fn() => $this->registerPerVersion($client, $cache));
+            }
+        };
+        return new UnleashProject($project, $monitor, $repository, $client, $hookShutdown);
     }
     /**
      * The builder values, with the app name and instance ID defaulting to the project name.
@@ -239,23 +247,15 @@ final class UnleashProjectBuilder
     {
         return [$this->appUrl, $this->apiToken, $this->appName ?? $this->project, $this->instanceId ?? $this->project];
     }
-    /**
-     * @return array{UnleashBuilder, MetricsSendGate|null} The gate wraps the HTTP client, if
-     *     there is one.
-     */
-    private function sdkBuilder(string $appUrl, string $appName, string $instanceId, OptionsCache $cache): array
+    private function sdkBuilder(string $appUrl, string $appName, string $instanceId): UnleashBuilder
     {
         $builder = UnleashBuilder::create()->withAppUrl($appUrl)->withAppName($appName)->withInstanceId($instanceId)->withContextProvider(new ContextProvider($this->project, (string) $this->targetingId, $this->packageVersion ?? '0.0.0', $this->properties));
         $httpClient = $this->httpClient ?? self::discover(Psr18ClientDiscovery::find(...));
         $requestFactory = $this->requestFactory ?? self::discover(Psr17FactoryDiscovery::findRequestFactory(...));
         if (!$httpClient || !$requestFactory) {
-            return [$builder, null];
+            return $builder;
         }
-        // Half the interval: the SDK drops the bucket of a skipped send, so a claim that
-        // blocked a due send by a few seconds would lose a whole interval of counts.
-        $metricsInterval = intdiv($this->metricsInterval, 2);
-        $metricsGate = new MetricsSendGate(new FeatureResponseCheck($httpClient), static fn(): bool => $cache->claimMetricsSend($metricsInterval));
-        return [$builder->withHttpClient($metricsGate)->withRequestFactory($requestFactory), $metricsGate];
+        return $builder->withHttpClient(new FeatureResponseCheck($httpClient))->withRequestFactory($requestFactory);
     }
     /**
      * Without an implementation, the SDK's own lookup fails as well, and build() reports it.
