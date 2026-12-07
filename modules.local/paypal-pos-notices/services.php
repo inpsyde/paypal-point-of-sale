@@ -8,6 +8,7 @@ use Psr\Container\ContainerInterface as C;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\CompleteOnboardingNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\GlobalConnectionFailedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\IntegrationConnectionFailedNotice;
+use Syde\PayPal\PointOfSale\Notices\Notice\Admin\WebhookRegistrationFailedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeDelegator;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeInterface;
 use WP_Screen;
@@ -46,11 +47,19 @@ return [
             $container->get('paypal-pos.settings.account.link.api-key-creation-url')
         );
     },
+    'paypal-pos.notices.notification.notice.error.webhook-registration-failed' => static function (
+        C $container
+    ): NoticeInterface {
+        return new WebhookRegistrationFailedNotice(
+            $container->get('paypal-pos.webhook.signing-key') !== ''
+        );
+    },
     'paypal-pos.notices.notification.notices' => static function (C $container): array {
         return [
             $container->get('paypal-pos.notices.notification.notice.info.complete-onboarding'),
             $container->get('paypal-pos.notices.notification.notice.error.global.auth-failed'),
             $container->get('paypal-pos.notices.notification.notice.error.integration.auth-failed'),
+            $container->get('paypal-pos.notices.notification.notice.error.webhook-registration-failed'),
         ];
     },
     'paypal-pos.notices.notification.delegator' => static function (C $container): NoticeDelegator {
