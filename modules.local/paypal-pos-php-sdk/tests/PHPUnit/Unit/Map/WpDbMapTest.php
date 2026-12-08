@@ -74,4 +74,34 @@ class WpDbMapTest extends BrainMonkeyWpTestCase
         $this->expectException(AmbiguousIdException::class);
         $this->createMap()->localId('bar');
     }
+
+    /**
+     * GIVEN a record for a remote ID and a local ID
+     * WHEN the record is deleted
+     * THEN the local ID is part of the prepared delete query, so rows of other local IDs stay
+     */
+    public function testDeleteRecordRestrictsQueryToTheLocalId()
+    {
+        $this->wpdb->shouldReceive('prepare')
+            ->once()
+            ->with(Mockery::type('string'), 'remote-uuid', 4375, 'foo', 1)
+            ->andReturn('DELETE SQL');
+        $this->wpdb->shouldReceive('query')->once()->with('DELETE SQL')->andReturn(1);
+
+        $this->assertTrue($this->createMap()->deleteRecord(4375, 'remote-uuid'));
+    }
+
+    /**
+     * GIVEN the database fails to run the delete query
+     * WHEN a record is deleted
+     * THEN an IdNotFoundException is thrown
+     */
+    public function testDeleteRecordFailsWhenQueryFails()
+    {
+        $this->wpdb->allows('prepare')->andReturn('DELETE SQL');
+        $this->wpdb->allows('query')->andReturn(null);
+
+        $this->expectException(IdNotFoundException::class);
+        $this->createMap()->deleteRecord(4375, 'remote-uuid');
+    }
 }

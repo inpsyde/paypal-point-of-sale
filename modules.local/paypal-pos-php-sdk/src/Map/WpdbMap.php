@@ -202,11 +202,14 @@ class WpdbMap implements
             WHERE
                 `remote_id` = %s
             AND
+                `local_id` = %d
+            AND
                 `type` = %s
             AND
                 `site_id` = %d
         ",
                 $remoteId,
+                $localId,
                 $this->type,
                 $this->siteId
             )
