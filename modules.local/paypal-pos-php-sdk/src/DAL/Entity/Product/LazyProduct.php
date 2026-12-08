@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product;
 
 use Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
+use Syde\PayPal\PointOfSale\PhpSdk\Uuid\Uuid;
 
 /**
  * A Decorator for regular product instances. LazyProducts will automatically sync themselves
@@ -61,15 +63,12 @@ class LazyProduct implements ProductTransferInterface
         } catch (IdNotFoundException $exception) {
         }
 
+        if ($this->isLinkedToAnotherLocalId($this->base->uuid())) {
+            $this->base->setUuid((string) Uuid::fromPostId($this->localId));
+        }
+
         $baseUuid = $this->base->uuid();
-        /**
-         * Try to read the product from Zettle first.
-         * Maybe our mapping table just got out of sync
-         *
-         * TODO: Think again if this check makes any kind of sense
-         * I did not want to remove it this close to initial release,
-         * but it does not really make sense to me
-         */
+        // Reuse the PayPal POS product with this UUID if it exists, so a lost ID map does not create a duplicate.
         try {
             $this->productClient->read($baseUuid);
             $this->syncedUuid = $this->base->uuid();
@@ -88,6 +87,17 @@ class LazyProduct implements ProductTransferInterface
     public function localId(): int
     {
         return $this->localId;
+    }
+
+    private function isLinkedToAnotherLocalId(string $uuid): bool
+    {
+        try {
+            return $this->map->localId($uuid) !== $this->localId;
+        } catch (AmbiguousIdException $exception) {
+            return true;
+        } catch (IdNotFoundException $exception) {
+            return false;
+        }
     }
 
     protected function baseProduct(): ProductInterface
