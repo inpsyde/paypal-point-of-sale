@@ -31,7 +31,12 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
     {
         add_action('init', function () use ($container) {
             $this->registerRestRoute($container);
-            $this->registerCliCommand($container);
+        });
+        add_action('cli_init', static function () use ($container): void {
+            try {
+                WP_CLI::add_command("zettle webhook", $container->get('paypal-pos.webhook.cli'));
+            } catch (Exception $exception) {
+            }
         });
         $bootstrap = $container->get('paypal-pos.webhook.bootstrap');
         assert($bootstrap instanceof Bootstrap);
@@ -68,16 +73,6 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
         $subscribed = array_map('strval', (array) ($stored['eventNames'] ?? []));
         $configured = (array) $container->get('paypal-pos.webhook.config.events');
         return array_values(array_diff($configured, $subscribed));
-    }
-    private function registerCliCommand(ContainerInterface $container): void
-    {
-        if (defined('WP_CLI') && \WP_CLI) {
-            try {
-                WP_CLI::add_command("zettle webhook", $container->get('paypal-pos.webhook.cli'));
-            } catch (Exception $exception) {
-            }
-            return;
-        }
     }
     /**
      * Register Listener Webhook Endpoint
