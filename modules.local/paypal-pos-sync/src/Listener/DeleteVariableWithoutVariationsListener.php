@@ -8,6 +8,7 @@ use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\ProductInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantTransferInterface;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
@@ -66,6 +67,22 @@ class DeleteVariableWithoutVariationsListener
         $uuid = $this->uuidFromId($productId);
 
         if ($uuid === null) {
+            return;
+        }
+
+        // The remote product is shared with another WooCommerce product; deleting it would break that
+        // product, so only this product's link is removed.
+        if ($this->isLinkedToSeveralProducts($uuid)) {
+            $this->logger->warning(
+                sprintf(
+                    'Not deleting PayPal Point of Sale product %s, because more than one WooCommerce '
+                    . 'product is linked to it. Only the link of product %d is removed.',
+                    $uuid,
+                    $productId
+                )
+            );
+            $this->dissolveProductMapping($uuid, $productId);
+
             return;
         }
 
@@ -185,6 +202,19 @@ class DeleteVariableWithoutVariationsListener
         }
 
         return $uuid;
+    }
+
+    private function isLinkedToSeveralProducts(string $uuid): bool
+    {
+        try {
+            $this->productMap->localId($uuid);
+
+            return false;
+        } catch (AmbiguousIdException $exception) {
+            return true;
+        } catch (IdNotFoundException $exception) {
+            return false;
+        }
     }
 
     /**
