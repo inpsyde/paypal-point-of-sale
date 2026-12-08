@@ -113,6 +113,21 @@ return [
         }
 
         try {
+            $sharedGroupLabels = array_map(
+                static fn (array $localIds): string => implode(', ', $localIds),
+                $container->get('paypal-pos.id-map.local-id-groups-sharing-remote-id')
+            );
+            $items[] = $factory->createReportItem(
+                __('Products sharing a PayPal Point of Sale product', 'paypal-point-of-sale'),
+                'Products sharing a PayPal Point of Sale product',
+                $sharedGroupLabels ? implode('; ', $sharedGroupLabels) : __('None', 'paypal-point-of-sale')
+            );
+        } catch (Exception $exc) {
+            $container->get('paypal-pos.logger')
+                ->warning(sprintf('Failed to load products sharing a link: %1$s', $exc->getMessage()));
+        }
+
+        try {
             $org = $container->get('paypal-pos.sdk.dal.provider.organization')->provide();
             assert($org instanceof Organization);
 

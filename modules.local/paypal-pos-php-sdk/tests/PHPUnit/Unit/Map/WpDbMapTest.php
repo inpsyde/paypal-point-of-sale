@@ -104,4 +104,30 @@ class WpDbMapTest extends BrainMonkeyWpTestCase
         $this->expectException(IdNotFoundException::class);
         $this->createMap()->deleteRecord(4375, 'remote-uuid');
     }
+
+    /**
+     * GIVEN remote IDs that are linked to several local IDs
+     * WHEN the groups sharing a remote ID are requested
+     * THEN each group is a list of int local IDs
+     */
+    public function testLocalIdsSharingRemoteIdReturnsGroupsOfIntegers()
+    {
+        $this->wpdb->allows('prepare')->andReturn('SQL');
+        $this->wpdb->allows('get_col')->andReturn(['4375,4376', '7,8,9']);
+
+        $this->assertSame([[4375, 4376], [7, 8, 9]], $this->createMap()->localIdsSharingRemoteId());
+    }
+
+    /**
+     * GIVEN no remote ID is shared between local IDs
+     * WHEN the groups sharing a remote ID are requested
+     * THEN the result is empty
+     */
+    public function testLocalIdsSharingRemoteIdReturnsEmptyListWithoutConflicts()
+    {
+        $this->wpdb->allows('prepare')->andReturn('SQL');
+        $this->wpdb->allows('get_col')->andReturn([]);
+
+        $this->assertSame([], $this->createMap()->localIdsSharingRemoteId());
+    }
 }

@@ -157,6 +157,40 @@ class WpdbMap implements
     }
 
     /**
+     * One list of local IDs per remote ID that is linked to more than one local ID.
+     *
+     * @return int[][]
+     */
+    public function localIdsSharingRemoteId(): array
+    {
+        $concatenatedLocalIds = $this->wpdb->get_col(
+            $this->wpdb->prepare(
+                "
+            SELECT
+                GROUP_CONCAT(DISTINCT `local_id` ORDER BY `local_id`)
+            FROM
+                {$this->tableName()}
+            WHERE
+                `type` = %s
+            AND
+                `site_id` = %d
+            GROUP BY
+                `remote_id`
+            HAVING
+                COUNT(DISTINCT `local_id`) > 1
+        ",
+                $this->type,
+                $this->siteId
+            )
+        );
+
+        return array_map(
+            static fn (mixed $localIdList): array => array_map('intval', explode(',', (string) $localIdList)),
+            $concatenatedLocalIds
+        );
+    }
+
+    /**
      * @return string
      */
     public function tableName(): string
