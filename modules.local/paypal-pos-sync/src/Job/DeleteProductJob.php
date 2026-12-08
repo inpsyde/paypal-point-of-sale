@@ -10,9 +10,10 @@ use Inpsyde\Queue\Queue\Job\Job;
 use Inpsyde\Queue\Queue\Job\JobRepository;
 use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
-use Syde\PayPal\PointOfSale\PhpSdk\Map\RemoteIdProvider;
+use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
 
 class DeleteProductJob implements Job
 {
@@ -22,7 +23,7 @@ class DeleteProductJob implements Job
 
     private Products $productsClient;
 
-    private RemoteIdProvider $remoteIdProvider;
+    private OneToOneMapInterface $productMap;
 
     /**
      * @var callable
@@ -35,12 +36,12 @@ class DeleteProductJob implements Job
      * @param Products $productsClient
      */
     public function __construct(
-        RemoteIdProvider $remoteIdProvider,
+        OneToOneMapInterface $productMap,
         Products $productsClient,
         callable $createJobRecord
     ) {
 
-        $this->remoteIdProvider = $remoteIdProvider;
+        $this->productMap = $productMap;
         $this->productsClient = $productsClient;
         $this->createJobRecord = $createJobRecord;
     }
@@ -67,9 +68,25 @@ class DeleteProductJob implements Job
         }
 
         try {
-            $uuid = $this->remoteIdProvider->remoteId($productId);
+            $uuid = $this->productMap->remoteId($productId);
         } catch (IdNotFoundException $exception) {
             $logger->info("Remote UUID of product with ID {$productId} not found");
+
+            return true;
+        }
+
+        if ($this->isLinkedToSeveralProducts($uuid)) {
+            $logger->warning(
+                sprintf(
+                    'Not deleting PayPal Point of Sale product %s of product %d, because more than one '
+                    . 'WooCommerce product is linked to it.',
+                    $uuid,
+                    $productId
+                )
+            );
+            if (!$remoteOnly) {
+                $this->enqueueUnlink($productId, $repository);
+            }
 
             return true;
         }
@@ -87,14 +104,7 @@ class DeleteProductJob implements Job
              * This is technically redundant since we expect the REST client to trigger
              * the appropriate listeners to perform this sort of cleanup but better safe than sorry
              */
-            $repository->add(
-                ($this->createJobRecord)(
-                    UnlinkProductJob::TYPE,
-                    [
-                        'localId' => $productId,
-                    ]
-                )
-            );
+            $this->enqueueUnlink($productId, $repository);
         }
 
         $logger->info(
@@ -106,6 +116,31 @@ class DeleteProductJob implements Job
         );
 
         return true;
+    }
+
+    private function isLinkedToSeveralProducts(string $uuid): bool
+    {
+        try {
+            $this->productMap->localId($uuid);
+
+            return false;
+        } catch (AmbiguousIdException $exception) {
+            return true;
+        } catch (IdNotFoundException $exception) {
+            return false;
+        }
+    }
+
+    private function enqueueUnlink(int $productId, JobRepository $repository): void
+    {
+        $repository->add(
+            ($this->createJobRecord)(
+                UnlinkProductJob::TYPE,
+                [
+                    'localId' => $productId,
+                ]
+            )
+        );
     }
 
     /**
