@@ -13,20 +13,13 @@ use function count;
 use const PHP_INT_SIZE;
 
 /**
- * This class produces valid UUIDv1 strings based on a WC_Product.
- * The resulting strings are not explicitly random any more because the intention is that
- * Each individual WC_Product reliably produces the same UUID. They will look random to onlookers
- * and they're actually not too far off the spec in implementation.
- * -
- * The reason we need this is because Zettle expects us to produce UUIDv1 when syncing products,
- * but we've had a fair amount of trouble when the same product is being synced multiple times,
- * for example in two concurrent web requests. There are other mechanisms to alleviate this problem
- * but this custom UUIDv1 practically resolves the issue at the root.
- * -
- * The randomness of a UUIDv1 basically comes from two things:
- * - A timestamp: We use the date of creation and add the post ID to mimick sub-second precision
- * - A node ID: Should be the MAC address of the network adapter but CAN simply be random
- *   as well if no mac address is obtainable. Here we simply use home_url()
+ * Produces deterministic UUIDv1 strings for WooCommerce products, so that concurrent
+ * requests syncing the same product produce the same UUID.
+ *
+ * fromWcProduct() is the default. Its UUID can collide between products, but onboarding's
+ * merge strategy relies on recomputing it after the ID map is dropped.
+ * fromPostId() is the fallback when that UUID is already linked to another product;
+ * clock sequence 1 keeps it apart from fromWcProduct() UUIDs, which use clock sequence 0.
  */
 class Uuid
 {
@@ -49,7 +42,14 @@ class Uuid
         }
 
         return new self(
-            self::generate($identifier)
+            self::generate($identifier, 0)
+        );
+    }
+
+    public static function fromPostId(int $postId): self
+    {
+        return new self(
+            self::generate($postId, 1)
         );
     }
 
@@ -60,18 +60,10 @@ class Uuid
 
     /**
      * @see http://tools.ietf.org/html/rfc4122#section-4.2.2
-     *
-     * @param int $identifier
-     *
-     * @return string
      */
-    private static function generate(int $identifier): string
+    private static function generate(int $time, int $clockSeq): string
     {
-        $identifier = self::hexTimestamp($identifier);
-
-        // https://tools.ietf.org/html/rfc4122#section-4.1.5
-        // Since we specifically avoid randomness in this facade implementation, we just set this to 0
-        $clockSeq = 0;
+        $hexTime = self::hexTimestamp($time);
 
         $node = substr(md5(home_url()), -10);
 
@@ -81,12 +73,12 @@ class Uuid
         return (string) sprintf(
             '%08s-%04s-1%03s-%04x-%012s',
             // 32 bits for "time_low"
-            substr($identifier, -8),
+            substr($hexTime, -8),
             // 16 bits for "time_mid"
-            substr($identifier, -12, 4),
+            substr($hexTime, -12, 4),
             // 16 bits for "time_hi_and_version",
             // four most significant bits holds version number 1
-            substr($identifier, -15, 3),
+            substr($hexTime, -15, 3),
             // 16 bits:
             // * 8 bits for "clk_seq_hi_res",
             // * 8 bits for "clk_seq_low",
