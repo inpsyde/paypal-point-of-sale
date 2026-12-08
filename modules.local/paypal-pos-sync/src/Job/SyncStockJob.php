@@ -20,6 +20,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\Builder\BuilderInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Inventory\Inventory as InventoryEntity;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\ProductInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantCollection;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\BuilderException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
@@ -119,6 +120,18 @@ class SyncStockJob implements Job
                 $logger
             ) as $variantUuid => $localId
         ) {
+            if ($this->isLinkedToSeveralProducts($variantUuid)) {
+                $logger->error(
+                    sprintf(
+                        'Skipping the stock sync of product %d: PayPal Point of Sale variant %s '
+                        . 'is linked to more than one WooCommerce product.',
+                        $localId,
+                        $variantUuid
+                    )
+                );
+                continue;
+            }
+
             $wcProduct = wc_get_product($localId);
             if (!$wcProduct) {
                 continue;
@@ -257,6 +270,19 @@ class SyncStockJob implements Job
         assert($product instanceof ProductInterface);
 
         return (string) $product->uuid();
+    }
+
+    private function isLinkedToSeveralProducts(string $variantUuid): bool
+    {
+        try {
+            $this->map->localId($variantUuid);
+
+            return false;
+        } catch (AmbiguousIdException $exception) {
+            return true;
+        } catch (IdNotFoundException $exception) {
+            return false;
+        }
     }
 
     /**
