@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\InMemoryMap;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
@@ -26,6 +27,20 @@ class InMemoryMapTest extends BrainMonkeyWpTestCase
     {
         $testee = new InMemoryMap();
         $this->expectException(IdNotFoundException::class);
+        $testee->localId('foo');
+    }
+
+    /**
+     * GIVEN a remote ID that is linked to two different local IDs
+     * WHEN the local ID is looked up
+     * THEN an AmbiguousIdException is thrown instead of picking one
+     * AND it is still an IdNotFoundException for callers that only expect one local ID
+     */
+    public function testLocalIdFailsAsAmbiguousWhenRemoteIdIsLinkedToSeveralLocalIds()
+    {
+        $testee = new InMemoryMap([1 => 'foo', 2 => ['bar', 'foo']]);
+
+        $this->expectException(AmbiguousIdException::class);
         $testee->localId('foo');
     }
 

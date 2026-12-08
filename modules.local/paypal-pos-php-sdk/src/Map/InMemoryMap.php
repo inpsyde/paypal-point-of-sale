@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Syde\PayPal\PointOfSale\PhpSdk\Map;
 
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 
 /**
@@ -52,17 +53,24 @@ class InMemoryMap implements
      */
     public function localId(string $remoteId): int
     {
+        $localIds = [];
         foreach ($this->map as $localId => $entry) {
-            if ($remoteId === $entry) {
-                return $localId;
-            }
-
-            if (is_array($entry) && in_array($remoteId, $entry, true)) {
-                return $localId;
+            if ($remoteId === $entry || (is_array($entry) && in_array($remoteId, $entry, true))) {
+                $localIds[] = $localId;
             }
         }
 
-        throw new IdNotFoundException("No local ID found for remote ID " . esc_html($remoteId));
+        if ($localIds === []) {
+            throw new IdNotFoundException("No local ID found for remote ID " . esc_html($remoteId));
+        }
+
+        if (count($localIds) > 1) {
+            throw new AmbiguousIdException(
+                "Remote ID " . esc_html($remoteId) . " is linked to more than one local ID"
+            );
+        }
+
+        return $localIds[0];
     }
 
     /**

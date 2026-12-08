@@ -7,6 +7,7 @@ namespace Syde\PayPal\PointOfSale\PhpSdk\Map;
 use Countable;
 use Exception;
 use Syde\PayPal\PointOfSale\PhpSdk\DB\Table;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use wpdb;
 
@@ -115,18 +116,16 @@ class WpdbMap implements
     }
 
     /**
-     * @param string $remoteId
-     *
-     * @return int
-     *
      * @throws IdNotFoundException
+     * @throws AmbiguousIdException When more than one local ID is linked to the remote ID.
      */
     public function localId(string $remoteId): int
     {
-        $result = $this->wpdb->get_var(
+        // Two rows are enough to tell a unique link from a shared one.
+        $localIds = $this->wpdb->get_col(
             $this->wpdb->prepare(
                 "
-            SELECT
+            SELECT DISTINCT
                 `local_id`
             FROM
                 {$this->tableName()}
@@ -136,6 +135,7 @@ class WpdbMap implements
                 `type` = %s
             AND
                 `site_id` = %d
+            LIMIT 2
         ",
                 $remoteId,
                 $this->type,
@@ -143,11 +143,17 @@ class WpdbMap implements
             )
         );
 
-        if ($result === null) {
+        if ($localIds === []) {
             throw new IdNotFoundException("No local ID found for remote ID " . esc_html($remoteId));
         }
 
-        return (int) $result;
+        if (count($localIds) > 1) {
+            throw new AmbiguousIdException(
+                "Remote ID " . esc_html($remoteId) . " is linked to more than one local ID"
+            );
+        }
+
+        return (int) $localIds[0];
     }
 
     /**

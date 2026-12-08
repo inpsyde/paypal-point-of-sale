@@ -1,24 +1,77 @@
 <?php
 declare(strict_types=1);
 
-use Syde\PayPal\PointOfSale\PhpSdk\DB\Table;
-use Syde\PayPal\PointOfSale\PhpSdk\Map\WpdbMap;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
+use Syde\PayPal\PointOfSale\PhpSdk\DB\Table;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
+use Syde\PayPal\PointOfSale\PhpSdk\Map\WpdbMap;
+
+use function Brain\Monkey\Functions\when;
 
 class WpDbMapTest extends BrainMonkeyWpTestCase
 {
+    private $wpdb;
 
-    public function testLocalId()
+    protected function setUp(): void
     {
-        $expectedResult = rand(0, 99);
-        $wpdb = Mockery::mock(wpdb::class);
-        $wpdb->prefix = 'wp_';
-        $wpdb->shouldReceive('prepare')->once();
-        $wpdb->shouldReceive('get_var')->once()->andReturn($expectedResult);
+        parent::setUp();
+        when('esc_html')->returnArg();
+
+        $this->wpdb = Mockery::mock(wpdb::class);
+        $this->wpdb->prefix = 'wp_';
+    }
+
+    private function createMap(): WpdbMap
+    {
         $table = Mockery::mock(Table::class);
-        $table->shouldReceive('name')->once()->andReturn('herp');
-        $testee = new WpdbMap($wpdb, $table, 'foo', 1);
-        $actualResult = $testee->localId('bar');
-        $this->assertSame($expectedResult, $actualResult);
+        $table->allows('name')->andReturn('herp');
+
+        return new WpdbMap($this->wpdb, $table, 'foo', 1);
+    }
+
+    /**
+     * GIVEN exactly one local ID is linked to a remote ID
+     * WHEN the local ID is looked up
+     * THEN it is returned as an int
+     */
+    public function testLocalIdReturnsTheSingleLinkedLocalId()
+    {
+        $this->wpdb->allows('prepare')->andReturn('SQL');
+        $this->wpdb->allows('get_col')->andReturn(['42']);
+
+        $this->assertSame(42, $this->createMap()->localId('bar'));
+    }
+
+    /**
+     * GIVEN no local ID is linked to a remote ID
+     * WHEN the local ID is looked up
+     * THEN an IdNotFoundException is thrown
+     */
+    public function testLocalIdFailsWhenRemoteIdIsUnknown()
+    {
+        $this->wpdb->allows('prepare')->andReturn('SQL');
+        $this->wpdb->allows('get_col')->andReturn([]);
+
+        try {
+            $this->createMap()->localId('bar');
+            $this->fail('Expected an IdNotFoundException');
+        } catch (IdNotFoundException $exception) {
+            $this->assertNotInstanceOf(AmbiguousIdException::class, $exception);
+        }
+    }
+
+    /**
+     * GIVEN two local IDs are linked to the same remote ID
+     * WHEN the local ID is looked up
+     * THEN an AmbiguousIdException is thrown
+     */
+    public function testLocalIdFailsAsAmbiguousWhenRemoteIdIsLinkedToTwoLocalIds()
+    {
+        $this->wpdb->allows('prepare')->andReturn('SQL');
+        $this->wpdb->allows('get_col')->andReturn(['4375', '4376']);
+
+        $this->expectException(AmbiguousIdException::class);
+        $this->createMap()->localId('bar');
     }
 }
