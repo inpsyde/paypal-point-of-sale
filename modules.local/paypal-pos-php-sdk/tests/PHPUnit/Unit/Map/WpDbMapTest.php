@@ -145,24 +145,89 @@ class WpDbMapTest extends BrainMonkeyWpTestCase
         $this->createMap()->deleteRecord(4375, 'remote-uuid');
     }
 
+    private function linkRow(string $remoteId, string $localId): object
+    {
+        return (object) ['remote_id' => $remoteId, 'local_id' => $localId];
+    }
+
     /**
-     * GIVEN remote IDs that are linked to several local IDs
+     * GIVEN link rows of two shared remote IDs that are interleaved
      * WHEN the groups sharing a remote ID are requested
-     * THEN the local IDs are returned as ints per remote ID, in first-linked order
-     * AND duplicate local IDs are removed
+     * THEN the local IDs are grouped per remote ID, in row order
+     * AND the local IDs are returned as ints
      */
-    public function testLocalIdsSharingRemoteIdReturnsIntegersPerRemoteId()
+    public function testLocalIdsSharingRemoteIdGroupsInterleavedRowsAsIntegersInRowOrder()
     {
         $this->wpdb->allows('prepare')->andReturn('SQL');
         $this->wpdb->allows('get_results')->andReturn([
-            (object) ['remote_id' => 'uuid-a', 'local_ids' => '4376,4375,4376'],
-            (object) ['remote_id' => 'uuid-b', 'local_ids' => '7,8,9'],
+            $this->linkRow('uuid-a', '4376'),
+            $this->linkRow('uuid-b', '7'),
+            $this->linkRow('uuid-a', '4375'),
+            $this->linkRow('uuid-b', '8'),
+            $this->linkRow('uuid-b', '9'),
         ]);
 
         $this->assertSame(
             ['uuid-a' => [4376, 4375], 'uuid-b' => [7, 8, 9]],
             $this->createMap()->localIdsSharingRemoteId()
         );
+    }
+
+    /**
+     * GIVEN the same local ID is linked twice to a shared remote ID
+     * WHEN the groups sharing a remote ID are requested
+     * THEN each local ID appears once, at its first position
+     * AND the list is re-indexed
+     */
+    public function testLocalIdsSharingRemoteIdRemovesDuplicateLocalIds()
+    {
+        $this->wpdb->allows('prepare')->andReturn('SQL');
+        $this->wpdb->allows('get_results')->andReturn([
+            $this->linkRow('uuid-a', '4376'),
+            $this->linkRow('uuid-a', '4376'),
+            $this->linkRow('uuid-a', '4375'),
+        ]);
+
+        $this->assertSame(
+            ['uuid-a' => [4376, 4375]],
+            $this->createMap()->localIdsSharingRemoteId()
+        );
+    }
+
+    /**
+     * GIVEN a remote ID shared by 200 local IDs
+     * WHEN the groups sharing a remote ID are requested
+     * THEN all 200 local IDs are returned, none cut off
+     */
+    public function testLocalIdsSharingRemoteIdReturnsCompleteGroupOfManyLocalIds()
+    {
+        $localIds = range(10000, 10199);
+        $this->wpdb->allows('prepare')->andReturn('SQL');
+        $this->wpdb->allows('get_results')->andReturn(
+            array_map(fn (int $id): object => $this->linkRow('uuid-a', (string) $id), $localIds)
+        );
+
+        $this->assertSame(
+            ['uuid-a' => $localIds],
+            $this->createMap()->localIdsSharingRemoteId()
+        );
+    }
+
+    /**
+     * GIVEN a map for a type and a site
+     * WHEN the groups sharing a remote ID are requested
+     * THEN the query is prepared with type and site ID for both the subquery and the outer query
+     * AND the links are ordered by their link ID
+     */
+    public function testLocalIdsSharingRemoteIdFiltersByTypeAndSiteAndOrdersByLinkId()
+    {
+        $this->wpdb->shouldReceive('prepare')
+            ->once()
+            ->with(Mockery::pattern('/ORDER BY\s+`map`\.`ID`/'), 'foo', 1, 'foo', 1)
+            ->andReturn('SELECT SQL');
+        $this->wpdb->shouldReceive('get_results')->once()->with('SELECT SQL')->andReturn([]);
+
+        $this->assertSame([], $this->createMap()->localIdsSharingRemoteId());
     }
 
     /**

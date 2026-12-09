@@ -197,19 +197,33 @@ class WpdbMap implements
             $this->wpdb->prepare(
                 "
             SELECT
-                `remote_id`,
-                GROUP_CONCAT(`local_id` ORDER BY `ID`) AS `local_ids`
+                `map`.`remote_id`,
+                `map`.`local_id`
             FROM
-                {$this->tableName()}
+                {$this->tableName()} AS `map`
+            INNER JOIN (
+                SELECT
+                    `remote_id`
+                FROM
+                    {$this->tableName()}
+                WHERE
+                    `type` = %s
+                AND
+                    `site_id` = %d
+                GROUP BY
+                    `remote_id`
+                HAVING
+                    COUNT(DISTINCT `local_id`) > 1
+            ) AS `shared` ON `shared`.`remote_id` = `map`.`remote_id`
             WHERE
-                `type` = %s
+                `map`.`type` = %s
             AND
-                `site_id` = %d
-            GROUP BY
-                `remote_id`
-            HAVING
-                COUNT(DISTINCT `local_id`) > 1
+                `map`.`site_id` = %d
+            ORDER BY
+                `map`.`ID`
         ",
+                $this->type,
+                $this->siteId,
                 $this->type,
                 $this->siteId
             )
@@ -217,11 +231,13 @@ class WpdbMap implements
 
         $localIdsByRemoteId = [];
         foreach ((array) $rows as $row) {
-            $localIds = array_map('intval', explode(',', (string) $row->local_ids));
-            $localIdsByRemoteId[(string) $row->remote_id] = array_values(array_unique($localIds));
+            $localIdsByRemoteId[(string) $row->remote_id][] = (int) $row->local_id;
         }
 
-        return $localIdsByRemoteId;
+        return array_map(
+            static fn (array $localIds): array => array_values(array_unique($localIds)),
+            $localIdsByRemoteId
+        );
     }
 
     /**
