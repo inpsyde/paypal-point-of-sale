@@ -161,6 +161,9 @@ return their default and the error is logged once a day.
 * `PAYPAL_POS_FEATURE_FLAGS_URL`: the Unleash API URL.
 * `PAYPAL_POS_FEATURE_FLAGS_TOKEN`: a client API token. It selects the Unleash environment.
 * `PAYPAL_POS_FEATURE_FLAGS_QA_SITE`: `true` marks the site as a QA site (`qaSite` in the context).
+* `PAYPAL_POS_FEATURE_FLAGS_CACHE_TTL`: seconds the cached flags stay fresh, e.g. `30` on a QA or demo site, so flag
+  changes in Unleash show up within that time (±20%). It can only shorten the default of 12 hours; other values keep the
+  default. A lower TTL costs more requests against the Unleash budget, so never set it on merchant sites.
 
 To point the DDEV site at the `development` environment, add the URL and a client token of that environment (from
 the team vault) to `.ddev/config.local.yaml`, which is not committed, and run `ddev restart`:
