@@ -8,6 +8,7 @@ use Psr\Container\ContainerInterface as C;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\CompleteOnboardingNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\GlobalConnectionFailedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\IntegrationConnectionFailedNotice;
+use Syde\PayPal\PointOfSale\Notices\Notice\Admin\SharedLinksRepairedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeDelegator;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeInterface;
 use WP_Screen;
@@ -46,11 +47,48 @@ return [
             $container->get('paypal-pos.settings.account.link.api-key-creation-url')
         );
     },
+    'paypal-pos.notices.shared-link-repairs.acknowledged-count' => static function (C $container): int {
+        $setupInfo = $container->get('paypal-pos.setup-info');
+
+        return $setupInfo->has(SharedLinksRepairedNotice::ACKNOWLEDGED_KEY)
+            ? (int) $setupInfo->get(SharedLinksRepairedNotice::ACKNOWLEDGED_KEY)
+            : 0;
+    },
+    'paypal-pos.notices.notification.notice.warning.shared-links-repaired' => static function (
+        C $container
+    ): NoticeInterface {
+        return new SharedLinksRepairedNotice(
+            $container->get('paypal-pos.sync.shared-link-repairs'),
+            $container->get('paypal-pos.notices.shared-link-repairs.acknowledged-count'),
+            current_user_can('manage_woocommerce'),
+            admin_url('admin.php?page=wc-status'),
+            wp_nonce_url(
+                add_query_arg(SharedLinksRepairedNotice::DISMISS_ARG, '1'),
+                SharedLinksRepairedNotice::DISMISS_ACTION
+            )
+        );
+    },
+    'paypal-pos.notices.dismiss-shared-links-repaired' => static function (C $container): callable {
+        // Runs on admin_init, so the notice rendered later in the same request is already gone.
+        return static function () use ($container): void {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            if (!isset($_GET[SharedLinksRepairedNotice::DISMISS_ARG]) || !current_user_can('manage_woocommerce')) {
+                return;
+            }
+            check_admin_referer(SharedLinksRepairedNotice::DISMISS_ACTION);
+
+            $container->get('paypal-pos.setup-info')->set(
+                SharedLinksRepairedNotice::ACKNOWLEDGED_KEY,
+                count($container->get('paypal-pos.sync.shared-link-repairs'))
+            );
+        };
+    },
     'paypal-pos.notices.notification.notices' => static function (C $container): array {
         return [
             $container->get('paypal-pos.notices.notification.notice.info.complete-onboarding'),
             $container->get('paypal-pos.notices.notification.notice.error.global.auth-failed'),
             $container->get('paypal-pos.notices.notification.notice.error.integration.auth-failed'),
+            $container->get('paypal-pos.notices.notification.notice.warning.shared-links-repaired'),
         ];
     },
     'paypal-pos.notices.notification.delegator' => static function (C $container): NoticeDelegator {
