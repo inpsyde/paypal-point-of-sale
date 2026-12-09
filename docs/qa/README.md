@@ -206,7 +206,7 @@ Every job tests the package we ship: the `build` job runs the reusable Build and
 
 | Secret | Value |
 |--------|-------|
-| `QA_KINSTA_ENV_FILE` | Full `.env.ci` contents with `WP_BASE_URL=https://stg-tstpaypalpospaypal-ppostest.kinsta.cloud`, `WPCLI_ENV_TYPE=ssh`, and SSH vars |
+| `QA_KINSTA_ENV_FILE` | Full `.env.ci` contents (template: `.env.example.ci`) with `WP_BASE_URL=https://stg-tstpaypalpospaypal-ppostest.kinsta.cloud`, `WPCLI_ENV_TYPE=ssh`, and SSH vars |
 | `QA_KINSTA_SSH_KEY` | Private SSH key (add the matching public key in Kinsta dashboard → SSH keys) |
 | `QA_KINSTA_SSH_HOST` | Kinsta SSH hostname |
 | `QA_KINSTA_SSH_PORT` | Kinsta SSH port |

@@ -73,6 +73,7 @@ yarn.lock
 /.idea/
 
 ### E2E Tests
+/.env.ci
 /storage-states/
 /playwright-report/
 /test-results/
