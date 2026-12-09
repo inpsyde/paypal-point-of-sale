@@ -25,7 +25,7 @@ test.describe( 'Stock Sync', () => {
 		test.setTimeout( 5 * 60_000 );
 	} );
 
-	test( 'POS-587 | WooCommerce Stock Update Reflected in POS @regression', async ( {
+	test( 'POS-587 | Stock sync - WooCommerce to PayPal POS - Stock update syncs @regression', async ( {
 		wooCommerceApi,
 		posUtils,
 	} ) => {
@@ -61,7 +61,7 @@ test.describe( 'Stock Sync', () => {
 		}
 	} );
 
-	test( 'POS-588 | Disabling stock management updates POS inventory tracking @regression', async ( {
+	test( 'POS-588 | Stock sync - WooCommerce to PayPal POS - Disabling stock management stops inventory tracking @regression', async ( {
 		wcProducts,
 		wcStatusLogs,
 		wooCommerceApi,
@@ -113,7 +113,7 @@ test.describe( 'Stock Sync', () => {
 		}
 	} );
 
-	test( 'POS-586 | WC Order Reduces POS Stock @regression', async ( {
+	test( 'POS-586 | Stock sync - WooCommerce to PayPal POS - Order reduces stock @regression', async ( {
 		wcProducts,
 		wooCommerceApi,
 		posUtils,
@@ -156,7 +156,7 @@ test.describe( 'Stock Sync', () => {
 		}
 	} );
 
-	test( 'POS-585 | POS sale updates WooCommerce stock via InventoryBalanceChanged webhook @critical', async ( {
+	test( 'POS-585 | Stock sync - PayPal POS to WooCommerce - Sale updates stock through the InventoryBalanceChanged webhook @critical', async ( {
 		page,
 		wooCommerceApi,
 		posUtils,

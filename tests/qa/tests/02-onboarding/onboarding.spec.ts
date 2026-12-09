@@ -9,7 +9,7 @@ test.describe( 'Onboarding', () => {
 		await posUtils.resetOnboarding();
 	} );
 
-	test( 'POS-570 | Onboarding — full connect with valid API key @smoke @critical', async ( {
+	test( 'POS-570 | Onboarding - Connect - Valid API key connects the store @smoke @critical', async ( {
 		posSettings,
 		posUtils,
 	} ) => {
@@ -20,7 +20,7 @@ test.describe( 'Onboarding', () => {
 		await posSettings.connect( apiKey, posUtils );
 	} );
 
-	test( 'POS-571 | Invalid API key shows Authentication failed screen @critical', async ( {
+	test( 'POS-571 | Onboarding - Connect - Invalid API key shows the Authentication failed screen @critical', async ( {
 		posSettings,
 	} ) => {
 		await posSettings.visit();
@@ -34,7 +34,7 @@ test.describe( 'Onboarding', () => {
 		await posSettings.assertInvalidCredentialsState();
 	} );
 
-	test( 'POS-646 | Start over after invalid key returns to API credentials screen @regression', async ( {
+	test( 'POS-646 | Onboarding - Connect - Start over after an invalid key returns to the API credentials screen @regression', async ( {
 		posSettings,
 	} ) => {
 		await posSettings.visit();
@@ -48,7 +48,7 @@ test.describe( 'Onboarding', () => {
 		await posSettings.assertApiCredentialsState();
 	} );
 
-	test( 'POS-572 | Reconnect after disconnect restores connected state @regression', async ( {
+	test( 'POS-572 | Onboarding - Disconnect - Reconnect restores the connected state @regression', async ( {
 		posSettings,
 		posUtils,
 	} ) => {
@@ -63,7 +63,7 @@ test.describe( 'Onboarding', () => {
 		await posSettings.connect( apiKey, posUtils );
 	} );
 
-	test( 'POS-577 | Disconnect removes connected state and returns to welcome screen @critical', async ( {
+	test( 'POS-577 | Onboarding - Disconnect - Disconnect returns to the welcome screen @critical', async ( {
 		posSettings,
 		posUtils,
 	} ) => {
