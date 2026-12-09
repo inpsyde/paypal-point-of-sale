@@ -16,7 +16,7 @@ const noRatesTaxClassName = uniqueValue( 'POS-650 No Rates' );
 
 export const rejectedSyncCases: RejectedSyncCase[] = [
 	{
-		title: 'POS-573 | Draft product is not synced to POS @regression',
+		title: 'POS-573 | Product sync - Rejected products - Draft product is not synced @regression',
 		productData: {
 			name: uniqueValue( 'POS-573 Draft Product' ),
 			status: 'draft',
@@ -25,7 +25,7 @@ export const rejectedSyncCases: RejectedSyncCase[] = [
 		expectedStatus: 'not-published',
 	},
 	{
-		title: 'POS-643 | Unsupported product type shows Unsupported status @regression',
+		title: 'POS-643 | Product sync - Rejected products - Unsupported product type is not synced @regression',
 		productData: {
 			name: uniqueValue( 'POS-643 Grouped Product' ),
 			type: 'grouped',
@@ -33,7 +33,7 @@ export const rejectedSyncCases: RejectedSyncCase[] = [
 		expectedStatus: 'unsupported-product-type',
 	},
 	{
-		title: 'POS-644 | Variable product with more than 3 variation attributes is rejected @regression',
+		title: 'POS-644 | Product sync - Rejected products - Variable product with more than 3 variation attributes is not synced @regression',
 		productData: {
 			name: uniqueValue( 'POS-644 Too Many Attributes' ),
 			type: 'variable',
@@ -56,7 +56,7 @@ export const rejectedSyncCases: RejectedSyncCase[] = [
 		},
 	},
 	{
-		title: 'POS-645 | Variable product with more than 99 variations is rejected @regression',
+		title: 'POS-645 | Product sync - Rejected products - Variable product with more than 99 variations is not synced @regression',
 		timeout: 10 * 60_000,
 		productData: {
 			name: uniqueValue( 'POS-645 Too Many Variations' ),
@@ -87,7 +87,7 @@ export const rejectedSyncCases: RejectedSyncCase[] = [
 		},
 	},
 	{
-		title: 'POS-647 | Simple Product - Title Exceeds 256 Characters Is Rejected and Not Synced @regression',
+		title: 'POS-647 | Product sync - Rejected products - Title over 256 characters is not synced @regression',
 		productData: {
 			name: uniqueValue( tooLongTitle ),
 			regular_price: '10.00',
@@ -95,7 +95,7 @@ export const rejectedSyncCases: RejectedSyncCase[] = [
 		expectedStatus: 'not-synced',
 	},
 	{
-		title: 'POS-650 | Product With Invalid/Unconfigured Tax Class Is Not Synced @regression',
+		title: 'POS-650 | Product sync - Rejected products - Unconfigured tax class is not synced @regression',
 		productData: {
 			name: uniqueValue( 'POS-650 No Tax Rate' ),
 			regular_price: '15.00',
@@ -134,7 +134,7 @@ export const rejectedSyncCases: RejectedSyncCase[] = [
 		},
 	},
 	{
-		title: 'POS-651 | Product With Hidden Catalog Visibility Is Not Synced @regression',
+		title: 'POS-651 | Product sync - Rejected products - Hidden catalog visibility is not synced @regression',
 		productData: {
 			name: uniqueValue( 'POS-651 Hidden Catalog Visibility' ),
 			regular_price: '10.00',
@@ -143,7 +143,7 @@ export const rejectedSyncCases: RejectedSyncCase[] = [
 		expectedStatus: 'not-visible',
 	},
 	{
-		title: 'POS-665 | Product Set to Private Visibility Is Not Synced @regression',
+		title: 'POS-665 | Product sync - Rejected products - Private product is not synced @regression',
 		productData: {
 			name: uniqueValue( 'POS-665 Private Product' ),
 			regular_price: '10.00',

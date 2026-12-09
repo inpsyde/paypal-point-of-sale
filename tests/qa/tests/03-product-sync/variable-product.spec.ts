@@ -7,7 +7,7 @@ test.describe( 'Product Sync (WC → POS) - Variable product', () => {
 		await posUtils.ensurePosTestReady();
 	} );
 
-	test( 'POS-584 | Variable product full lifecycle — create, add variation, delete variation @regression', async ( {
+	test( 'POS-584 | Product sync - Variable product - Create, add a variation, delete a variation @regression', async ( {
 		wcProducts,
 		requestUtils,
 		wooCommerceApi,
@@ -162,7 +162,7 @@ test.describe( 'Product Sync (WC → POS) - Variable product', () => {
 		}
 	} );
 
-	test( "POS-662 | Deleting a Variable Product's Last Variation Removes It From PayPal POS (Cleanup) @regression", async ( {
+	test( 'POS-662 | Product sync - Variable product - Deleting the last variation removes it from PayPal POS @regression', async ( {
 		requestUtils,
 		wooCommerceApi,
 		posUtils,

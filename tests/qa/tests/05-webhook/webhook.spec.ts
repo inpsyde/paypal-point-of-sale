@@ -16,7 +16,7 @@ test.describe( 'Webhooks', () => {
 		await posUtils.resetOnboarding();
 	} );
 
-	test( 'POS-591 | Registered on Connect @critical', async ( {
+	test( 'POS-591 | Webhooks - Registration - Webhook is registered on connect @critical', async ( {
 		posSettings,
 		posUtils,
 		zettleApi,
