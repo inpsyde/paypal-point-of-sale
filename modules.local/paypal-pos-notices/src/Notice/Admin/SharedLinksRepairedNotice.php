@@ -75,7 +75,7 @@ class SharedLinksRepairedNotice implements NoticeInterface
                     sprintf(
                         /* translators: %d is the number of products that were given their own PayPal Point of Sale product during the update because they shared one with another product. Products that kept the shared product are not counted. */
                         __(
-                            '%d product(s) shared a PayPal Point of Sale product with another product, so stock changes could reach the wrong product. Each now has its own PayPal Point of Sale product. Recount the stock of all affected products in WooCommerce and PayPal Point of Sale, including those that kept the original PayPal Point of Sale product.',
+                            'Several WooCommerce products were synced to the same PayPal Point of Sale product, so a stock change to one also changed the others. %d product(s) now have their own PayPal Point of Sale product. Recount the stock of all affected products in WooCommerce and PayPal Point of Sale, including the products that kept the original one.',
                             'paypal-point-of-sale'
                         ),
                         $count
