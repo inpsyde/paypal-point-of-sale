@@ -107,7 +107,7 @@ class DeleteVariableWithoutVariationsListener
             $this->dissolveProductMapping($uuid, $productId);
 
             if (!empty($variantUuids)) {
-                $this->dissolveVariantsMapping($variantUuids);
+                $this->dissolveVariantsMapping($variantUuids, $new);
             }
         } catch (ZettleRestException $exception) {
             $this->logger->warning($exception->getMessage());
@@ -152,15 +152,13 @@ class DeleteVariableWithoutVariationsListener
 
     /**
      * @param string[] $uuids
-     *
-     * @return bool
      */
-    protected function dissolveVariantsMapping(array $uuids): bool
+    protected function dissolveVariantsMapping(array $uuids, WC_Product_Variable $product): bool
     {
         $unresolvedVariants = [];
 
         foreach ($uuids as $uuid) {
-            $variantId = $this->variantIdFromUuid($uuid);
+            $variantId = $this->variantIdFromUuid($uuid, $product);
 
             if ($variantId === null) {
                 $unresolvedVariants[] = $uuid;
@@ -217,20 +215,36 @@ class DeleteVariableWithoutVariationsListener
         }
     }
 
-    /**
-     * @param string $uuid
-     *
-     * @return int|null
-     */
-    private function variantIdFromUuid(string $uuid): ?int
+    private function variantIdFromUuid(string $uuid, WC_Product_Variable $product): ?int
     {
         try {
             $variantId = $this->variantMap->localId($uuid);
+        } catch (AmbiguousIdException $exception) {
+            return $this->findOwnVariationId($uuid, $product);
         } catch (IdNotFoundException $exception) {
             return null;
         }
 
         return $variantId;
+    }
+
+    /**
+     * The variant UUID is also linked to another product. Return only the variation of $product,
+     * so the other product's link is kept.
+     */
+    private function findOwnVariationId(string $uuid, WC_Product_Variable $product): ?int
+    {
+        foreach ($product->get_children() as $variationId) {
+            try {
+                if ($this->variantMap->remoteId((int) $variationId) === $uuid) {
+                    return (int) $variationId;
+                }
+            } catch (IdNotFoundException $exception) {
+                continue;
+            }
+        }
+
+        return null;
     }
 
     /**
