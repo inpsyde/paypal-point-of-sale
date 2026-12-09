@@ -28,13 +28,15 @@ class SyncModuleTest extends MonkeryTestCase
         'zettle exclude' => 'paypal-pos.sync.cli.exclude',
     ];
 
+    private const REPAIR_SERVICE = 'paypal-pos.sync.repair-shared-links';
+
     /** @var list<string> */
     private array $resolvedServices = [];
 
     /** @var list<array{0: string, 1: object}> */
     private array $registeredCommands = [];
 
-    /** @var array<string, object> */
+    /** @var array<string, object|callable> */
     private array $commands = [];
 
     private ?\Closure $cliInitCallback = null;
@@ -48,6 +50,8 @@ class SyncModuleTest extends MonkeryTestCase
         foreach (self::COMMAND_SERVICES as $service) {
             $this->commands[$service] = new stdClass();
         }
+        $this->commands[self::REPAIR_SERVICE] = static function (): void {
+        };
 
         $registeredCommands = &$this->registeredCommands;
         Mockery::mock('alias:WP_CLI')
@@ -99,6 +103,18 @@ class SyncModuleTest extends MonkeryTestCase
         static::assertSame($expected, $this->registeredCommands);
     }
 
+    /**
+     * GIVEN the plugin loads its modules during plugins_loaded
+     * WHEN the sync module runs
+     * THEN the shared-link repair is hooked onto the migration action
+     */
+    public function testRunHooksSharedLinkRepairOntoMigration(): void
+    {
+        (new SyncModule())->run($this->container());
+
+        static::assertSame(10, has_action('paypal-point-of-sale.migrate', $this->commands[self::REPAIR_SERVICE]));
+    }
+
     private function container(): ContainerInterface
     {
         $resolved = &$this->resolvedServices;
@@ -106,7 +122,7 @@ class SyncModuleTest extends MonkeryTestCase
 
         $container = Mockery::mock(ContainerInterface::class);
         $container->allows('get')->andReturnUsing(
-            static function (string $id) use (&$resolved, $commands): object {
+            static function (string $id) use (&$resolved, $commands) {
                 $resolved[] = $id;
 
                 return $commands[$id] ?? new stdClass();
