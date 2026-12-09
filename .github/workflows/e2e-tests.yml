@@ -61,6 +61,14 @@ jobs:
   smoke:
     name: Smoke Tests
     needs: build
+    # Every test job connects to the same PayPal POS account, and the Kinsta job
+    # resets the shared Kinsta tst site. Runs from different branches would break
+    # each other, so all test jobs share one queue across branches. GitHub keeps
+    # one running and one pending job per group and cancels the older pending job
+    # when a newer one queues.
+    concurrency:
+      group: paypal-pos-e2e
+      cancel-in-progress: false
     if: github.event_name == 'push'
     uses: inpsyde/reusable-workflows/.github/workflows/test-playwright.yml@main
     with:
@@ -91,6 +99,9 @@ jobs:
   e2e:
     name: Run Playwright E2E Tests
     needs: build
+    concurrency:  # Same PayPal POS account, see the smoke job.
+      group: paypal-pos-e2e
+      cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' && inputs.TARGET != 'kinsta'
     uses: inpsyde/reusable-workflows/.github/workflows/test-playwright.yml@main
     with:
@@ -122,6 +133,9 @@ jobs:
   e2e-kinsta:
     name: Run Playwright E2E Tests (Kinsta tst)
     needs: build
+    concurrency:  # Same PayPal POS account and Kinsta site, see the smoke job.
+      group: paypal-pos-e2e
+      cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' && inputs.TARGET == 'kinsta'
     runs-on: ubuntu-latest
     steps:
