@@ -10,7 +10,6 @@ use Inpsyde\Queue\Queue\Job\Job;
 use Inpsyde\Queue\Queue\Job\JobRepository;
 use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
-use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
@@ -75,7 +74,7 @@ class DeleteProductJob implements Job
             return true;
         }
 
-        if ($this->isLinkedToSeveralProducts($uuid)) {
+        if ($this->productMap->isLinkedToAnotherLocalId($uuid, $productId)) {
             $logger->warning(
                 sprintf(
                     'Not deleting PayPal Point of Sale product %s of product %d, because more than one '
@@ -116,19 +115,6 @@ class DeleteProductJob implements Job
         );
 
         return true;
-    }
-
-    private function isLinkedToSeveralProducts(string $uuid): bool
-    {
-        try {
-            $this->productMap->localId($uuid);
-
-            return false;
-        } catch (AmbiguousIdException $exception) {
-            return true;
-        } catch (IdNotFoundException $exception) {
-            return false;
-        }
     }
 
     private function enqueueUnlink(int $productId, JobRepository $repository): void

@@ -44,6 +44,33 @@ class InMemoryMapTest extends BrainMonkeyWpTestCase
         $testee->localId('foo');
     }
 
+    public function linkedToAnotherLocalIdProvider(): array
+    {
+        return [
+            'remote id is not linked' => [[2 => 'bar'], false],
+            'map is empty' => [[], false],
+            'linked only to the given local id' => [[1 => 'foo'], false],
+            'linked only to the given local id through an array' => [[1 => ['foo', 'bar']], false],
+            'linked to another local id' => [[2 => 'foo'], true],
+            'linked to the given and another local id' => [[1 => 'foo', 2 => 'foo'], true],
+            'linked to another local id through an array' => [[1 => 'bar', 2 => ['baz', 'foo']], true],
+        ];
+    }
+
+    /**
+     * GIVEN a map with links to a remote ID
+     * WHEN it is checked whether the remote ID is linked to a local ID other than 1
+     * THEN it is true only when some other local ID is linked to it
+     *
+     * @dataProvider linkedToAnotherLocalIdProvider
+     */
+    public function testIsLinkedToAnotherLocalId(array $map, bool $expected)
+    {
+        $testee = new InMemoryMap($map);
+
+        $this->assertSame($expected, $testee->isLinkedToAnotherLocalId('foo', 1));
+    }
+
     /**
      * @dataProvider singleRemoteIdTestProvider
      */

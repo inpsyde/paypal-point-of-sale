@@ -74,7 +74,7 @@ class DeleteVariableWithoutVariationsListenerTest extends MonkeryTestCase
      */
     public function testSharedUuidIsNotDeletedAndOnlyProductLinkIsRemoved(): void
     {
-        $this->productMap->allows('localId')->with(self::UUID)->andThrow(new AmbiguousIdException('shared'));
+        $this->productMap->allows('isLinkedToAnotherLocalId')->with(self::UUID, self::PRODUCT_ID)->andReturn(true);
         $this->productsClient->shouldNotReceive('delete');
         $this->productMap->expects('deleteRecord')->with(self::PRODUCT_ID, self::UUID)->once()->andReturn(true);
         $this->variantMap->shouldNotReceive('deleteRecord');
@@ -90,7 +90,7 @@ class DeleteVariableWithoutVariationsListenerTest extends MonkeryTestCase
      */
     public function testUniqueUuidIsDeleted(): void
     {
-        $this->productMap->allows('localId')->with(self::UUID)->andReturn(self::PRODUCT_ID);
+        $this->productMap->allows('isLinkedToAnotherLocalId')->with(self::UUID, self::PRODUCT_ID)->andReturn(false);
         $this->productsClient->expects('delete')->with(self::UUID)->once()->andReturn(true);
         $this->productMap->expects('deleteRecord')->with(self::PRODUCT_ID, self::UUID)->once()->andReturn(true);
 
@@ -105,7 +105,7 @@ class DeleteVariableWithoutVariationsListenerTest extends MonkeryTestCase
     public function testUniqueVariantUuidLinkIsRemoved(): void
     {
         $this->givenRemoteVariant(self::VARIANT_UUID);
-        $this->productMap->allows('localId')->with(self::UUID)->andReturn(self::PRODUCT_ID);
+        $this->productMap->allows('isLinkedToAnotherLocalId')->with(self::UUID, self::PRODUCT_ID)->andReturn(false);
         $this->productsClient->allows('delete')->with(self::UUID)->andReturn(true);
         $this->productMap->allows('deleteRecord')->andReturn(true);
         $this->variantMap->allows('localId')->with(self::VARIANT_UUID)->andReturn(30);
@@ -123,7 +123,7 @@ class DeleteVariableWithoutVariationsListenerTest extends MonkeryTestCase
     public function testAmbiguousVariantUuidIsUnlinkedFromTheMatchingChildOnly(): void
     {
         $this->givenRemoteVariant(self::VARIANT_UUID);
-        $this->productMap->allows('localId')->with(self::UUID)->andReturn(self::PRODUCT_ID);
+        $this->productMap->allows('isLinkedToAnotherLocalId')->with(self::UUID, self::PRODUCT_ID)->andReturn(false);
         $this->productsClient->expects('delete')->with(self::UUID)->once()->andReturn(true);
         $this->productMap->expects('deleteRecord')->with(self::PRODUCT_ID, self::UUID)->once()->andReturn(true);
         $this->variantMap->allows('localId')->with(self::VARIANT_UUID)->andThrow(new AmbiguousIdException('shared'));
@@ -143,7 +143,7 @@ class DeleteVariableWithoutVariationsListenerTest extends MonkeryTestCase
     public function testAmbiguousVariantUuidWithoutMatchingChildRemovesNoLink(): void
     {
         $this->givenRemoteVariant(self::VARIANT_UUID);
-        $this->productMap->allows('localId')->with(self::UUID)->andReturn(self::PRODUCT_ID);
+        $this->productMap->allows('isLinkedToAnotherLocalId')->with(self::UUID, self::PRODUCT_ID)->andReturn(false);
         $this->productsClient->allows('delete')->with(self::UUID)->andReturn(true);
         $this->productMap->allows('deleteRecord')->andReturn(true);
         $this->variantMap->allows('localId')->with(self::VARIANT_UUID)->andThrow(new AmbiguousIdException('shared'));

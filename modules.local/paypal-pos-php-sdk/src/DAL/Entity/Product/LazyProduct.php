@@ -7,7 +7,6 @@ namespace Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\LazyVariant;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantInterface;
-use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
@@ -66,7 +65,7 @@ class LazyProduct implements ProductTransferInterface
         }
 
         $postIdUuid = (string) Uuid::fromPostId($this->localId);
-        if ($this->isLinkedToAnotherLocalId($this->base->uuid())) {
+        if ($this->map->isLinkedToAnotherLocalId($this->base->uuid(), $this->localId)) {
             $this->base->setUuid($postIdUuid);
         }
 
@@ -131,17 +130,6 @@ class LazyProduct implements ProductTransferInterface
     public function localId(): int
     {
         return $this->localId;
-    }
-
-    private function isLinkedToAnotherLocalId(string $uuid): bool
-    {
-        try {
-            return $this->map->localId($uuid) !== $this->localId;
-        } catch (AmbiguousIdException $exception) {
-            return true;
-        } catch (IdNotFoundException $exception) {
-            return false;
-        }
     }
 
     protected function baseProduct(): ProductInterface

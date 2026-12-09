@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant;
 
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Price\Price;
-use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\LocalIdProvider;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
@@ -49,7 +48,7 @@ class LazyVariant implements VariantInterface, StockQuantityAwareInterface, Pric
             $remoteId = $this->recordCreator->remoteId($this->localId);
             $this->base->setUuid($remoteId);
         } catch (IdNotFoundException $exception) {
-            if ($this->isLinkedToAnotherLocalId($this->base->uuid())) {
+            if ($this->recordCreator->isLinkedToAnotherLocalId($this->base->uuid(), $this->localId)) {
                 $this->base->setUuid((string) Uuid::fromPostId($this->localId));
             }
             $this->recordCreator->createRecord($this->localId, $this->base->uuid());
@@ -74,13 +73,16 @@ class LazyVariant implements VariantInterface, StockQuantityAwareInterface, Pric
         }
 
         foreach ([(string) Uuid::fromPostId($this->localId), $this->base->uuid()] as $uuid) {
-            if (in_array($uuid, $remoteVariantUuids, true) && !$this->isLinkedToAnotherLocalId($uuid)) {
-                $this->base->setUuid($uuid);
-                $this->recordCreator->createRecord($this->localId, $uuid);
-                $this->persisted = true;
-
-                return;
+            $isRemoteVariant = in_array($uuid, $remoteVariantUuids, true);
+            if (!$isRemoteVariant || $this->recordCreator->isLinkedToAnotherLocalId($uuid, $this->localId)) {
+                continue;
             }
+
+            $this->base->setUuid($uuid);
+            $this->recordCreator->createRecord($this->localId, $uuid);
+            $this->persisted = true;
+
+            return;
         }
     }
 
@@ -104,17 +106,6 @@ class LazyVariant implements VariantInterface, StockQuantityAwareInterface, Pric
         try {
             $this->recordCreator->remoteId($this->localId);
 
-            return true;
-        } catch (IdNotFoundException $exception) {
-            return false;
-        }
-    }
-
-    private function isLinkedToAnotherLocalId(string $uuid): bool
-    {
-        try {
-            return $this->recordCreator->localId($uuid) !== $this->localId;
-        } catch (AmbiguousIdException $exception) {
             return true;
         } catch (IdNotFoundException $exception) {
             return false;

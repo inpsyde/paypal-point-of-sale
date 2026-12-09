@@ -11,7 +11,6 @@ use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\StockQuantityAwareInterfac
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantCollection;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantTransferInterface;
-use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\InMemoryMap;
@@ -79,15 +78,11 @@ class LazyProductTest extends BrainMonkeyWpTestCase
         return $variant;
     }
 
-    private function allowLegacyLookup($linked): void
+    private function allowLegacyLookup(bool $linkedToAnotherProduct): void
     {
-        if ($linked instanceof Throwable) {
-            $this->map->allows('localId')->with(self::LEGACY_UUID)->andThrow($linked);
-
-            return;
-        }
-
-        $this->map->allows('localId')->with(self::LEGACY_UUID)->andReturn($linked);
+        $this->map->allows('isLinkedToAnotherLocalId')
+            ->with(self::LEGACY_UUID, self::LOCAL_ID)
+            ->andReturn($linkedToAnotherProduct);
     }
 
     /**
@@ -108,25 +103,15 @@ class LazyProductTest extends BrainMonkeyWpTestCase
         $this->assertSame('mapped-uuid', $testee->uuid());
     }
 
-    public function freeLegacyUuidProvider(): array
-    {
-        return [
-            'legacy uuid is not linked anywhere' => [new IdNotFoundException()],
-            'legacy uuid is already linked to this product' => [self::LOCAL_ID],
-        ];
-    }
-
     /**
      * GIVEN the legacy UUID is free and no product exists in PayPal POS under it
      * WHEN the UUID is requested
      * THEN the product is created without an additional lookup of the fallback UUID
      * AND the UUID of the created product is recorded
-     *
-     * @dataProvider freeLegacyUuidProvider
      */
-    public function testUuidCreatesRemoteProductWithoutReadingFallbackWhenLegacyProductIsMissing($linked)
+    public function testUuidCreatesRemoteProductWithoutReadingFallbackWhenLegacyProductIsMissing()
     {
-        $this->allowLegacyLookup($linked);
+        $this->allowLegacyLookup(false);
         $created = $this->remoteProduct('created-uuid');
         $this->client->expects('read')->once()->with(self::LEGACY_UUID)->andThrow(new ZettleRestException());
         $this->client->expects('create')->with($this->base)->andReturn($created);
@@ -142,7 +127,7 @@ class LazyProductTest extends BrainMonkeyWpTestCase
      */
     public function testUuidAdoptsLegacyProductWhenFallbackProductIsMissing()
     {
-        $this->allowLegacyLookup(new IdNotFoundException());
+        $this->allowLegacyLookup(false);
         $this->client->expects('read')->with(self::LEGACY_UUID)->andReturn($this->remoteProduct(self::LEGACY_UUID));
         $this->client->expects('read')->with($this->fallbackUuid())->andThrow(new ZettleRestException());
         $this->client->shouldNotReceive('create');
@@ -160,7 +145,7 @@ class LazyProductTest extends BrainMonkeyWpTestCase
     public function testUuidPrefersOwnFallbackProductOverLegacyProduct()
     {
         $fallback = $this->fallbackUuid();
-        $this->allowLegacyLookup(new IdNotFoundException());
+        $this->allowLegacyLookup(false);
         $this->client->expects('read')->with(self::LEGACY_UUID)->andReturn($this->remoteProduct(self::LEGACY_UUID));
         $this->client->expects('read')->with($fallback)->andReturn($this->remoteProduct($fallback));
         $this->client->shouldNotReceive('create');
@@ -170,26 +155,16 @@ class LazyProductTest extends BrainMonkeyWpTestCase
         $this->assertSame($fallback, $this->baseUuid);
     }
 
-    public function takenLegacyUuidProvider(): array
-    {
-        return [
-            'legacy uuid is linked to another product' => [99],
-            'legacy uuid is linked to several products' => [new AmbiguousIdException()],
-        ];
-    }
-
     /**
      * GIVEN the legacy UUID is already linked to another product and the fallback product exists
      * WHEN the UUID is requested
      * THEN only the fallback UUID is read, never the legacy one
      * AND the fallback product is adopted and recorded
-     *
-     * @dataProvider takenLegacyUuidProvider
      */
-    public function testUuidAdoptsFallbackProductWhenLegacyUuidIsTaken($linked)
+    public function testUuidAdoptsFallbackProductWhenLegacyUuidIsTaken()
     {
         $fallback = $this->fallbackUuid();
-        $this->allowLegacyLookup($linked);
+        $this->allowLegacyLookup(true);
         $this->client->expects('read')->once()->with($fallback)->andReturn($this->remoteProduct($fallback));
         $this->client->shouldNotReceive('create');
         $this->map->expects('createRecord')->with(self::LOCAL_ID, $fallback)->andReturn(true);
@@ -201,13 +176,11 @@ class LazyProductTest extends BrainMonkeyWpTestCase
      * GIVEN the legacy UUID is taken and the fallback product does not exist in PayPal POS
      * WHEN the UUID is requested
      * THEN the product is created with the fallback UUID
-     *
-     * @dataProvider takenLegacyUuidProvider
      */
-    public function testUuidCreatesProductWithFallbackUuidWhenLegacyUuidIsTaken($linked)
+    public function testUuidCreatesProductWithFallbackUuidWhenLegacyUuidIsTaken()
     {
         $fallback = $this->fallbackUuid();
-        $this->allowLegacyLookup($linked);
+        $this->allowLegacyLookup(true);
         $this->client->expects('read')->once()->with($fallback)->andThrow(new ZettleRestException());
         $this->client->expects('create')->once()->andReturnUsing(
             function (ProductTransferInterface $product) use ($fallback): ProductInterface {
@@ -229,7 +202,7 @@ class LazyProductTest extends BrainMonkeyWpTestCase
      */
     public function testUuidLinksLazyVariantsToAdoptedProductVariants()
     {
-        $this->allowLegacyLookup(new IdNotFoundException());
+        $this->allowLegacyLookup(false);
         $variantMap = new InMemoryMap();
         $this->baseVariants->add($this->createLazyVariant(55, 'legacy-variant-uuid', $variantMap));
         $this->baseVariants->add(Mockery::mock(VariantInterface::class));
@@ -267,7 +240,7 @@ class LazyProductTest extends BrainMonkeyWpTestCase
      */
     public function testUuidDoesNotLinkVariantsWhenProductIsCreated()
     {
-        $this->allowLegacyLookup(new IdNotFoundException());
+        $this->allowLegacyLookup(false);
         $variantMap = new InMemoryMap();
         $this->baseVariants->add($this->createLazyVariant(55, 'legacy-variant-uuid', $variantMap));
         $this->client->allows('read')->andThrow(new ZettleRestException());

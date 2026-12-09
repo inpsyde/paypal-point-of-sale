@@ -156,6 +156,35 @@ class WpdbMap implements
         return (int) $localIds[0];
     }
 
+    public function isLinkedToAnotherLocalId(string $remoteId, int $localId): bool
+    {
+        $otherLocalId = $this->wpdb->get_var(
+            $this->wpdb->prepare(
+                "
+            SELECT
+                `local_id`
+            FROM
+                {$this->tableName()}
+            WHERE
+                `remote_id` = %s
+            AND
+                `local_id` <> %d
+            AND
+                `type` = %s
+            AND
+                `site_id` = %d
+            LIMIT 1
+        ",
+                $remoteId,
+                $localId,
+                $this->type,
+                $this->siteId
+            )
+        );
+
+        return $otherLocalId !== null;
+    }
+
     /**
      * The local IDs of each remote ID that is linked to more than one local ID,
      * in the order their links were created.

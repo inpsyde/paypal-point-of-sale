@@ -53,12 +53,7 @@ class InMemoryMap implements
      */
     public function localId(string $remoteId): int
     {
-        $localIds = [];
-        foreach ($this->map as $localId => $entry) {
-            if ($remoteId === $entry || (is_array($entry) && in_array($remoteId, $entry, true))) {
-                $localIds[] = $localId;
-            }
-        }
+        $localIds = $this->localIdsLinkedTo($remoteId);
 
         if ($localIds === []) {
             throw new IdNotFoundException("No local ID found for remote ID " . esc_html($remoteId));
@@ -71,6 +66,26 @@ class InMemoryMap implements
         }
 
         return $localIds[0];
+    }
+
+    public function isLinkedToAnotherLocalId(string $remoteId, int $localId): bool
+    {
+        return array_diff($this->localIdsLinkedTo($remoteId), [$localId]) !== [];
+    }
+
+    /**
+     * @return int[]
+     */
+    private function localIdsLinkedTo(string $remoteId): array
+    {
+        $localIds = [];
+        foreach ($this->map as $localId => $entry) {
+            if ($remoteId === $entry || (is_array($entry) && in_array($remoteId, $entry, true))) {
+                $localIds[] = $localId;
+            }
+        }
+
+        return $localIds;
     }
 
     /**

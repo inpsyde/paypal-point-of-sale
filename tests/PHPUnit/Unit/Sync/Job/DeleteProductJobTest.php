@@ -11,7 +11,6 @@ use Mockery;
 use Mockery\MockInterface;
 use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
-use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
 use Syde\PayPal\PointOfSale\Sync\Job\DeleteProductJob;
@@ -66,7 +65,7 @@ class DeleteProductJobTest extends MonkeryTestCase
     public function testSharedUuidIsNotDeletedButUnlinked(): void
     {
         $this->productMap->allows('remoteId')->with(self::PRODUCT_ID)->andReturn(self::UUID);
-        $this->productMap->allows('localId')->with(self::UUID)->andThrow(new AmbiguousIdException('shared'));
+        $this->productMap->allows('isLinkedToAnotherLocalId')->with(self::UUID, self::PRODUCT_ID)->andReturn(true);
         $this->productsClient->shouldNotReceive('delete');
         $this->repository->expects('add')->once()->andReturn(true);
 
@@ -84,7 +83,7 @@ class DeleteProductJobTest extends MonkeryTestCase
     public function testSharedUuidWithRemoteOnlyDoesNothing(): void
     {
         $this->productMap->allows('remoteId')->with(self::PRODUCT_ID)->andReturn(self::UUID);
-        $this->productMap->allows('localId')->with(self::UUID)->andThrow(new AmbiguousIdException('shared'));
+        $this->productMap->allows('isLinkedToAnotherLocalId')->with(self::UUID, self::PRODUCT_ID)->andReturn(true);
         $this->productsClient->shouldNotReceive('delete');
         $this->repository->shouldNotReceive('add');
 
@@ -103,7 +102,7 @@ class DeleteProductJobTest extends MonkeryTestCase
     public function testUniqueUuidIsDeletedAndUnlinked(): void
     {
         $this->productMap->allows('remoteId')->with(self::PRODUCT_ID)->andReturn(self::UUID);
-        $this->productMap->allows('localId')->with(self::UUID)->andReturn(self::PRODUCT_ID);
+        $this->productMap->allows('isLinkedToAnotherLocalId')->with(self::UUID, self::PRODUCT_ID)->andReturn(false);
         $this->productsClient->expects('delete')->with(self::UUID, true)->once()->andReturn(true);
         $this->repository->expects('add')->once()->andReturn(true);
 

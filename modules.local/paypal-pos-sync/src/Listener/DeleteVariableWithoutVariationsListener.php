@@ -72,7 +72,7 @@ class DeleteVariableWithoutVariationsListener
 
         // The remote product is shared with another WooCommerce product; deleting it would break that
         // product, so only this product's link is removed.
-        if ($this->isLinkedToSeveralProducts($uuid)) {
+        if ($this->productMap->isLinkedToAnotherLocalId($uuid, $productId)) {
             $this->logger->warning(
                 sprintf(
                     'Not deleting PayPal Point of Sale product %s, because more than one WooCommerce '
@@ -200,19 +200,6 @@ class DeleteVariableWithoutVariationsListener
         }
 
         return $uuid;
-    }
-
-    private function isLinkedToSeveralProducts(string $uuid): bool
-    {
-        try {
-            $this->productMap->localId($uuid);
-
-            return false;
-        } catch (AmbiguousIdException $exception) {
-            return true;
-        } catch (IdNotFoundException $exception) {
-            return false;
-        }
     }
 
     private function variantIdFromUuid(string $uuid, WC_Product_Variable $product): ?int

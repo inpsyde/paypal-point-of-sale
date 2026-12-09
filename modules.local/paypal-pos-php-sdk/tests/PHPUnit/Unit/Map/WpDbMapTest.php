@@ -75,6 +75,46 @@ class WpDbMapTest extends BrainMonkeyWpTestCase
         $this->createMap()->localId('bar');
     }
 
+    public function otherLocalIdLookupProvider(): array
+    {
+        return [
+            'another local id is linked' => ['4376', true],
+            'no other local id is linked' => [null, false],
+        ];
+    }
+
+    /**
+     * GIVEN the database may hold another local ID linked to a remote ID
+     * WHEN it is checked whether the remote ID is linked to another local ID
+     * THEN the answer reflects whether such a local ID was found
+     *
+     * @dataProvider otherLocalIdLookupProvider
+     */
+    public function testIsLinkedToAnotherLocalIdReflectsFoundLocalId(?string $found, bool $expected)
+    {
+        $this->wpdb->allows('prepare')->andReturn('SQL');
+        $this->wpdb->allows('get_var')->andReturn($found);
+
+        $this->assertSame($expected, $this->createMap()->isLinkedToAnotherLocalId('bar', 4375));
+    }
+
+    /**
+     * GIVEN a remote ID and a local ID
+     * WHEN it is checked whether the remote ID is linked to another local ID
+     * THEN the query is prepared with remote ID, local ID, type and site ID
+     * AND it excludes the given local ID
+     */
+    public function testIsLinkedToAnotherLocalIdExcludesGivenLocalIdInQuery()
+    {
+        $this->wpdb->shouldReceive('prepare')
+            ->once()
+            ->with(Mockery::pattern('/`local_id`\s*<>\s*%d/'), 'remote-uuid', 4375, 'foo', 1)
+            ->andReturn('SELECT SQL');
+        $this->wpdb->shouldReceive('get_var')->once()->with('SELECT SQL')->andReturn(null);
+
+        $this->assertFalse($this->createMap()->isLinkedToAnotherLocalId('remote-uuid', 4375));
+    }
+
     /**
      * GIVEN a record for a remote ID and a local ID
      * WHEN the record is deleted
