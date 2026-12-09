@@ -198,11 +198,11 @@ Tests run automatically via `.github/workflows/e2e-tests.yml`:
 | Full E2E suite | `workflow_dispatch` → `TARGET=wpenv` | wp-env (local) |
 | Kinsta E2E suite | `workflow_dispatch` → `TARGET=kinsta` | Kinsta tst (`stg-tstpaypalpospaypal-ppostest.kinsta.cloud`) |
 
-Every job tests the package we ship: the `build` job runs the reusable Build and distribute workflow (same pin and inputs as `build.yml`, so PHP-Scoper and `.distignore` apply), and each test job zips that package as `paypal-point-of-sale.zip`, the file the tests install. The plugin folder stays `zettle-pos-integration/`, as on WordPress.org. The smoke tests run on push rather than on `pull_request`, because Build and distribute can't check out the pull request merge ref. The wp-env PRE_SCRIPT then prepares WordPress like `npm run e2e:setup`. The Kinsta job SCPs the zip to Kinsta and pre-installs via SSH before Playwright runs.
+Every job tests the package we ship: the `build` job runs the reusable Build and distribute workflow (same pin and inputs as `build.yml`, so PHP-Scoper and `.distignore` apply), and each test job zips that package as `paypal-point-of-sale.zip`, the file the tests install. The plugin folder stays `zettle-pos-integration/`, as on WordPress.org. The smoke tests run on push rather than on `pull_request`, because Build and distribute can't check out the pull request merge ref. The wp-env PRE_SCRIPT then prepares WordPress like `npm run e2e:setup`. The Kinsta job copies nothing over SSH: it always reinstalls the Kinsta site first (`E2E_CONFIRM_RESET=true`), and the tests then install that zip through wp-admin, as on wp-env.
 
 **Why Kinsta:** ngrok isn't configured for PayPal POS yet, so the wp-env site in CI can't receive webhooks from PayPal POS. The webhook tests (POS-585, POS-591) skip on wp-env and run only on Kinsta, which is publicly reachable.
 
-**Kinsta CI requires five GitHub secrets** (Settings → Secrets and variables → Actions):
+**Kinsta CI requires four GitHub secrets** (Settings → Secrets and variables → Actions):
 
 | Secret | Value |
 |--------|-------|
@@ -210,4 +210,3 @@ Every job tests the package we ship: the `build` job runs the reusable Build and
 | `QA_KINSTA_SSH_KEY` | Private SSH key (add the matching public key in Kinsta dashboard → SSH keys) |
 | `QA_KINSTA_SSH_HOST` | Kinsta SSH hostname |
 | `QA_KINSTA_SSH_PORT` | Kinsta SSH port |
-| `QA_KINSTA_SSH_LOGIN` | Kinsta SSH username |
