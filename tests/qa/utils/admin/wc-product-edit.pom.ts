@@ -4,10 +4,6 @@ export type WcProductType = 'simple' | 'variable' | 'grouped' | 'external';
 
 /**
  * WooCommerce classic product editor with PayPal POS product-data tab.
- *
- * NOTE: WooCommerceProductEdit has been contributed to @inpsyde/playwright-utils
- * (branch dev/wc-product-admin-pages) but is not yet published. Until then, the
- * product-specific editor parts live here, on top of the generic PostEditClassic.
  */
 export class WcProductEditPage extends PostEditClassic {
 	// ── Generic product editor ────────────────────────────────────────────────
@@ -27,7 +23,6 @@ export class WcProductEditPage extends PostEditClassic {
 
 	visitNew = async () => {
 		await this.page.goto( `${ urls.admin.post.new }product` );
-		await this.page.waitForLoadState( 'load' );
 	};
 
 	visitExisting = async ( productId: number ) => {
@@ -57,7 +52,6 @@ export class WcProductEditPage extends PostEditClassic {
 
 	publish = async () => {
 		await this.publishPostButton().click();
-		await this.page.waitForLoadState( 'load' );
 		await this.page.waitForURL( /post\.php\?post=\d+&action=edit/ );
 	};
 
