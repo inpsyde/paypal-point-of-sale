@@ -1,4 +1,4 @@
-import { WpPage, expect } from '@inpsyde/playwright-utils/build';
+import { PostEditClassic, expect } from '@inpsyde/playwright-utils/build';
 
 export type WcProductType = 'simple' | 'variable' | 'grouped' | 'external';
 
@@ -6,19 +6,13 @@ export type WcProductType = 'simple' | 'variable' | 'grouped' | 'external';
  * WooCommerce classic product editor with PayPal POS product-data tab.
  *
  * NOTE: WooCommerceProductEdit has been contributed to @inpsyde/playwright-utils
- * (branch dev/wc-product-admin-pages) but is not yet published. The generic edit
- * functionality is inlined here until that PR is merged and released.
+ * (branch dev/wc-product-admin-pages) but is not yet published. Until then, the
+ * product-specific editor parts live here, on top of the generic PostEditClassic.
  */
-export class WcProductEditPage extends WpPage {
-	url = '/wp-admin/post-new.php?post_type=product';
-
+export class WcProductEditPage extends PostEditClassic {
 	// ── Generic product editor ────────────────────────────────────────────────
 
-	productNameInput = () => this.page.locator( '#title' );
 	productTypeSelect = () => this.page.locator( '#product-type' );
-
-	/** Publish / Update button (same element for both new and existing products) */
-	publishButton = () => this.page.locator( '#publish' );
 
 	// General tab
 	generalTabLink = () =>
@@ -37,14 +31,11 @@ export class WcProductEditPage extends WpPage {
 	};
 
 	visitExisting = async ( productId: number ) => {
-		await this.page.goto(
-			`/wp-admin/post.php?post=${ productId }&action=edit`
-		);
-		await this.page.waitForLoadState( 'load' );
+		await this.visit( String( productId ) );
 	};
 
 	setName = async ( name: string ) => {
-		await this.productNameInput().fill( name );
+		await this.postTitleInput().fill( name );
 	};
 
 	setType = async ( type: WcProductType ) => {
@@ -65,13 +56,13 @@ export class WcProductEditPage extends WpPage {
 	};
 
 	publish = async () => {
-		await this.publishButton().click();
+		await this.publishPostButton().click();
 		await this.page.waitForLoadState( 'load' );
 		await this.page.waitForURL( /post\.php\?post=\d+&action=edit/ );
 	};
 
 	update = async () => {
-		await this.publishButton().click();
+		await this.publishPostButton().click();
 		await this.page.waitForLoadState( 'load' );
 	};
 
