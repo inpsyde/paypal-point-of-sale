@@ -254,7 +254,7 @@ class LazyProductTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN the ID map was dropped, product A owns the legacy UUID in PayPal POS,
+     * GIVEN the ID map was cleared, product A owns the legacy UUID in PayPal POS,
      *       and product B's own fallback product exists with B's fallback variant
      * WHEN product B relinks and its UUID is requested
      * THEN B's variant is linked to its own fallback variant UUID, not to A's legacy variant UUID

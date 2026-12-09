@@ -17,7 +17,7 @@ use const PHP_INT_SIZE;
  * requests syncing the same product produce the same UUID.
  *
  * fromWcProduct() is the default. Its UUID can collide between products, but onboarding's
- * merge strategy relies on recomputing it after the ID map is dropped.
+ * merge strategy relies on recomputing it after the ID map is cleared.
  * fromPostId() is the fallback when that UUID is already linked to another product;
  * clock sequence 1 keeps it apart from fromWcProduct() UUIDs, which use clock sequence 0.
  */

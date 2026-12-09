@@ -87,8 +87,10 @@ class LazyProduct implements ProductTransferInterface
     }
 
     /**
-     * Finds the existing PayPal POS product to reuse, so a lost ID map does not create a duplicate.
-     * Prefers the product under the post ID UUID, because another product can hold the same base UUID.
+     * Finds the PayPal POS product to reuse after the ID map was lost. Prefers the one under the post ID UUID,
+     * because another product can hold the same base UUID, but reads that product only when the base UUID's
+     * product exists, which saves a read for each new product. Known gap: once the base UUID's product is gone,
+     * a product left under the post ID UUID is not found and is created again.
      */
     private function findRemoteProduct(string $postIdUuid): ?ProductInterface
     {
