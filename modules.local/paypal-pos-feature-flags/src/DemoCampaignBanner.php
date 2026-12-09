@@ -74,7 +74,7 @@ final class DemoCampaignBanner
             <div class="paypal-pos-demo-campaign__icon" aria-hidden="true">🎁</div>
             <div class="paypal-pos-demo-campaign__body">
                 <span class="paypal-pos-demo-campaign__tag">Demo campaign</span>
-                <h2>Holiday season with PayPal Point of Sale</h2>
+                <h2>Ho Ho Ho! 🎄🎅</h2>
                 <p>Take card payments at your pop-up stores with Tap to Pay on your phone. Your in-store sales show up in WooCommerce automatically.</p>
             </div>
             <a class="button button-hero" href="<?php echo esc_url($this->settingsUrl); ?>">
