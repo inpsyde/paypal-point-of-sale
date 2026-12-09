@@ -1,3 +1,4 @@
+import { expect } from '@inpsyde/playwright-utils/build';
 import type {
 	VipCli,
 	SshCli,
@@ -117,6 +118,10 @@ export async function ensurePosConnected(
 	}
 
 	await posSettings.visit();
+	// isVisible() doesn't wait, so first wait until the page shows either state.
+	await expect(
+		posSettings.productsCountText().or( posSettings.welcomeHeading() )
+	).toBeVisible();
 	if ( await posSettings.productsCountText().isVisible() ) {
 		return;
 	}
