@@ -68,6 +68,13 @@ class FlagsTest extends TestCase
         self::assertSame(RegistrationMode::Off, $this->property($builder, 'registration'));
     }
 
+    public function testTheFlagListStaysFreshForTheConfiguredTtl(): void
+    {
+        $builder = $this->builder(freshTtl: 30);
+
+        self::assertSame(30, $this->property($builder, 'freshTtl'));
+    }
+
     public function testTheContextGetsThePluginVersionAndSiteId(): void
     {
         $builder = $this->builder();
@@ -276,7 +283,14 @@ class FlagsTest extends TestCase
             new class ('Unleash is down') extends \RuntimeException implements ClientExceptionInterface {
             }
         );
-        $builder = Flags::builder('site-id', '3.1.0', false, $client, $requestFactory);
+        $builder = Flags::builder(
+            'site-id',
+            '3.1.0',
+            false,
+            Settings::DEFAULT_FRESH_TTL,
+            $client,
+            $requestFactory
+        );
 
         $flags = Flags::connect($builder, new Settings(self::URL, 'token'), 'site-id');
 
@@ -287,12 +301,16 @@ class FlagsTest extends TestCase
         self::assertNull($flags->configurationError());
     }
 
-    private function builder(string $version = '3.1.0', bool $qaSite = false): UnleashProjectBuilder
-    {
+    private function builder(
+        string $version = '3.1.0',
+        bool $qaSite = false,
+        int $freshTtl = Settings::DEFAULT_FRESH_TTL
+    ): UnleashProjectBuilder {
         return Flags::builder(
             'site-id',
             $version,
             $qaSite,
+            $freshTtl,
             Mockery::mock(ClientInterface::class),
             Mockery::mock(RequestFactoryInterface::class)
         );
