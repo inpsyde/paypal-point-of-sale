@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product;
 
 use Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
+use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\LazyVariant;
+use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
@@ -63,25 +65,67 @@ class LazyProduct implements ProductTransferInterface
         } catch (IdNotFoundException $exception) {
         }
 
+        $postIdUuid = (string) Uuid::fromPostId($this->localId);
         if ($this->isLinkedToAnotherLocalId($this->base->uuid())) {
-            $this->base->setUuid((string) Uuid::fromPostId($this->localId));
+            $this->base->setUuid($postIdUuid);
         }
 
-        $baseUuid = $this->base->uuid();
-        // Reuse the PayPal POS product with this UUID if it exists, so a lost ID map does not create a duplicate.
+        $remoteProduct = $this->findRemoteProduct($postIdUuid);
+        if ($remoteProduct === null) {
+            $this->syncedUuid = $this->productClient->create($this->base)->uuid();
+            $this->map->createRecord($this->localId, $this->syncedUuid);
+
+            return $this->syncedUuid;
+        }
+
+        $uuid = $remoteProduct->uuid();
+        $this->syncedUuid = $uuid;
+        $this->base->setUuid($uuid);
+        $this->linkVariants($remoteProduct);
+        $this->map->createRecord($this->localId, $uuid);
+
+        return $uuid;
+    }
+
+    /**
+     * Finds the existing PayPal POS product to reuse, so a lost ID map does not create a duplicate.
+     * Prefers the product under the post ID UUID, because another product can hold the same base UUID.
+     */
+    private function findRemoteProduct(string $postIdUuid): ?ProductInterface
+    {
+        $remoteProduct = $this->findRemoteProductByUuid($this->base->uuid());
+        if ($remoteProduct === null || $this->base->uuid() === $postIdUuid) {
+            return $remoteProduct;
+        }
+
+        return $this->findRemoteProductByUuid($postIdUuid) ?? $remoteProduct;
+    }
+
+    private function findRemoteProductByUuid(string $uuid): ?ProductInterface
+    {
         try {
-            $this->productClient->read($baseUuid);
-            $this->syncedUuid = $this->base->uuid();
+            return $this->productClient->read($uuid);
         } catch (ZettleRestException $exception) {
-            /**
-             * Alright, try to create the product on Zettle
-             */
-            $result = $this->productClient->create($this->base);
-            $this->syncedUuid = $result->uuid();
+            return null;
         }
-        $this->map->createRecord($this->localId, $this->syncedUuid);
+    }
 
-        return $this->syncedUuid;
+    /**
+     * Links the variants to the ones the reused product really has, because stock changes
+     * from PayPal POS name the variant by its UUID.
+     */
+    private function linkVariants(ProductInterface $remoteProduct): void
+    {
+        $remoteVariantUuids = array_map(
+            static fn (VariantInterface $variant): string => $variant->uuid(),
+            $remoteProduct->variants()->all()
+        );
+
+        foreach ($this->base->variants()->all() as $variant) {
+            if ($variant instanceof LazyVariant) {
+                $variant->linkToRemoteVariant($remoteVariantUuids);
+            }
+        }
     }
 
     public function localId(): int
