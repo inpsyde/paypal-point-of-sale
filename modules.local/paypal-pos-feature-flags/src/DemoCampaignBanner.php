@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Syde\PayPal\PointOfSale\FeatureFlags;
 
-/**
- * Demo only: a mock campaign banner in wp-admin, shown while the demo-campaign-banner flag is on.
- */
 final class DemoCampaignBanner
 {
     public const FLAG = 'demo-campaign-banner';
