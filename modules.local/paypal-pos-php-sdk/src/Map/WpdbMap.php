@@ -157,17 +157,19 @@ class WpdbMap implements
     }
 
     /**
-     * One list of local IDs per remote ID that is linked to more than one local ID.
+     * The local IDs of each remote ID that is linked to more than one local ID,
+     * in the order their links were created.
      *
-     * @return int[][]
+     * @return array<string, int[]> Keyed by remote ID.
      */
     public function localIdsSharingRemoteId(): array
     {
-        $concatenatedLocalIds = $this->wpdb->get_col(
+        $rows = $this->wpdb->get_results(
             $this->wpdb->prepare(
                 "
             SELECT
-                GROUP_CONCAT(DISTINCT `local_id` ORDER BY `local_id`)
+                `remote_id`,
+                GROUP_CONCAT(`local_id` ORDER BY `ID`) AS `local_ids`
             FROM
                 {$this->tableName()}
             WHERE
@@ -184,10 +186,13 @@ class WpdbMap implements
             )
         );
 
-        return array_map(
-            static fn (mixed $localIdList): array => array_map('intval', explode(',', (string) $localIdList)),
-            $concatenatedLocalIds
-        );
+        $localIdsByRemoteId = [];
+        foreach ((array) $rows as $row) {
+            $localIds = array_map('intval', explode(',', (string) $row->local_ids));
+            $localIdsByRemoteId[(string) $row->remote_id] = array_values(array_unique($localIds));
+        }
+
+        return $localIdsByRemoteId;
     }
 
     /**

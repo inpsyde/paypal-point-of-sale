@@ -108,14 +108,21 @@ class WpDbMapTest extends BrainMonkeyWpTestCase
     /**
      * GIVEN remote IDs that are linked to several local IDs
      * WHEN the groups sharing a remote ID are requested
-     * THEN each group is a list of int local IDs
+     * THEN the local IDs are returned as ints per remote ID, in first-linked order
+     * AND duplicate local IDs are removed
      */
-    public function testLocalIdsSharingRemoteIdReturnsGroupsOfIntegers()
+    public function testLocalIdsSharingRemoteIdReturnsIntegersPerRemoteId()
     {
         $this->wpdb->allows('prepare')->andReturn('SQL');
-        $this->wpdb->allows('get_col')->andReturn(['4375,4376', '7,8,9']);
+        $this->wpdb->allows('get_results')->andReturn([
+            (object) ['remote_id' => 'uuid-a', 'local_ids' => '4376,4375,4376'],
+            (object) ['remote_id' => 'uuid-b', 'local_ids' => '7,8,9'],
+        ]);
 
-        $this->assertSame([[4375, 4376], [7, 8, 9]], $this->createMap()->localIdsSharingRemoteId());
+        $this->assertSame(
+            ['uuid-a' => [4376, 4375], 'uuid-b' => [7, 8, 9]],
+            $this->createMap()->localIdsSharingRemoteId()
+        );
     }
 
     /**
@@ -126,7 +133,7 @@ class WpDbMapTest extends BrainMonkeyWpTestCase
     public function testLocalIdsSharingRemoteIdReturnsEmptyListWithoutConflicts()
     {
         $this->wpdb->allows('prepare')->andReturn('SQL');
-        $this->wpdb->allows('get_col')->andReturn([]);
+        $this->wpdb->allows('get_results')->andReturn([]);
 
         $this->assertSame([], $this->createMap()->localIdsSharingRemoteId());
     }
