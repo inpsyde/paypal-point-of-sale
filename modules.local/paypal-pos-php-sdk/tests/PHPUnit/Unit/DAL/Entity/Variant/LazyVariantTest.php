@@ -5,6 +5,7 @@ use MonkeryTestCase\BrainMonkeyWpTestCase;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\LazyVariant;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\StockQuantityAwareInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantTransferInterface;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\InMemoryMap;
 use Syde\PayPal\PointOfSale\PhpSdk\Uuid\Uuid;
 
@@ -60,6 +61,119 @@ class LazyVariantTest extends BrainMonkeyWpTestCase
 
         $this->assertSame(self::LEGACY_UUID, $uuid);
         $this->assertSame([self::LEGACY_UUID], $map->remoteIds(self::LOCAL_ID));
+    }
+
+    /**
+     * GIVEN the remote product has both this variant's fallback UUID and its legacy UUID
+     * WHEN the variant is linked to the remote variants
+     * THEN the fallback UUID is linked and persisted
+     */
+    public function testLinkToRemoteVariantPrefersFallbackUuid()
+    {
+        $map = new InMemoryMap();
+        $fallback = (string) Uuid::fromPostId(self::LOCAL_ID);
+        $testee = new LazyVariant(self::LOCAL_ID, $this->base, $map);
+
+        $testee->linkToRemoteVariant([self::LEGACY_UUID, $fallback]);
+
+        $this->assertSame([$fallback], $map->remoteIds(self::LOCAL_ID));
+        $this->assertSame($fallback, $testee->uuid());
+        $this->assertSame([$fallback], $map->remoteIds(self::LOCAL_ID));
+    }
+
+    /**
+     * GIVEN only the free legacy UUID exists on the remote product
+     * WHEN the variant is linked to the remote variants
+     * THEN the legacy UUID is linked
+     */
+    public function testLinkToRemoteVariantLinksFreeLegacyUuid()
+    {
+        $map = new InMemoryMap();
+        $testee = new LazyVariant(self::LOCAL_ID, $this->base, $map);
+
+        $testee->linkToRemoteVariant([self::LEGACY_UUID]);
+
+        $this->assertSame([self::LEGACY_UUID], $map->remoteIds(self::LOCAL_ID));
+        $this->assertSame(self::LEGACY_UUID, $testee->uuid());
+    }
+
+    /**
+     * GIVEN the legacy UUID exists on the remote product but belongs to another variant
+     * WHEN the variant is linked to the remote variants
+     * THEN nothing is linked
+     * AND a later uuid() falls back to the post ID based UUID
+     */
+    public function testLinkToRemoteVariantSkipsLegacyUuidOfAnotherVariant()
+    {
+        $map = new InMemoryMap([1 => self::LEGACY_UUID]);
+        $testee = new LazyVariant(self::LOCAL_ID, $this->base, $map);
+
+        $testee->linkToRemoteVariant([self::LEGACY_UUID]);
+
+        $this->assertSame([1 => self::LEGACY_UUID], $this->linkedUuids($map, [1, self::LOCAL_ID]));
+        $this->assertSame((string) Uuid::fromPostId(self::LOCAL_ID), $testee->uuid());
+    }
+
+    /**
+     * GIVEN neither of the variant's UUIDs exist on the remote product
+     * WHEN the variant is linked to the remote variants
+     * THEN nothing is linked
+     * AND a later uuid() keeps the legacy UUID as before
+     */
+    public function testLinkToRemoteVariantDoesNothingWhenNoUuidMatches()
+    {
+        $map = new InMemoryMap();
+        $testee = new LazyVariant(self::LOCAL_ID, $this->base, $map);
+
+        $testee->linkToRemoteVariant(['unrelated']);
+
+        $this->assertSame([], $this->linkedUuids($map, [self::LOCAL_ID]));
+        $this->assertSame(self::LEGACY_UUID, $testee->uuid());
+    }
+
+    /**
+     * GIVEN the map already has a record for the variant
+     * WHEN the variant is linked to the remote variants
+     * THEN the existing record stays untouched
+     */
+    public function testLinkToRemoteVariantKeepsExistingRecord()
+    {
+        $map = new InMemoryMap([self::LOCAL_ID => 'mapped-uuid']);
+        $testee = new LazyVariant(self::LOCAL_ID, $this->base, $map);
+
+        $testee->linkToRemoteVariant([self::LEGACY_UUID]);
+
+        $this->assertSame(['mapped-uuid'], $map->remoteIds(self::LOCAL_ID));
+    }
+
+    /**
+     * GIVEN the variant already persisted its UUID
+     * WHEN the variant is linked to the remote variants
+     * THEN its UUID does not change
+     */
+    public function testLinkToRemoteVariantKeepsPersistedUuid()
+    {
+        $map = new InMemoryMap();
+        $testee = new LazyVariant(self::LOCAL_ID, $this->base, $map);
+        $testee->uuid();
+
+        $testee->linkToRemoteVariant([(string) Uuid::fromPostId(self::LOCAL_ID)]);
+
+        $this->assertSame(self::LEGACY_UUID, $testee->uuid());
+        $this->assertSame([self::LEGACY_UUID], $map->remoteIds(self::LOCAL_ID));
+    }
+
+    private function linkedUuids(InMemoryMap $map, array $localIds): array
+    {
+        $linked = [];
+        foreach ($localIds as $localId) {
+            try {
+                $linked[$localId] = $map->remoteId($localId);
+            } catch (IdNotFoundException $exception) {
+            }
+        }
+
+        return $linked;
     }
 
     public function takenLegacyUuidProvider(): array
