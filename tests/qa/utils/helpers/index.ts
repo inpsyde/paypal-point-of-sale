@@ -5,3 +5,4 @@ export * from './woocommerce.helper';
 export * from './plugin.helper';
 export * from './wc-product.helper';
 export * from './webhook.helper';
+export * from './cleanup.helper';
