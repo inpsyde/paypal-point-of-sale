@@ -78,6 +78,12 @@ class FeatureFlagsModule implements ServiceModule, ExtendingModule, ExecutableMo
      */
     public function run(C $container): bool
     {
+        add_action('admin_notices', function () use ($container): void {
+            $settingsUrl = $container->get('paypal-pos.settings.url');
+            assert(is_string($settingsUrl));
+            (new DemoCampaignBanner($this->flags, $settingsUrl))->render();
+        });
+
         $error = $this->flags->configurationError();
         if ($error === null) {
             return true;
