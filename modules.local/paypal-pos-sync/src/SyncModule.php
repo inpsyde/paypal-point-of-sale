@@ -57,6 +57,8 @@ class SyncModule implements ServiceModule, ExtendingModule, ExecutableModule
             }
         );
 
+        add_action('paypal-point-of-sale.migrate', $container->get('paypal-pos.sync.repair-shared-links'));
+
         $logger = $container->get('paypal-pos.logger');
 
         // without is_admin it triggers multiple time in ajax requests

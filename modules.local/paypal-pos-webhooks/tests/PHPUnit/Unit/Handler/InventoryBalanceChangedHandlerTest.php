@@ -4,6 +4,7 @@ declare(strict_types=1);
 use Inpsyde\Queue\Queue\Job\Context;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\ZettlePayload;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToManyMapInterface;
 use Syde\PayPal\PointOfSale\Webhooks\EventName;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\InventoryBalanceChangedHandler;
@@ -34,9 +35,7 @@ class InventoryBalanceChangedHandlerTest extends BrainMonkeyWpTestCase
         $this->inventoryBalanceChanged = Mockery::mock(InventoryBalanceChangedJob::class);
         $this->variantIdMap = Mockery::mock(OneToManyMapInterface::class);
 
-        $this->logger = Mockery::mock(LoggerInterface::class);
-        $this->logger->shouldReceive('info');
-        $this->logger->shouldReceive('warning');
+        $this->logger = Mockery::mock(LoggerInterface::class)->shouldIgnoreMissing();
 
         $this->sut = new InventoryBalanceChangedHandler(
             $this->inventoryBalanceChanged,
@@ -118,6 +117,62 @@ class InventoryBalanceChangedHandlerTest extends BrainMonkeyWpTestCase
                 102 => -1,
             ],
             $changes
+        );
+    }
+
+    /**
+     * GIVEN a stock change for a PayPal POS variant that several WooCommerce products are linked to
+     * WHEN the webhook is handled
+     * THEN no WooCommerce stock is changed
+     */
+    public function testHandleSkipsVariantLinkedToSeveralProducts(): void
+    {
+        $this->variantIdMap->allows('localId')->with('shared')->andThrow(new AmbiguousIdException('shared'));
+        $this->inventoryBalanceChanged->shouldNotReceive('execute');
+
+        $this->sut->handle($this->stockChangePayload(['shared' => [10, 12]]));
+
+        $this->addToAssertionCount(1);
+    }
+
+    /**
+     * GIVEN a webhook with one ambiguous variant and one uniquely linked variant
+     * WHEN the webhook is handled
+     * THEN only the uniquely linked variant gets its stock changed
+     */
+    public function testHandleStillUpdatesUniqueVariantNextToAmbiguousOne(): void
+    {
+        $this->variantIdMap->allows('localId')->with('shared')->andThrow(new AmbiguousIdException('shared'));
+        $this->variantIdMap->allows('localId')->with('unique')->andReturn(200);
+
+        $changes = [];
+        $this->inventoryBalanceChanged->allows('execute')->andReturnUsing(
+            function (Context $context) use (&$changes) {
+                $changes[$context->args()->localId] = $context->args()->change;
+
+                return true;
+            }
+        );
+
+        $this->sut->handle($this->stockChangePayload(['shared' => [10, 12], 'unique' => [5, 3]]));
+
+        self::assertSame([200 => -2], $changes);
+    }
+
+    private function stockChangePayload(array $balances): Payload
+    {
+        $before = [];
+        $after = [];
+        foreach ($balances as $uuid => [$balanceBefore, $balanceAfter]) {
+            $before[] = ['variantUuid' => $uuid, 'balance' => $balanceBefore];
+            $after[] = ['variantUuid' => $uuid, 'balance' => $balanceAfter];
+        }
+
+        return new ZettlePayload(
+            EventName::INVENTORY_BALANCE_CHANGED,
+            $this->orgId,
+            $this->msgId,
+            ['balanceBefore' => $before, 'balanceAfter' => $after]
         );
     }
 

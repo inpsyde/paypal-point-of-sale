@@ -14,4 +14,6 @@ interface LocalIdProvider
      * @return int
      */
     public function localId(string $remoteId): int;
+
+    public function isLinkedToAnotherLocalId(string $remoteId, int $localId): bool;
 }

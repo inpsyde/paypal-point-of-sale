@@ -9,6 +9,7 @@ use Inpsyde\Queue\Queue\Job\Context;
 use Inpsyde\Queue\Queue\Job\EphemeralJobRepository;
 use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToManyMapInterface;
 use Syde\PayPal\PointOfSale\Webhooks\EventName;
@@ -111,6 +112,17 @@ class InventoryBalanceChangedHandler implements WebhookHandler
 
             try {
                 $localId = $this->variantIdMap->localId($variantUuid);
+            } catch (AmbiguousIdException $exception) {
+                $this->logger->error(
+                    sprintf(
+                        '%s: skipping the stock change of PayPal Point of Sale variant %s because '
+                        . 'more than one WooCommerce product is linked to it',
+                        __CLASS__,
+                        $variantUuid
+                    )
+                );
+
+                continue;
             } catch (IdNotFoundException $exception) {
                 $this->logger->warning(
                     sprintf(

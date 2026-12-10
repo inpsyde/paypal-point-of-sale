@@ -119,6 +119,18 @@ class SyncStockJob implements Job
                 $logger
             ) as $variantUuid => $localId
         ) {
+            if ($this->map->isLinkedToAnotherLocalId($variantUuid, $localId)) {
+                $logger->error(
+                    sprintf(
+                        'Skipping the stock sync of product %d: PayPal Point of Sale variant %s '
+                        . 'is linked to more than one WooCommerce product.',
+                        $localId,
+                        $variantUuid
+                    )
+                );
+                continue;
+            }
+
             $wcProduct = wc_get_product($localId);
             if (!$wcProduct) {
                 continue;
