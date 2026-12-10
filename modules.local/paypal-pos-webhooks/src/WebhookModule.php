@@ -10,8 +10,11 @@ use Inpsyde\Modularity\Module\ModuleClassNameIdTrait;
 use Inpsyde\Modularity\Module\ServiceModule;
 use Psr\Container\ContainerInterface;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\Endpoint;
+use Syde\PayPal\PointOfSale\Webhooks\Rest\RejectedWebhookLogger;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\Verifier;
 use WP_CLI;
+use WP_REST_Request;
+use WP_REST_Response;
 
 class WebhookModule implements ServiceModule, ExecutableModule
 {
@@ -36,6 +39,8 @@ class WebhookModule implements ServiceModule, ExecutableModule
                 $this->registerRestRoute($container);
             }
         );
+
+        $this->registerRejectedWebhookLogger($container);
 
         add_action(
             'cli_init',
@@ -98,6 +103,33 @@ class WebhookModule implements ServiceModule, ExecutableModule
                     ]
                 );
             }
+        );
+    }
+
+    private function registerRejectedWebhookLogger(ContainerInterface $container): void
+    {
+        add_filter(
+            'rest_post_dispatch',
+            // phpcs:ignore Syde.Functions.ArgumentTypeDeclaration.NoArgumentType
+            static function ($response, $server, $request) use ($container): mixed {
+                if (!$response instanceof WP_REST_Response || !$request instanceof WP_REST_Request) {
+                    return $response;
+                }
+
+                $namespace = $container->get('paypal-pos.webhook.listener.namespace');
+                $route = $container->get('paypal-pos.webhook.listener.route');
+                if ($request->get_route() !== "/{$namespace}{$route}") {
+                    return $response;
+                }
+
+                $rejectionLogger = $container->get('paypal-pos.webhook.rejection-logger');
+                assert($rejectionLogger instanceof RejectedWebhookLogger);
+                $rejectionLogger->log($request, $response);
+
+                return $response;
+            },
+            10,
+            3
         );
     }
 }
