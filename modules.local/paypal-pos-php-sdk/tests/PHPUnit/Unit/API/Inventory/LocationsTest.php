@@ -17,6 +17,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\RestClientInterface;
 class LocationsTest extends BrainMonkeyWpTestCase
 {
     private const TRANSIENT_KEY = 'test_locations_key';
+    private const FETCHED_KEY = 'test_locations_key_fetched';
     private const TRANSIENT_EXPIRATION = 3600;
 
     private $restClient;
@@ -90,6 +91,26 @@ class LocationsTest extends BrainMonkeyWpTestCase
         }
 
         return $payload;
+    }
+
+    private function payloadWrites(): array
+    {
+        return array_values(
+            array_filter(
+                $this->storedTransients,
+                static fn (array $write): bool => $write[0] === self::TRANSIENT_KEY
+            )
+        );
+    }
+
+    private function fetchedMarkerWrites(): array
+    {
+        return array_values(
+            array_filter(
+                $this->storedTransients,
+                static fn (array $write): bool => $write[0] === self::FETCHED_KEY
+            )
+        );
     }
 
     private function uuidsByType(array $locations): array
@@ -295,8 +316,141 @@ class LocationsTest extends BrainMonkeyWpTestCase
 
         self::assertSame(
             [[self::TRANSIENT_KEY, $payloads, self::TRANSIENT_EXPIRATION]],
-            $this->storedTransients
+            $this->payloadWrites()
         );
+    }
+
+    /**
+     * GIVEN no cached locations
+     * WHEN all locations are fetched
+     * THEN the fetched marker is set for 300 seconds
+     */
+    public function testAllMarksFetchOnCacheMiss(): void
+    {
+        $this->restClient->allows('get')->andReturn([$this->payload('store', 'STORE', true)]);
+
+        $this->sut->all();
+
+        self::assertSame([[self::FETCHED_KEY, 1, 300]], $this->fetchedMarkerWrites());
+    }
+
+    /**
+     * GIVEN no cached locations and a failing PayPal POS API
+     * WHEN all locations are fetched
+     * THEN the fetched marker is still set for 300 seconds
+     */
+    public function testAllMarksFetchEvenWhenRequestFails(): void
+    {
+        $this->restClient->allows('get')->andThrow(new ZettleRestException('API down', 500));
+
+        try {
+            $this->sut->all();
+        } catch (ZettleRestException $exception) {
+        }
+
+        self::assertSame([[self::FETCHED_KEY, 1, 300]], $this->fetchedMarkerWrites());
+    }
+
+    /**
+     * GIVEN cached locations and no recent fetch
+     * WHEN the locations are refetched
+     * THEN the API is called despite the valid cache
+     * AND the cached payloads are replaced
+     * AND the new default STORE is returned
+     * AND the fetched marker is set for 300 seconds
+     */
+    public function testRefetchReplacesCacheWhenNothingWasFetchedRecently(): void
+    {
+        $this->cache[self::TRANSIENT_KEY] = [$this->payload('store-old', 'STORE', true)];
+        $fresh = [
+            $this->payload('store-old', 'STORE', false),
+            $this->payload('store-new', 'STORE', true),
+        ];
+        $this->restClient->expects('get')
+            ->with('https://inventory.example/v3/inventories', [])
+            ->andReturn($fresh);
+
+        $result = $this->sut->refetch();
+
+        self::assertSame(['STORE' => 'store-new'], $this->uuidsByType($result));
+        self::assertSame(
+            [[self::TRANSIENT_KEY, $fresh, self::TRANSIENT_EXPIRATION]],
+            $this->payloadWrites()
+        );
+        self::assertSame([[self::FETCHED_KEY, 1, 300]], $this->fetchedMarkerWrites());
+    }
+
+    /**
+     * GIVEN cached locations and a fetch within the last 300 seconds
+     * WHEN the locations are refetched
+     * THEN the API is not called
+     * AND the cached locations are returned
+     */
+    public function testRefetchWithinIntervalReturnsCachedLocationsWithoutCallingApi(): void
+    {
+        $this->cache[self::FETCHED_KEY] = 1;
+        $this->cache[self::TRANSIENT_KEY] = [
+            $this->payload('store', 'STORE', true),
+            $this->payload('sold', 'SOLD'),
+        ];
+        $this->restClient->expects('get')->never();
+
+        $result = $this->sut->refetch();
+
+        self::assertSame(['STORE' => 'store', 'SOLD' => 'sold'], $this->uuidsByType($result));
+        self::assertSame([], $this->storedTransients);
+    }
+
+    /**
+     * GIVEN cached locations, no recent fetch and a failing PayPal POS API
+     * WHEN the locations are refetched
+     * THEN the cached locations are returned
+     * AND the cache is left untouched
+     * AND the fetched marker is set for 300 seconds
+     */
+    public function testRefetchReturnsCachedLocationsWhenRequestFails(): void
+    {
+        $this->cache[self::TRANSIENT_KEY] = [$this->payload('store', 'STORE', true)];
+        $this->restClient->allows('get')->andThrow(new ZettleRestException('API down', 500));
+
+        $result = $this->sut->refetch();
+
+        self::assertSame(['STORE' => 'store'], $this->uuidsByType($result));
+        self::assertSame([], $this->payloadWrites());
+        self::assertSame([[self::FETCHED_KEY, 1, 300]], $this->fetchedMarkerWrites());
+    }
+
+    /**
+     * GIVEN nothing cached, no recent fetch and a failing PayPal POS API
+     * WHEN the locations are refetched
+     * THEN no locations are returned
+     * AND no exception escapes
+     */
+    public function testRefetchReturnsNoLocationsWhenRequestFailsAndNothingIsCached(): void
+    {
+        $this->restClient->allows('get')->andThrow(new ZettleRestException('API down', 500));
+
+        self::assertSame([], $this->sut->refetch());
+        self::assertSame([], $this->payloadWrites());
+    }
+
+    /**
+     * GIVEN cached locations, no recent fetch and a response without any buildable location
+     * WHEN the locations are refetched
+     * THEN the cached locations are returned
+     * AND the cache is left untouched
+     *
+     * @dataProvider unusableResultProvider
+     */
+    public function testRefetchKeepsCacheWhenResponseHasNoBuildableLocation(array $payloads): void
+    {
+        $this->cache[self::TRANSIENT_KEY] = [$this->payload('store', 'STORE', true)];
+        $this->restClient->allows('get')->andReturn($payloads);
+
+        $result = $this->sut->refetch();
+
+        self::assertSame(['STORE' => 'store'], $this->uuidsByType($result));
+        self::assertSame([], $this->payloadWrites());
     }
 
     /**
@@ -313,7 +467,7 @@ class LocationsTest extends BrainMonkeyWpTestCase
         $result = $this->sut->all();
 
         self::assertSame([], $result);
-        self::assertSame([], $this->storedTransients);
+        self::assertSame([], $this->payloadWrites());
     }
 
     public function unusableResultProvider(): array
@@ -344,6 +498,6 @@ class LocationsTest extends BrainMonkeyWpTestCase
             self::assertSame('API down', $exception->getMessage());
         }
 
-        self::assertSame([], $this->storedTransients);
+        self::assertSame([], $this->payloadWrites());
     }
 }
