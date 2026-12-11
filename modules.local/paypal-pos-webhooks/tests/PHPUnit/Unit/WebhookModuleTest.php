@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace Syde\PayPal\PointOfSale\Webhooks\UnitTests;
 
 use Brain\Monkey\Actions;
+use Brain\Monkey\Filters;
 use Mockery;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
 use Syde\PayPal\PointOfSale\Webhooks\Bootstrap;
+use Syde\PayPal\PointOfSale\Webhooks\Rest\RejectedWebhookLogger;
 use Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
+use Syde\PayPal\PointOfSale\Webhooks\WebhookStorageInterface;
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
 
 /**
  * Runs in a separate process because it aliases the WP_CLI class.
@@ -21,6 +27,7 @@ use Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
 class WebhookModuleTest extends BrainMonkeyWpTestCase
 {
     private const COMMAND_SERVICE = 'paypal-pos.webhook.cli';
+    private const LOGGER_SERVICE = 'paypal-pos.webhook.rejection-logger';
 
     /** @var list<string> */
     private array $resolvedServices = [];
@@ -82,6 +89,154 @@ class WebhookModuleTest extends BrainMonkeyWpTestCase
         ($this->cliInitCallback)();
 
         static::assertSame([['zettle webhook', $this->command]], $this->registeredCommands);
+    }
+
+    /**
+     * GIVEN a REST request to a route other than the webhook listener
+     * WHEN the rest_post_dispatch filter runs
+     * THEN the response is returned unchanged
+     * AND the rejection logger is never requested from the container
+     */
+    public function testRestDispatchOfOtherRouteReturnsResponseWithoutResolvingLogger(): void
+    {
+        $dispatch = $this->captureRestDispatchCallback($this->listenerContainer(null));
+        $response = Mockery::mock(WP_REST_Response::class);
+
+        $result = $dispatch($response, new stdClass(), $this->request('/wc/v3/products'));
+
+        static::assertSame($response, $result);
+        static::assertNotContains(self::LOGGER_SERVICE, $this->resolvedServices);
+    }
+
+    /**
+     * GIVEN a REST request to the webhook listener route
+     * WHEN the rest_post_dispatch filter runs
+     * THEN the rejection logger is called once with the request and the response
+     * AND the response is returned unchanged
+     */
+    public function testRestDispatchOfListenerRouteLogsRequestAndReturnsResponse(): void
+    {
+        $response = Mockery::mock(WP_REST_Response::class);
+        $request = $this->request('/zettle/v1/webhook/listen');
+        $logger = Mockery::mock(RejectedWebhookLogger::class);
+        $logger->expects('log')->once()->with($request, $response);
+        $dispatch = $this->captureRestDispatchCallback($this->listenerContainer($logger));
+
+        $result = $dispatch($response, new stdClass(), $request);
+
+        static::assertSame($response, $result);
+    }
+
+    /**
+     * GIVEN a filter input that is not a REST response with a REST request
+     * WHEN the rest_post_dispatch filter runs
+     * THEN the input is returned unchanged
+     * AND the rejection logger is never requested from the container
+     *
+     * @dataProvider unsupportedDispatchInputProvider
+     */
+    public function testRestDispatchOfUnsupportedInputReturnsItWithoutResolvingLogger(
+        string $responseKind,
+        string $requestKind
+    ): void {
+        $dispatch = $this->captureRestDispatchCallback($this->listenerContainer(null));
+        $response = $responseKind === 'response'
+            ? Mockery::mock(WP_REST_Response::class)
+            : new WP_Error('boom');
+        $request = $requestKind === 'request'
+            ? $this->request('/zettle/v1/webhook/listen')
+            : new stdClass();
+
+        $result = $dispatch($response, new stdClass(), $request);
+
+        static::assertSame($response, $result);
+        static::assertNotContains(self::LOGGER_SERVICE, $this->resolvedServices);
+    }
+
+    public function unsupportedDispatchInputProvider(): array
+    {
+        return [
+            'error instead of response' => ['error', 'request'],
+            'request is not a REST request' => ['response', 'other'],
+        ];
+    }
+
+    /**
+     * GIVEN the webhook module runs
+     * WHEN the plugin migration action fires
+     * THEN a missing destination hash is added to the stored registration
+     */
+    public function testMigrationAddsMissingDestinationHashToStorage(): void
+    {
+        $migrate = null;
+        Actions\expectAdded('paypal-point-of-sale.migrate')->whenHappen(
+            static function (callable $added) use (&$migrate): void {
+                $migrate = $added;
+            }
+        );
+        $storage = Mockery::mock(WebhookStorageInterface::class);
+        $storage->expects('addMissingDestinationHash')->once();
+        $bootstrap = Mockery::mock(Bootstrap::class);
+        $container = Mockery::mock(ContainerInterface::class);
+        $container->allows('get')->andReturnUsing(
+            static fn(string $id): object => match ($id) {
+                'paypal-pos.webhook.storage' => $storage,
+                'paypal-pos.webhook.bootstrap' => $bootstrap,
+                default => new stdClass(),
+            }
+        );
+
+        (new WebhookModule())->run($container);
+        static::assertIsCallable($migrate);
+
+        $migrate();
+    }
+
+    private function captureRestDispatchCallback(ContainerInterface $container): callable
+    {
+        $callback = null;
+        Filters\expectAdded('rest_post_dispatch')->whenHappen(
+            static function (callable $added) use (&$callback): void {
+                $callback = $added;
+            }
+        );
+
+        (new WebhookModule())->run($container);
+
+        static::assertIsCallable($callback);
+
+        return $callback;
+    }
+
+    private function request(string $route): WP_REST_Request
+    {
+        $request = Mockery::mock(WP_REST_Request::class);
+        $request->allows('get_route')->andReturn($route);
+
+        return $request;
+    }
+
+    private function listenerContainer(?RejectedWebhookLogger $logger): ContainerInterface
+    {
+        $resolved = &$this->resolvedServices;
+        $bootstrap = Mockery::mock(Bootstrap::class);
+
+        $container = Mockery::mock(ContainerInterface::class);
+        $container->allows('get')->andReturnUsing(
+            static function (string $id) use (&$resolved, $logger, $bootstrap): mixed {
+                $resolved[] = $id;
+
+                return match ($id) {
+                    'paypal-pos.webhook.listener.namespace' => 'zettle/v1',
+                    'paypal-pos.webhook.listener.route' => '/webhook/listen',
+                    self::LOGGER_SERVICE => $logger,
+                    'paypal-pos.webhook.bootstrap' => $bootstrap,
+                    default => new stdClass(),
+                };
+            }
+        );
+
+        return $container;
     }
 
     private function container(): ContainerInterface

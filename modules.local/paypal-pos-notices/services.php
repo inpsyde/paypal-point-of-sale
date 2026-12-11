@@ -8,6 +8,7 @@ use Psr\Container\ContainerInterface as C;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\CompleteOnboardingNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\GlobalConnectionFailedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\IntegrationConnectionFailedNotice;
+use Syde\PayPal\PointOfSale\Notices\Notice\Admin\WebhookRegisteredElsewhereNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\WebhookRegistrationFailedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeDelegator;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeInterface;
@@ -51,7 +52,17 @@ return [
         C $container
     ): NoticeInterface {
         return new WebhookRegistrationFailedNotice(
-            $container->get('paypal-pos.webhook.signing-key') !== ''
+            $container->get('paypal-pos.webhook.signing-key') !== '',
+            $container->get('paypal-pos.webhook.is-registration-pending')
+        );
+    },
+    'paypal-pos.notices.notification.notice.error.webhook-registered-elsewhere' => static function (
+        C $container
+    ): NoticeInterface {
+        return new WebhookRegisteredElsewhereNotice(
+            $container->get('paypal-pos.webhook.registered-elsewhere'),
+            $container->get('paypal-pos.webhook.is-registration-pending'),
+            $container->get('paypal-pos.webhook.listener.url')
         );
     },
     'paypal-pos.notices.notification.notices' => static function (C $container): array {
@@ -60,6 +71,7 @@ return [
             $container->get('paypal-pos.notices.notification.notice.error.global.auth-failed'),
             $container->get('paypal-pos.notices.notification.notice.error.integration.auth-failed'),
             $container->get('paypal-pos.notices.notification.notice.error.webhook-registration-failed'),
+            $container->get('paypal-pos.notices.notification.notice.error.webhook-registered-elsewhere'),
         ];
     },
     'paypal-pos.notices.notification.delegator' => static function (C $container): NoticeDelegator {
