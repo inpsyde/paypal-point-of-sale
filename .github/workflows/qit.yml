@@ -4,7 +4,7 @@ on:
     workflow_run:
         workflows: [ 'Build and distribute' ]
         types: [ completed ]
-        branches: [ 'dev/main', 'dev/release/**' ]
+        branches: [ 'dev/develop' ]
     workflow_dispatch:
 
 concurrency:
@@ -17,7 +17,7 @@ jobs:
         if: >-
             github.event_name == 'workflow_dispatch' ||
             (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
-        uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@main
+        uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@462a5da5bdd7d459f081c2652fbe026f656cf7b7 # PR #322 head as of 2026-12-11, pilot for POS-713
         secrets:
             GITHUB_USER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
             GITHUB_USER_NAME: ${{ secrets.DEPLOYBOT_USER }}
