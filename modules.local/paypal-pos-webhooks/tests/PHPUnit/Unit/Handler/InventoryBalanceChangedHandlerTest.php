@@ -47,16 +47,17 @@ class InventoryBalanceChangedHandlerTest extends BrainMonkeyWpTestCase
 
         $this->locations = Mockery::mock(Locations::class);
         $this->locations->allows('all')->andReturn(['STORE' => $this->storeLocation()]);
+        $this->locations->allows('refetch')->andReturn(['STORE' => $this->storeLocation()]);
 
         $this->sut = $this->createSut($this->logger, $this->locations);
 
         when('get_current_blog_id')->justReturn(1);
     }
 
-    private function storeLocation(): Location
+    private function storeLocation(string $uuid = self::STORE_UUID): Location
     {
         return new Location(
-            self::STORE_UUID,
+            $uuid,
             LocationType::store(),
             'Store',
             null,
@@ -362,6 +363,123 @@ class InventoryBalanceChangedHandlerTest extends BrainMonkeyWpTestCase
         $sut->handle(
             $this->payload([$this->balance('v1', '10')], [$this->balance('v1', '9')])
         );
+    }
+
+    /**
+     * GIVEN a cached STORE location while all balances name a new default STORE location
+     * WHEN the balance change is handled
+     * THEN the locations are refetched and the change is applied for the new STORE location
+     * AND the change of the default STORE location is logged as info
+     */
+    public function testHandleAppliesChangeWhenRefetchedStoreLocationDiffers(): void
+    {
+        $locations = Mockery::mock(Locations::class);
+        $locations->allows('all')->andReturn(['STORE' => $this->storeLocation()]);
+        $locations->expects('refetch')->once()->andReturn(['STORE' => $this->storeLocation(self::OTHER_UUID)]);
+
+        $messages = [];
+        $logger = Mockery::mock(LoggerInterface::class)->shouldIgnoreMissing();
+        $logger->allows('info')->andReturnUsing(static function ($message) use (&$messages): void {
+            $messages[] = $message;
+        });
+
+        $this->variantIdMap->allows('localId')->with('v1')->andReturn(100);
+        $changes = [];
+        $this->captureExecutedChanges($changes, 1);
+
+        $sut = $this->createSut($logger, $locations);
+        $sut->handle(
+            $this->payload(
+                [$this->balance('v1', '10', self::OTHER_UUID)],
+                [$this->balance('v1', '7', self::OTHER_UUID)]
+            )
+        );
+
+        self::assertSame([100 => -3], $changes);
+        self::assertContains(
+            sprintf(
+                'The default PayPal Point of Sale STORE location changed from %s to %s.',
+                self::STORE_UUID,
+                self::OTHER_UUID
+            ),
+            $messages
+        );
+    }
+
+    /**
+     * GIVEN balances that name a location other than the STORE location
+     * WHEN the refetched STORE location is the same as the cached one, or missing
+     * THEN no stock change is executed
+     *
+     * @dataProvider refetchWithoutNewStoreLocationProvider
+     */
+    public function testHandleAppliesNothingWhenRefetchFindsNoNewStoreLocation(array $refetched): void
+    {
+        $locations = Mockery::mock(Locations::class);
+        $locations->allows('all')->andReturn(['STORE' => $this->storeLocation()]);
+        $locations->expects('refetch')->once()->andReturn($refetched);
+
+        $this->inventoryBalanceChanged->expects('execute')->never();
+
+        $sut = $this->createSut($this->logger, $locations);
+        $sut->handle(
+            $this->payload(
+                [$this->balance('v1', '10', self::OTHER_UUID)],
+                [$this->balance('v1', '9', self::OTHER_UUID)]
+            )
+        );
+    }
+
+    public function refetchWithoutNewStoreLocationProvider(): array
+    {
+        return [
+            'refetch returns the same STORE location' => [['STORE' => $this->storeLocation()]],
+            'refetch returns no STORE location' => [[]],
+        ];
+    }
+
+    /**
+     * GIVEN a cached STORE location that matches an entry of the payload
+     * WHEN the balance change is handled
+     * THEN the locations are not refetched
+     * AND the change is applied
+     */
+    public function testHandleDoesNotRefetchWhenCachedStoreLocationMatches(): void
+    {
+        $locations = Mockery::mock(Locations::class);
+        $locations->allows('all')->andReturn(['STORE' => $this->storeLocation()]);
+        $locations->expects('refetch')->never();
+
+        $this->variantIdMap->allows('localId')->with('v1')->andReturn(100);
+        $changes = [];
+        $this->captureExecutedChanges($changes, 1);
+
+        $sut = $this->createSut($this->logger, $locations);
+        $sut->handle($this->payload([$this->balance('v1', '10')], [$this->balance('v1', '9')]));
+
+        self::assertSame([100 => -1], $changes);
+    }
+
+    /**
+     * GIVEN balance entries that name no location
+     * WHEN the balance change is handled
+     * THEN the locations are not refetched
+     * AND the change is applied
+     */
+    public function testHandleDoesNotRefetchWhenBalancesNameNoLocation(): void
+    {
+        $locations = Mockery::mock(Locations::class);
+        $locations->allows('all')->andReturn(['STORE' => $this->storeLocation()]);
+        $locations->expects('refetch')->never();
+
+        $this->variantIdMap->allows('localId')->with('v1')->andReturn(100);
+        $changes = [];
+        $this->captureExecutedChanges($changes, 1);
+
+        $sut = $this->createSut($this->logger, $locations);
+        $sut->handle($this->payload([$this->balance('v1', '10', null)], [$this->balance('v1', '9', null)]));
+
+        self::assertSame([100 => -1], $changes);
     }
 
     public function acceptsTestData()
