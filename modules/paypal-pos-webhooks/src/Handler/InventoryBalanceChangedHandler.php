@@ -62,8 +62,15 @@ class InventoryBalanceChangedHandler implements WebhookHandler
             return;
         }
         $eventPayload = $payload->payload();
-        $storeBalancesBefore = $this->storeBalancesByVariant($eventPayload['balanceBefore'] ?? [], $storeLocation->uuid(), 'balanceBefore');
-        $storeBalancesAfter = $this->storeBalancesByVariant($eventPayload['balanceAfter'] ?? [], $storeLocation->uuid(), 'balanceAfter');
+        [$storeBalancesBefore, $storeBalancesAfter] = $this->storeBalancesBeforeAndAfter($eventPayload, $storeLocation->uuid());
+        // No balance of the cached STORE location: the merchant may have changed the default location.
+        if ($storeBalancesBefore === [] && $storeBalancesAfter === []) {
+            $refetchedStoreLocation = $this->locations->refetch()['STORE'] ?? null;
+            if ($refetchedStoreLocation !== null && $refetchedStoreLocation->uuid() !== $storeLocation->uuid()) {
+                $this->logger->info(sprintf('The default PayPal Point of Sale STORE location changed from %s to %s.', $storeLocation->uuid(), $refetchedStoreLocation->uuid()));
+                [$storeBalancesBefore, $storeBalancesAfter] = $this->storeBalancesBeforeAndAfter($eventPayload, $refetchedStoreLocation->uuid());
+            }
+        }
         if (count($storeBalancesBefore) !== count($storeBalancesAfter)) {
             $this->logger->warning(sprintf('balanceBefore has %d items while balanceAfter has %d items.', count($storeBalancesBefore), count($storeBalancesAfter)));
         }
@@ -88,6 +95,14 @@ class InventoryBalanceChangedHandler implements WebhookHandler
                 'change' => $remoteStockDiff,
             ]), new EphemeralJobRepository(), $this->logger);
         }
+    }
+    /**
+     * @return array{0: array<string, int>, 1: array<string, int>} The balances before and after,
+     *     each keyed by variant UUID.
+     */
+    private function storeBalancesBeforeAndAfter(array $eventPayload, string $storeLocationUuid): array
+    {
+        return [$this->storeBalancesByVariant($eventPayload['balanceBefore'] ?? [], $storeLocationUuid, 'balanceBefore'), $this->storeBalancesByVariant($eventPayload['balanceAfter'] ?? [], $storeLocationUuid, 'balanceAfter')];
     }
     /**
      * @return array<string, int> Balances keyed by variant UUID.
