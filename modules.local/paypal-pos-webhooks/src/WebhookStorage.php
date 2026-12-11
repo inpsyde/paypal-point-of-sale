@@ -12,6 +12,12 @@ use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\ZettleWebhook;
 
 class WebhookStorage implements WebhookStorageInterface
 {
+    /**
+     * A search-replace during a site move or copy rewrites the stored destination URL,
+     * but not its hash, so the hash still names the URL the subscription was created for.
+     */
+    private const DESTINATION_HASH = 'destinationHash';
+
     private WebhookFactory $webhookFactory;
 
     private WritableContainerInterface $optionContainer;
@@ -51,6 +57,7 @@ class WebhookStorage implements WebhookStorageInterface
             'transportName' => ZettleWebhook::TRANSPORT_NAME,
             'eventNames' => $webhook->eventNames(),
             'destination' => (string) $webhook->destination(),
+            self::DESTINATION_HASH => md5((string) $webhook->destination()),
             'contactEmail' => $webhook->contactEmail(),
         ];
 
@@ -77,6 +84,40 @@ class WebhookStorage implements WebhookStorageInterface
         return $this->webhookFactory->fromArray($config);
     }
 
+    public function signingKey(): string
+    {
+        $signingKey = $this->rawStored()['signingKey'] ?? '';
+
+        return is_string($signingKey) ? $signingKey : '';
+    }
+
+    public function isRegisteredForOtherDestination(string $destination): bool
+    {
+        if ($this->signingKey() === '') {
+            return false;
+        }
+
+        $stored = $this->rawStored();
+        if (is_string($stored[self::DESTINATION_HASH] ?? null)) {
+            return $stored[self::DESTINATION_HASH] !== md5($destination);
+        }
+
+        // Registered before the hash was stored.
+        return ($stored['destination'] ?? '') !== $destination;
+    }
+
+    public function addMissingDestinationHash(): void
+    {
+        $stored = $this->rawStored();
+        $storedDestination = $stored['destination'] ?? null;
+        if (isset($stored[self::DESTINATION_HASH]) || !is_string($storedDestination)) {
+            return;
+        }
+
+        $stored[self::DESTINATION_HASH] = md5($storedDestination);
+        $this->optionContainer->set($this->optionKey, $stored);
+    }
+
     /**
      * @return bool
      */
@@ -85,5 +126,19 @@ class WebhookStorage implements WebhookStorageInterface
         $this->optionContainer->unset($this->optionKey);
 
         return true;
+    }
+
+    /**
+     * Read without the WebhookFactory, which throws on an incomplete entry.
+     */
+    private function rawStored(): array
+    {
+        if (!$this->optionContainer->has($this->optionKey)) {
+            return [];
+        }
+
+        $stored = $this->optionContainer->get($this->optionKey);
+
+        return is_array($stored) ? $stored : [];
     }
 }

@@ -55,6 +55,15 @@ class WebhookModule implements ServiceModule, ExecutableModule
             }
         );
 
+        add_action(
+            'paypal-point-of-sale.migrate',
+            static function () use ($container): void {
+                $storage = $container->get('paypal-pos.webhook.storage');
+                assert($storage instanceof WebhookStorageInterface);
+                $storage->addMissingDestinationHash();
+            }
+        );
+
         $bootstrap = $container->get('paypal-pos.webhook.bootstrap');
         assert($bootstrap instanceof Bootstrap);
 

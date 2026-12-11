@@ -13,6 +13,7 @@ use stdClass;
 use Syde\PayPal\PointOfSale\Webhooks\Bootstrap;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\RejectedWebhookLogger;
 use Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
+use Syde\PayPal\PointOfSale\Webhooks\WebhookStorageInterface;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -158,6 +159,37 @@ class WebhookModuleTest extends BrainMonkeyWpTestCase
             'error instead of response' => ['error', 'request'],
             'request is not a REST request' => ['response', 'other'],
         ];
+    }
+
+    /**
+     * GIVEN the webhook module runs
+     * WHEN the plugin migration action fires
+     * THEN a missing destination hash is added to the stored registration
+     */
+    public function testMigrationAddsMissingDestinationHashToStorage(): void
+    {
+        $migrate = null;
+        Actions\expectAdded('paypal-point-of-sale.migrate')->whenHappen(
+            static function (callable $added) use (&$migrate): void {
+                $migrate = $added;
+            }
+        );
+        $storage = Mockery::mock(WebhookStorageInterface::class);
+        $storage->expects('addMissingDestinationHash')->once();
+        $bootstrap = Mockery::mock(Bootstrap::class);
+        $container = Mockery::mock(ContainerInterface::class);
+        $container->allows('get')->andReturnUsing(
+            static fn(string $id): object => match ($id) {
+                'paypal-pos.webhook.storage' => $storage,
+                'paypal-pos.webhook.bootstrap' => $bootstrap,
+                default => new stdClass(),
+            }
+        );
+
+        (new WebhookModule())->run($container);
+        static::assertIsCallable($migrate);
+
+        $migrate();
     }
 
     private function captureRestDispatchCallback(ContainerInterface $container): callable
