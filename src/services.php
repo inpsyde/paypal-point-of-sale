@@ -131,8 +131,10 @@ return [
     },
     'paypal-pos.clear-cache' => static function (C $container): callable {
         $orgTransientKey = $container->get('paypal-pos.sdk.dal.provider.organization.transient-key');
-        return static function () use ($orgTransientKey): void {
+        $locationsTransientKey = $container->get('paypal-pos.sdk.api.inventory.locations.transient-key');
+        return static function () use ($orgTransientKey, $locationsTransientKey): void {
             delete_transient($orgTransientKey);
+            delete_transient($locationsTransientKey);
         };
     },
 
