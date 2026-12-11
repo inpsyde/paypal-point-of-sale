@@ -9,6 +9,7 @@ use Psr\Container\ContainerInterface as C;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\RegisteredWebhook;
+use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\WebhookFactory;
 use Syde\PayPal\PointOfSale\Sync\Job\UnlinkProductJob;
 use Syde\PayPal\PointOfSale\Webhooks\Cli\WebhookCommand;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\InventoryBalanceChangedHandler;
@@ -112,13 +113,13 @@ return [
         );
     },
     'paypal-pos.webhook.registration' => static function (C $container): WebhookRegistration {
-        $storage = $container->get('paypal-pos.webhook.storage');
-        assert($storage instanceof WebhookStorageInterface);
+        $webhookFactory = $container->get('paypal-pos.sdk.api.webhooks.factory');
+        assert($webhookFactory instanceof WebhookFactory);
 
         return new WebhookRegistration(
-            $storage->fetch(),
+            $webhookFactory->fromArray($container->get('paypal-pos.webhook.config')),
             $container->get('paypal-pos.sdk.api.webhooks'),
-            $container->get('paypal-pos.webhook.deletion'),
+            $container->get('paypal-pos.webhook.storage'),
             $container->get('paypal-pos.webhook.logger')
         );
     },
@@ -184,12 +185,9 @@ return [
     },
     'paypal-pos.webhook.register' => static function (C $container): callable {
         return static function () use ($container): void {
-            $webhookStorage = $container->get('paypal-pos.webhook.storage');
-            assert($webhookStorage instanceof WebhookStorageInterface);
             $registration = $container->get('paypal-pos.webhook.registration');
             assert($registration instanceof WebhookRegistration);
-            $registered = $registration->execute();
-            $webhookStorage->persist($registered);
+            $registration->execute();
         };
     },
     'paypal-pos.webhook.delete' => static function (C $container): callable {
@@ -209,8 +207,8 @@ return [
     'paypal-pos.webhook.cli' => static function (C $container): WebhookCommand {
         return new WebhookCommand(
             $container->get('paypal-pos.sdk.api.webhooks'),
-            $container->get('paypal-pos.webhook.storage'),
-            $container->get('paypal-pos.webhook.registration')
+            $container->get('paypal-pos.webhook.registration'),
+            $container->get('paypal-pos.webhook.listener.url')
         );
     },
     'paypal-pos.webhook.bootstrap' => static function (C $container): Bootstrap {
