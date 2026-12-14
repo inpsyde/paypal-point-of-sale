@@ -57,6 +57,7 @@ final class Flags
                 $siteId,
                 $pluginVersion,
                 $settings->qaSite,
+                $settings->freshTtl,
                 // WordPress' HTTP API, so proxy settings and the http_* filters apply.
                 new WpHttpClient(new \WP_Http(), $factory, $factory, $factory),
                 $factory
@@ -76,6 +77,7 @@ final class Flags
         string $siteId,
         string $pluginVersion,
         bool $qaSite,
+        int $freshTtl,
         ClientInterface $client,
         RequestFactoryInterface $requestFactory
     ): UnleashProjectBuilder {
@@ -87,7 +89,7 @@ final class Flags
 
         return UnleashProject::builder(self::PROJECT)
             ->withHttpClient($client, $requestFactory)
-            ->withFreshTtl(12 * HOUR_IN_SECONDS)
+            ->withFreshTtl($freshTtl)
             ->withTtlJitter(0.2)
             ->withStaleTtl(7 * DAY_IN_SECONDS)
             ->withMetrics(true, DAY_IN_SECONDS)
