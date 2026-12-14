@@ -4,6 +4,7 @@ namespace Syde\Vendor\Zettle\Unleash\Client\ConstraintValidator\Operator\Lists;
 
 use Override;
 use Syde\Vendor\Zettle\Unleash\Client\ConstraintValidator\Operator\AbstractOperatorValidator;
+
 /**
  * @internal
  */

@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Price\MinorUnits;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase\Purchase;
 use WC_Order;
 use WC_Order_Item_Fee;
+
 /**
  * Fee lines of POS orders.
  */
@@ -19,8 +21,10 @@ final class OrderFees
         $fee->set_name($name);
         $fee->set_amount($amount);
         $fee->set_total($amount);
+
         return $fee;
     }
+
     /**
      * Adds the part of the purchase amount no sold line covers: tips, then anything left, such
      * as a service charge. Negated with $sign -1 for refunds.
@@ -30,12 +34,17 @@ final class OrderFees
         if ($gapMinor <= 0) {
             return;
         }
+
         $tipMinor = 0;
         foreach ($purchase->payments() as $payment) {
             $tipMinor += abs((int) (((array) $payment)['gratuityAmount'] ?? 0));
         }
         $tipMinor = min($tipMinor, $gapMinor);
-        $charges = [__('Tip', 'paypal-point-of-sale') => $tipMinor, __('Other charges', 'paypal-point-of-sale') => $gapMinor - $tipMinor];
+
+        $charges = [
+            __('Tip', 'paypal-point-of-sale') => $tipMinor,
+            __('Other charges', 'paypal-point-of-sale') => $gapMinor - $tipMinor,
+        ];
         foreach ($charges as $name => $amountMinor) {
             if ($amountMinor > 0) {
                 $fee = self::create((string) $name, $sign * $amountMinor, $purchase->currency());

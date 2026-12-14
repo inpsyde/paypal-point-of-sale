@@ -8,6 +8,7 @@ final class ImpressionDataEventType
      * @var string
      */
     public const IS_ENABLED = 'isEnabled';
+
     /**
      * @var string
      */

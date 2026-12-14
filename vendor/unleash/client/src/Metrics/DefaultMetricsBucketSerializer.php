@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Override;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\DefaultFeature;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\DefaultVariant;
+
 final readonly class DefaultMetricsBucketSerializer implements MetricsBucketSerializer
 {
     #[Override]
@@ -24,8 +25,10 @@ final readonly class DefaultMetricsBucketSerializer implements MetricsBucketSeri
         $serialized = substr($serialized, 0, -1);
         $serialized .= ';';
         $serialized .= $bucket->getEndDate()?->getTimestamp() ?? '~';
+
         return $serialized;
     }
+
     #[Override]
     public function deserialize(string $serialized): MetricsBucket
     {
@@ -33,13 +36,20 @@ final readonly class DefaultMetricsBucketSerializer implements MetricsBucketSeri
         $startDate = (new DateTimeImmutable())->setTimestamp((int) $startDate);
         $endDate = $endDate === '~' ? null : (new DateTimeImmutable())->setTimestamp((int) $endDate);
         $toggles = array_filter(explode(',', $toggles));
+
         $bucket = new MetricsBucket($startDate, $endDate);
+
         foreach ($toggles as $toggle) {
             [$name, $enabled, $variant] = explode(':', $toggle);
             $enabled = $enabled === '1';
-            $variant = $variant === '~' ? null : new DefaultVariant($variant, \true);
-            $bucket->addToggle(new MetricsBucketToggle(feature: new DefaultFeature(name: $name, enabled: \true, strategies: []), success: $enabled, variant: $variant));
+            $variant = $variant === '~' ? null : new DefaultVariant($variant, true);
+            $bucket->addToggle(new MetricsBucketToggle(
+                feature: new DefaultFeature(name: $name, enabled: true, strategies: []),
+                success: $enabled,
+                variant: $variant,
+            ));
         }
+
         return $bucket;
     }
 }

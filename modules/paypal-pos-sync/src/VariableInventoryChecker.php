@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync;
 
 use WC_Product_Variable;
 use WC_Product_Variation;
+
 trait VariableInventoryChecker
 {
     /**
@@ -15,19 +17,24 @@ trait VariableInventoryChecker
     public function hasStockManagingVariations(WC_Product_Variable $product): bool
     {
         $childrenWithStock = [];
+
         foreach ($product->get_visible_children() as $variationId) {
             $variation = wc_get_product($variationId);
             if (!$variation instanceof WC_Product_Variation) {
                 continue;
             }
+
             if (!$variation->is_purchasable()) {
                 continue;
             }
+
             if (!$variation->managing_stock() || $variation->managing_stock() === 'parent') {
                 continue;
             }
+
             $childrenWithStock[] = $variationId;
         }
+
         return !empty($childrenWithStock);
     }
 }

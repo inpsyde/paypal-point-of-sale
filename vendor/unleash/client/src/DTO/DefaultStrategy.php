@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Unleash\Client\DTO;
 
 use Override;
+
 final readonly class DefaultStrategy implements Strategy
 {
     /**
@@ -11,14 +12,22 @@ final readonly class DefaultStrategy implements Strategy
      * @param array<Segment>       $segments
      * @param array<Variant>       $variants
      */
-    public function __construct(private string $name, private array $parameters = [], private array $constraints = [], private array $segments = [], private bool $nonexistentSegments = \false, private array $variants = [])
-    {
+    public function __construct(
+        private string $name,
+        private array $parameters = [],
+        private array $constraints = [],
+        private array $segments = [],
+        private bool $nonexistentSegments = false,
+        private array $variants = [],
+    ) {
     }
+
     #[Override]
     public function getName(): string
     {
         return $this->name;
     }
+
     /**
      * @return array<string, string>
      */
@@ -27,6 +36,7 @@ final readonly class DefaultStrategy implements Strategy
     {
         return $this->parameters;
     }
+
     /**
      * @return array<Constraint>
      */
@@ -35,6 +45,7 @@ final readonly class DefaultStrategy implements Strategy
     {
         return $this->constraints;
     }
+
     /**
      * @return array<Segment>
      */
@@ -43,6 +54,7 @@ final readonly class DefaultStrategy implements Strategy
     {
         return $this->segments;
     }
+
     /**
      * @return array<Variant>
      */
@@ -51,6 +63,7 @@ final readonly class DefaultStrategy implements Strategy
     {
         return $this->variants;
     }
+
     #[Override]
     public function hasNonexistentSegments(): bool
     {

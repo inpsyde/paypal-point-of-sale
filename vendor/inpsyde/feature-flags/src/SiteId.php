@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\FeatureFlags;
 
 /**
@@ -22,6 +23,7 @@ final class SiteId
     {
         $homeUrl = strtolower(rtrim(trim((string) get_option('home')), '/'));
         $homeUrl = (string) preg_replace('#^[a-z][a-z0-9+.-]*://#', '', $homeUrl);
+
         return hash_hmac('sha256', $homeUrl, wp_salt($saltScheme));
     }
 }

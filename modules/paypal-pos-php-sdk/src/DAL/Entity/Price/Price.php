@@ -1,23 +1,30 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Price;
 
 class Price
 {
     private int $amount;
+
     private string $currencyId;
+
     /**
      * Price constructor.
      *
      * @param int $amount
      * @param string $currencyId
      */
-    public function __construct(int $amount, string $currencyId)
-    {
+    public function __construct(
+        int $amount,
+        string $currencyId
+    ) {
+
         $this->amount = $amount;
         $this->currencyId = $currencyId;
     }
+
     /**
      * @return int
      */
@@ -25,6 +32,7 @@ class Price
     {
         return $this->amount;
     }
+
     /**
      * Convert the minor-unit integer price to a float amount in major units.
      *
@@ -34,6 +42,7 @@ class Price
     {
         return MinorUnits::toMajor($this->amount, $this->currencyId);
     }
+
     /**
      * @param int $amount
      *
@@ -42,8 +51,10 @@ class Price
     public function setAmount(int $amount): Price
     {
         $this->amount = $amount;
+
         return $this;
     }
+
     /**
      * @return string
      */
@@ -51,6 +62,7 @@ class Price
     {
         return $this->currencyId;
     }
+
     /**
      * @param string $currencyId
      *
@@ -59,6 +71,7 @@ class Price
     public function setCurrencyId(string $currencyId): Price
     {
         $this->currencyId = $currencyId;
+
         return $this;
     }
 }

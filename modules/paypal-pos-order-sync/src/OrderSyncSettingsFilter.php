@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync;
 
 /**
@@ -20,6 +21,7 @@ class OrderSyncSettingsFilter
         if (isset($settings['order_sync_enabled']) && !isset($settings['order_sync_payment_types'])) {
             $settings['order_sync_payment_types'] = [];
         }
+
         return $settings;
     }
 }

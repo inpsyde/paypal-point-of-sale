@@ -8,17 +8,22 @@ use Syde\Vendor\Zettle\Unleash\Client\Configuration\UnleashConfiguration;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\Feature;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\Variant;
 use Syde\Vendor\Zettle\Unleash\Client\Enum\CacheKey;
+
 final readonly class DefaultMetricsHandler implements MetricsHandler
 {
-    public function __construct(private MetricsSender $metricsSender, private UnleashConfiguration $configuration)
-    {
+    public function __construct(
+        private MetricsSender $metricsSender,
+        private UnleashConfiguration $configuration
+    ) {
     }
+
     #[Override]
     public function handleMetrics(Feature $feature, bool $successful, ?Variant $variant = null): void
     {
         if (!$this->configuration->isMetricsEnabled()) {
             return;
         }
+
         $bucket = $this->getOrCreateBucket();
         $bucket->addToggle(new MetricsBucketToggle($feature, $successful, $variant));
         if ($this->shouldSend($bucket)) {
@@ -27,9 +32,11 @@ final readonly class DefaultMetricsHandler implements MetricsHandler
             $this->store($bucket);
         }
     }
+
     private function getOrCreateBucket(): MetricsBucket
     {
         $cache = $this->configuration->getMetricsCache();
+
         $bucket = null;
         if ($cache->has(CacheKey::METRICS_BUCKET)) {
             $bucket = $cache->get(CacheKey::METRICS_BUCKET);
@@ -38,17 +45,24 @@ final readonly class DefaultMetricsHandler implements MetricsHandler
             }
             assert($bucket instanceof MetricsBucket || $bucket === null);
         }
+
         $bucket ??= new MetricsBucket(new DateTimeImmutable());
+
         return $bucket;
     }
+
     private function shouldSend(MetricsBucket $bucket): bool
     {
         $bucketStartDate = $bucket->getStartDate();
-        $nowMilliseconds = (int) (microtime(\true) * 1000);
-        $startDateMilliseconds = (int) (($bucketStartDate->getTimestamp() + (int) $bucketStartDate->format('v') / 1000) * 1000);
+        $nowMilliseconds = (int) (microtime(true) * 1000);
+        $startDateMilliseconds = (int) (
+            ($bucketStartDate->getTimestamp() + (int) $bucketStartDate->format('v') / 1000) * 1_000
+        );
         $diff = $nowMilliseconds - $startDateMilliseconds;
+
         return $diff >= $this->configuration->getMetricsInterval();
     }
+
     private function send(MetricsBucket $bucket): void
     {
         $bucket->setEndDate(new DateTimeImmutable());
@@ -58,6 +72,7 @@ final readonly class DefaultMetricsHandler implements MetricsHandler
             $cache->delete(CacheKey::METRICS_BUCKET);
         }
     }
+
     private function store(MetricsBucket $bucket): void
     {
         $cache = $this->configuration->getMetricsCache();

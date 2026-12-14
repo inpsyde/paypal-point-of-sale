@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync;
 
 use Syde\Vendor\Zettle\Inpsyde\Modularity\Module\ExecutableModule;
@@ -14,6 +15,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Backfill\PurchaseBackfi
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order\OrderScreenPaymentMethod;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order\OrderSideEffects;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order\PurchaseOrderFactory;
+
 /**
  * Handles the POS orders that order sync created. Unlike OrderSyncModule, it isn't behind the
  * order-sync flag: the orders stay when the flag is turned off, and editing one must still not
@@ -22,12 +24,16 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order\PurchaseOrderFact
 class PosOrdersModule implements ServiceModule, ExtendingModule, ExecutableModule
 {
     use ModuleClassNameIdTrait;
+
     public function services(): array
     {
-        return ['paypal-pos.order-sync.order-side-effects' => static function (): OrderSideEffects {
-            return new OrderSideEffects();
-        }];
+        return [
+            'paypal-pos.order-sync.order-side-effects' => static function (): OrderSideEffects {
+                return new OrderSideEffects();
+            },
+        ];
     }
+
     public function extensions(): array
     {
         return [
@@ -37,6 +43,7 @@ class PosOrdersModule implements ServiceModule, ExtendingModule, ExecutableModul
             },
         ];
     }
+
     public function run(ContainerInterface $container): bool
     {
         $sideEffects = $container->get('paypal-pos.order-sync.order-side-effects');
@@ -46,13 +53,19 @@ class PosOrdersModule implements ServiceModule, ExtendingModule, ExecutableModul
         add_action('current_screen', [OrderScreenPaymentMethod::class, 'register']);
         add_filter('wc_order_attribution_origin_label', [self::class, 'filterOriginLabel'], 10, 3);
         // Marks the notice pending before OrderSyncModule's priority-10 dismissal, which needs the order-sync flag.
-        add_action('paypal-pos.onboarding.completed', static function () use ($container) {
-            $setupInfo = $container->get('paypal-pos.setup-info');
-            assert($setupInfo instanceof WritableContainerInterface);
-            $setupInfo->set(PastSalesNotice::PENDING_KEY, time());
-        }, 5);
-        return \true;
+        add_action(
+            'paypal-pos.onboarding.completed',
+            static function () use ($container) {
+                $setupInfo = $container->get('paypal-pos.setup-info');
+                assert($setupInfo instanceof WritableContainerInterface);
+                $setupInfo->set(PastSalesNotice::PENDING_KEY, time());
+            },
+            5
+        );
+
+        return true;
     }
+
     /**
      * Show POS orders' Origin as "PayPal POS" instead of "Source: PayPal POS".
      */
@@ -61,6 +74,7 @@ class PosOrdersModule implements ServiceModule, ExtendingModule, ExecutableModul
         if ($sourceType === PurchaseOrderFactory::ORIGIN_SOURCE_TYPE && $source === PurchaseOrderFactory::ORIGIN_SOURCE) {
             return '';
         }
+
         return $label;
     }
 }

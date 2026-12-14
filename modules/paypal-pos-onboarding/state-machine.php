@@ -1,7 +1,8 @@
-<?php
+<?php // phpcs:disable - There is a weird error on PHP7.4 which breaks phpcs when returning $_POST down below
 
-// phpcs:disable - There is a weird error on PHP7.4 which breaks phpcs when returning $_POST down below
-declare (strict_types=1);
+
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Context;
@@ -33,17 +34,31 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\WipeRemoteProductsJob;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\PriceSyncMode;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Job\WebhookRegistrationJob;
 use Throwable;
+
 return [
     /**
      * This is a very simple list of all available states in the State Machine
      */
     'paypal-pos.onboarding.states' => static function (C $container): array {
-        return [new State(S::WELCOME, State::TYPE_INITIAL), new State(S::API_CREDENTIALS), new State(S::INVALID_CREDENTIALS), new State(S::SYNC_PARAM_PRODUCTS), new State(S::SYNC_PARAM_VAT), new State(S::SYNC_PROGRESS), new State(S::SYNC_FINISHED), new State(S::ONBOARDING_COMPLETED), new State(S::UNHANDLED_ERROR)];
+        return [
+            new State(S::WELCOME, State::TYPE_INITIAL),
+            new State(S::API_CREDENTIALS),
+            new State(S::INVALID_CREDENTIALS),
+            new State(S::SYNC_PARAM_PRODUCTS),
+            new State(S::SYNC_PARAM_VAT),
+            new State(S::SYNC_PROGRESS),
+            new State(S::SYNC_FINISHED),
+            new State(S::ONBOARDING_COMPLETED),
+            new State(S::UNHANDLED_ERROR),
+        ];
     },
     'paypal-pos.onboarding.states.names' => static function (C $container): array {
-        return array_map(static function (StateInterface $state): string {
-            return $state->name();
-        }, $container->get('paypal-pos.onboarding.states'));
+        return array_map(
+            static function (StateInterface $state): string {
+                return $state->name();
+            },
+            $container->get('paypal-pos.onboarding.states')
+        );
     },
     /**
      * This is a list of possible Transitions that each state can perform. A Transition consists of
@@ -52,7 +67,74 @@ return [
      * 3. The name of the target state
      */
     'paypal-pos.onboarding.transitions' => static function (C $container): array {
-        return [new Transition(T::TO_API_CREDENTIALS, [S::WELCOME, S::SYNC_PARAM_PRODUCTS, S::INVALID_CREDENTIALS], S::API_CREDENTIALS), new Transition(T::TO_WELCOME, [S::API_CREDENTIALS, S::UNHANDLED_ERROR], S::WELCOME), new Transition(T::TO_INVALID_CREDENTIALS, [S::API_CREDENTIALS, S::SYNC_PARAM_PRODUCTS, S::SYNC_PARAM_VAT, S::SYNC_PROGRESS], S::INVALID_CREDENTIALS), new Transition(T::TO_SYNC_PARAM_PRODUCTS, [S::API_CREDENTIALS, S::SYNC_PARAM_VAT, S::SYNC_PROGRESS], S::SYNC_PARAM_PRODUCTS), new Transition(T::TO_SYNC_PARAM_VAT, [S::SYNC_PARAM_PRODUCTS, S::SYNC_PROGRESS], S::SYNC_PARAM_VAT), new Transition(T::TO_SYNC_PROGRESS, [S::SYNC_PARAM_VAT], S::SYNC_PROGRESS), new Transition(T::TO_SYNC_FINISHED, [S::SYNC_PROGRESS], S::SYNC_FINISHED), new Transition(T::TO_ONBOARDING_COMPLETED, [S::SYNC_FINISHED], S::ONBOARDING_COMPLETED), new Transition(T::TO_UNHANDLED_ERROR, array_diff($container->get('paypal-pos.onboarding.states.names'), [S::UNHANDLED_ERROR, S::ONBOARDING_COMPLETED]), S::UNHANDLED_ERROR)];
+        return [
+            new Transition(
+                T::TO_API_CREDENTIALS,
+                [
+                    S::WELCOME,
+                    S::SYNC_PARAM_PRODUCTS,
+                    S::INVALID_CREDENTIALS,
+                ],
+                S::API_CREDENTIALS
+            ),
+            new Transition(
+                T::TO_WELCOME,
+                [
+                    S::API_CREDENTIALS,
+                    S::UNHANDLED_ERROR,
+                ],
+                S::WELCOME
+            ),
+            new Transition(
+                T::TO_INVALID_CREDENTIALS,
+                [
+                    S::API_CREDENTIALS,
+                    S::SYNC_PARAM_PRODUCTS,
+                    S::SYNC_PARAM_VAT,
+                    S::SYNC_PROGRESS,
+                ],
+                S::INVALID_CREDENTIALS
+            ),
+            new Transition(
+                T::TO_SYNC_PARAM_PRODUCTS,
+                [
+                    S::API_CREDENTIALS,
+                    S::SYNC_PARAM_VAT,
+                    S::SYNC_PROGRESS,
+                ],
+                S::SYNC_PARAM_PRODUCTS
+            ),
+            new Transition(
+                T::TO_SYNC_PARAM_VAT,
+                [
+                    S::SYNC_PARAM_PRODUCTS,
+                    S::SYNC_PROGRESS,
+                ],
+                S::SYNC_PARAM_VAT
+            ),
+            new Transition(T::TO_SYNC_PROGRESS, [S::SYNC_PARAM_VAT], S::SYNC_PROGRESS),
+            new Transition(
+                T::TO_SYNC_FINISHED,
+                [S::SYNC_PROGRESS],
+                S::SYNC_FINISHED
+            ),
+            new Transition(
+                T::TO_ONBOARDING_COMPLETED,
+                [S::SYNC_FINISHED],
+                S::ONBOARDING_COMPLETED
+            ),
+            new Transition(
+                T::TO_UNHANDLED_ERROR,
+                array_diff(
+                    $container->get('paypal-pos.onboarding.states.names'),
+                    [
+                        S::UNHANDLED_ERROR,
+                        S::ONBOARDING_COMPLETED,
+                    ]
+                ),
+                S::UNHANDLED_ERROR
+            ),
+        ];
     },
     /**
      * These are the Actions that should produce a new state by inspecting the Event data
@@ -74,6 +156,7 @@ return [
         $validateField = static function (string $id, array $data): bool {
             return isset($data[$id]) && !empty($data[$id]);
         };
+
         return [
             /**
              * Start Onboarding flow if the proceed button is pressed
@@ -91,29 +174,52 @@ return [
                 },
                 static function (ProceedButtonPressed $event) use ($container, $validateField): void {
                     $data = $event->data();
+
                     $addErrorMessageCallback = $container->get('paypal-pos.onboarding.message.add.error');
+
                     if (!$validateField('woocommerce_zettle_api_key', $data)) {
-                        $addErrorMessageCallback(esc_html__("Please enter a valid API key or create a new API Key, if you don't have one already.", 'paypal-point-of-sale'));
+                        ($addErrorMessageCallback)(
+                            esc_html__(
+                                "Please enter a valid API key or create a new API Key, if you don't have one already.",
+                                'paypal-point-of-sale'
+                            )
+                        );
+
                         $event->transitionTo(S::INVALID_CREDENTIALS);
+
                         return;
                     }
                     $token = $data['woocommerce_zettle_api_key'];
+
                     $settings = $container->get('paypal-pos.settings');
+
                     // already entered the key, then returned back to this step and proceeded without changing it
                     // (write-only password input not exposing the saved value)
-                    if ($settings->has('api_key') && !empty($settings->get('api_key')) && !$container->get('paypal-pos.onboarding.settings.write-only-password-field-checker')($token)) {
+                    if (
+                        $settings->has('api_key') && !empty($settings->get('api_key'))
+                        && !$container->get('paypal-pos.onboarding.settings.write-only-password-field-checker')($token)
+                    ) {
                         $event->transitionTo(S::SYNC_PARAM_PRODUCTS);
                         return;
                     }
+
                     $jwtValidator = $container->get('paypal-pos.oauth.jwt.validator');
                     assert($jwtValidator instanceof Validator);
                     $credentialValidator = $container->get('paypal-pos.oauth.credential-validator');
                     assert($credentialValidator instanceof CredentialValidator);
                     if (!($jwtValidator->validate($token) && $credentialValidator->validateApiToken($token))) {
-                        $addErrorMessageCallback(esc_html__('The API key you entered is invalid. Try again or create a new API key if the problem still occurs.', 'paypal-point-of-sale'));
+                        ($addErrorMessageCallback)(
+                            esc_html__(
+                                'The API key you entered is invalid. Try again or create a new API key if the problem still occurs.',
+                                'paypal-point-of-sale'
+                            )
+                        );
+
                         $event->transitionTo(S::INVALID_CREDENTIALS);
+
                         return;
                     }
+
                     $event->transitionTo(S::SYNC_PARAM_PRODUCTS);
                 },
             ],
@@ -123,15 +229,19 @@ return [
                  */
                 static function (ProceedButtonPressed $event) use ($container): void {
                     $settings = $container->get('paypal-pos.settings');
+
                     if ($settings->has('api_key')) {
                         $settings->set('api_key', '');
                     }
+
                     //phpcs:disable WordPress.VIP.SuperGlobalInputUsage.AccessDetected
                     //phpcs:disable WordPress.Security.NonceVerification.Missing
                     if (isset($_POST['woocommerce_zettle_api_key'])) {
                         unset($_POST['woocommerce_zettle_api_key']);
                     }
+
                     // TODO: Delete Organization transient
+
                     $event->transitionTo(S::API_CREDENTIALS);
                 },
             ],
@@ -147,9 +257,11 @@ return [
                  */
                 static function (ProceedButtonPressed $event): void {
                     $data = $event->data();
+
                     if (!isset($data['woocommerce_zettle_sync_collision_strategy'])) {
                         return;
                     }
+
                     $event->transitionTo(S::SYNC_PARAM_VAT);
                 },
             ],
@@ -167,15 +279,27 @@ return [
                     $data = $event->data();
                     $syncTaxStrategy = $data['woocommerce_zettle_sync_price_strategy'] ?? null;
                     $addErrorMessage = $container->get('paypal-pos.onboarding.message.add.error');
+
                     if (!$syncTaxStrategy) {
-                        $addErrorMessage(__('Missing price sync configuration!', 'paypal-point-of-sale'));
+                        $addErrorMessage(
+                            __('Missing price sync configuration!', 'paypal-point-of-sale')
+                        );
+
                         return;
                     }
+
                     $storeComparison = $container->get('paypal-pos.onboarding.comparison.store');
+
                     if ($syncTaxStrategy === PriceSyncMode::ENABLED && !$storeComparison->currency()) {
-                        $addErrorMessage(wp_kses_post(__('Invalid price sync configuration!', 'paypal-point-of-sale')));
+                        $addErrorMessage(
+                            wp_kses_post(
+                                __('Invalid price sync configuration!', 'paypal-point-of-sale')
+                            )
+                        );
+
                         return;
                     }
+
                     $event->transitionTo(S::SYNC_PROGRESS);
                 },
             ],
@@ -206,10 +330,13 @@ return [
             S::SYNC_FINISHED => static function (ProceedButtonPressed $event): void {
                 $event->transitionTo(S::ONBOARDING_COMPLETED);
             },
-            S::ONBOARDING_COMPLETED => [],
-            S::UNHANDLED_ERROR => [static function (DeleteButtonPressed $event): void {
-                $event->transitionTo(S::WELCOME);
-            }],
+            S::ONBOARDING_COMPLETED => [
+            ],
+            S::UNHANDLED_ERROR => [
+                static function (DeleteButtonPressed $event): void {
+                    $event->transitionTo(S::WELCOME);
+                },
+            ],
         ];
     },
     /**
@@ -240,30 +367,44 @@ return [
             T::TO_SYNC_PROGRESS => static function (PostTransition $event) use ($container): void {
                 $enqueue = $container->get('inpsyde.queue.enqueue-job');
                 $settings = $container->get('paypal-pos.settings');
+
                 if ($settings->has('sync_collision_strategy')) {
                     $collisionStrategy = $settings->get('sync_collision_strategy');
+
                     if ($collisionStrategy === SyncCollisionStrategy::WIPE) {
                         $enqueue(WipeRemoteProductsJob::TYPE);
                     }
                 }
+
                 $enqueue(EnqueueProductSyncJob::TYPE);
+
                 $setupInfo = $container->get('paypal-pos.setup-info');
+
                 $setupInfo->set('first_import_timestamp', time());
             },
             T::TO_ONBOARDING_COMPLETED => static function (PostTransition $event) use ($container): void {
                 $webhookRegistration = $container->get('paypal-pos.webhook.register');
+
                 assert(is_callable($webhookRegistration));
+
                 try {
                     $webhookRegistration();
-                } catch (ZettleRestException|WebhookException $exception) {
+                } catch (ZettleRestException | WebhookException $exception) {
                     $logger = $container->get('paypal-pos.logger.woocommerce');
                     assert($logger instanceof LoggerInterface);
+
                     $logger->error($exception->getMessage());
+
                     $addErrorMessageCallback = $container->get('paypal-pos.onboarding.message.add.error');
-                    $addErrorMessageCallback(wp_kses_post($container->get('paypal-pos.onboarding.error.message.webhooks')));
+
+                    $addErrorMessageCallback(
+                        wp_kses_post($container->get('paypal-pos.onboarding.error.message.webhooks'))
+                    );
+
                     $container->get('paypal-pos.webhook.on-registration-failed')();
                     $container->get('inpsyde.queue.enqueue-job')(WebhookRegistrationJob::TYPE);
                 }
+
                 /**
                  * Lets other modules act once the setup is completed.
                  */
@@ -273,7 +414,7 @@ return [
              * Destroy everything when we disconnect the account
              */
             T::TO_WELCOME => static function (PostTransition $event) use ($container): void {
-                if (!in_array($event->fromState(), [S::UNHANDLED_ERROR], \true)) {
+                if (!in_array($event->fromState(), [S::UNHANDLED_ERROR], true)) {
                     return;
                 }
                 /**
@@ -282,8 +423,13 @@ return [
                  */
                 $job = $container->get('paypal-pos.job.' . ResetOnboardingJob::TYPE);
                 assert($job instanceof Job);
+
                 try {
-                    $job->execute(Context::fromArray([]), new EphemeralJobRepository(), $container->get('paypal-pos.logger.woocommerce'));
+                    $job->execute(
+                        Context::fromArray([]),
+                        new EphemeralJobRepository(),
+                        $container->get('paypal-pos.logger.woocommerce')
+                    );
                 } catch (Throwable $exception) {
                     //silence
                 }
@@ -293,31 +439,36 @@ return [
     'paypal-pos.onboarding.repository.auth-check-event' => static function (C $container): callable {
         return static function (AuthCheck $event) use ($container): void {
             $notAllowedStates = $container->get('paypal-pos.onboarding.auth.failure.not-allowed-states');
-            if (in_array($event->currentState(), $notAllowedStates, \true)) {
+            if (in_array($event->currentState(), $notAllowedStates, true)) {
                 return;
             }
+
             if ($container->get('paypal-pos.sdk.api.auth-check')()) {
                 return;
             }
+
             $event->transitionTo(S::INVALID_CREDENTIALS);
         };
     },
     'paypal-pos.onboarding.repository.auth-failed-event' => static function (C $container): callable {
         return static function (AuthFailed $event) use ($container): void {
             $notAllowedStates = $container->get('paypal-pos.onboarding.auth.failure.not-allowed-states');
-            if (in_array($event->currentState(), $notAllowedStates, \true)) {
+            if (in_array($event->currentState(), $notAllowedStates, true)) {
                 return;
             }
+
             $event->transitionTo(S::INVALID_CREDENTIALS);
         };
     },
-    'paypal-pos.onboarding.repository.unhandled-error-event' => static function (C $container): callable {
-        return static function (UnhandledError $event) use ($container): void {
-            $notAllowedStates = $container->get('paypal-pos.onboarding.failure.excluded-states');
-            if (in_array($event->currentState(), $notAllowedStates, \true)) {
-                return;
-            }
-            $event->transitionTo(S::UNHANDLED_ERROR);
-        };
-    },
+    'paypal-pos.onboarding.repository.unhandled-error-event' =>
+        static function (C $container): callable {
+            return static function (UnhandledError $event) use ($container): void {
+                $notAllowedStates = $container->get('paypal-pos.onboarding.failure.excluded-states');
+                if (in_array($event->currentState(), $notAllowedStates, true)) {
+                    return;
+                }
+
+                $event->transitionTo(S::UNHANDLED_ERROR);
+            };
+        },
 ];

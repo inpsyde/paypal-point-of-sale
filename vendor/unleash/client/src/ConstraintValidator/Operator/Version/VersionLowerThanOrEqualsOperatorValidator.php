@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Unleash\Client\ConstraintValidator\Operator\Version;
 
 use Override;
+
 /**
  * @internal
  */
@@ -12,6 +13,11 @@ final class VersionLowerThanOrEqualsOperatorValidator extends AbstractVersionOpe
     protected function validate(string $currentValue, array|string $searchInValue): bool
     {
         assert(is_string($searchInValue));
-        return version_compare($this->stripBuildMetadata($currentValue), $this->stripBuildMetadata($searchInValue), 'le');
+
+        return version_compare(
+            $this->stripBuildMetadata($currentValue),
+            $this->stripBuildMetadata($searchInValue),
+            'le'
+        );
     }
 }

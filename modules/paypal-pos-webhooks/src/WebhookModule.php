@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks;
 
 use Exception;
@@ -13,9 +14,11 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Container\WritableContainerInterf
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\Endpoint;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\Verifier;
 use WP_CLI;
+
 class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
 {
     use ModuleClassNameIdTrait;
+
     /**
      * @inheritDoc
      */
@@ -23,38 +26,63 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
     {
         return require __DIR__ . '/../services.php';
     }
+
     public function extensions(): array
     {
         return require __DIR__ . '/../extensions.php';
     }
+
     public function run(ContainerInterface $container): bool
     {
-        add_action('init', function () use ($container) {
-            $this->registerRestRoute($container);
-        });
-        add_action('cli_init', static function () use ($container): void {
-            try {
-                WP_CLI::add_command("zettle webhook", $container->get('paypal-pos.webhook.cli'));
-            } catch (Exception $exception) {
+        add_action(
+            'init',
+            function () use ($container) {
+                $this->registerRestRoute($container);
             }
-        });
+        );
+
+        add_action(
+            'cli_init',
+            static function () use ($container): void {
+                try {
+                    WP_CLI::add_command(
+                        "zettle webhook",
+                        $container->get('paypal-pos.webhook.cli')
+                    );
+                } catch (Exception $exception) {
+                }
+            }
+        );
+
         $bootstrap = $container->get('paypal-pos.webhook.bootstrap');
         assert($bootstrap instanceof Bootstrap);
-        add_action('paypal-point-of-sale.activate', static function () use ($bootstrap) {
-            $bootstrap->activate();
-        });
-        // On update, subscribe existing installs to newly added events. Registration replaces the
-        // remote webhook, so it only runs when the stored subscription is missing an event.
-        add_action('paypal-point-of-sale.migrate', function () use ($bootstrap, $container) {
-            if ($this->missingWebhookEvents($container) !== []) {
+
+        add_action(
+            'paypal-point-of-sale.activate',
+            static function () use ($bootstrap) {
                 $bootstrap->activate();
             }
-        });
-        add_action('paypal-point-of-sale.deactivate', static function () use ($bootstrap) {
-            $bootstrap->deactivate();
-        });
-        return \true;
+        );
+        // On update, subscribe existing installs to newly added events. Registration replaces the
+        // remote webhook, so it only runs when the stored subscription is missing an event.
+        add_action(
+            'paypal-point-of-sale.migrate',
+            function () use ($bootstrap, $container) {
+                if ($this->missingWebhookEvents($container) !== []) {
+                    $bootstrap->activate();
+                }
+            }
+        );
+        add_action(
+            'paypal-point-of-sale.deactivate',
+            static function () use ($bootstrap) {
+                $bootstrap->deactivate();
+            }
+        );
+
+        return true;
     }
+
     /**
      * @return string[] Configured events the stored webhook subscription doesn't cover.
      */
@@ -69,11 +97,14 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
         if (!$options->has($key)) {
             return [];
         }
+
         $stored = (array) $options->get($key);
         $subscribed = array_map('strval', (array) ($stored['eventNames'] ?? []));
         $configured = (array) $container->get('paypal-pos.webhook.config.events');
+
         return array_values(array_diff($configured, $subscribed));
     }
+
     /**
      * Register Listener Webhook Endpoint
      *
@@ -81,14 +112,28 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
      */
     private function registerRestRoute(ContainerInterface $container): void
     {
-        add_action('rest_api_init', static function () use ($container) {
-            $namespace = $container->get('paypal-pos.webhook.listener.namespace');
-            $route = $container->get('paypal-pos.webhook.listener.route');
-            $listenerEndpoint = $container->get('paypal-pos.webhook.listener');
-            assert($listenerEndpoint instanceof Endpoint);
-            $verifier = $container->get('paypal-pos.webhook.verifier');
-            assert($verifier instanceof Verifier);
-            register_rest_route($namespace, $route, ['methods' => implode(',', $listenerEndpoint->methods()), 'callback' => [$listenerEndpoint, 'callback'], 'permission_callback' => [$verifier, 'verify']]);
-        });
+        add_action(
+            'rest_api_init',
+            static function () use ($container) {
+                $namespace = $container->get('paypal-pos.webhook.listener.namespace');
+                $route = $container->get('paypal-pos.webhook.listener.route');
+
+                $listenerEndpoint = $container->get('paypal-pos.webhook.listener');
+                assert($listenerEndpoint instanceof Endpoint);
+
+                $verifier = $container->get('paypal-pos.webhook.verifier');
+                assert($verifier instanceof Verifier);
+
+                register_rest_route(
+                    $namespace,
+                    $route,
+                    [
+                        'methods' => implode(',', $listenerEndpoint->methods()),
+                        'callback' => [$listenerEndpoint, 'callback'],
+                        'permission_callback' => [$verifier, 'verify'],
+                    ]
+                );
+            }
+        );
     }
 }

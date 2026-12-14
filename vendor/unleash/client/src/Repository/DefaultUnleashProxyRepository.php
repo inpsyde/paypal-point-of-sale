@@ -13,11 +13,16 @@ use Syde\Vendor\Zettle\Unleash\Client\Configuration\UnleashContext;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\DefaultProxyFeature;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\ProxyFeature;
 use Syde\Vendor\Zettle\Unleash\Client\Helper\Url;
+
 final readonly class DefaultUnleashProxyRepository implements ProxyRepository
 {
-    public function __construct(private UnleashConfiguration $configuration, private ClientInterface $httpClient, private RequestFactoryInterface $requestFactory)
-    {
+    public function __construct(
+        private UnleashConfiguration $configuration,
+        private ClientInterface $httpClient,
+        private RequestFactoryInterface $requestFactory
+    ) {
     }
+
     #[Override]
     public function findFeatureByContext(string $featureName, ?Context $context = null): ?ProxyFeature
     {
@@ -28,7 +33,9 @@ final readonly class DefaultUnleashProxyRepository implements ProxyRepository
             throw new LogicException('No api proxy key was specified');
             // @codeCoverageIgnoreEnd
         }
+
         $cacheKey = $this->getCacheKey($featureName, $context);
+
         if ($this->configuration->getCache()->has($cacheKey)) {
             $cachedFeature = $this->configuration->getCache()->get($cacheKey);
             if (is_array($cachedFeature)) {
@@ -39,71 +46,99 @@ final readonly class DefaultUnleashProxyRepository implements ProxyRepository
                 }
             }
         }
+
         $context ??= new UnleashContext();
         $featureUrl = (string) Url::appendPath($this->configuration->getUrl(), 'frontend/features/' . $featureName);
         $url = $this->addQuery($featureUrl, $this->contextToQueryString($context));
-        $request = $this->requestFactory->createRequest('GET', $url)->withHeader('Accept', 'application/json');
+
+        $request = $this->requestFactory->createRequest('GET', $url)
+            ->withHeader('Accept', 'application/json');
+
         foreach ($this->configuration->getHeaders() as $name => $value) {
             $request = $request->withHeader($name, $value);
         }
+
         $request = $request->withHeader('Authorization', $apiKey);
+
         $response = $this->httpClient->sendRequest($request);
         if ($response->getStatusCode() != 200) {
             return null;
         }
+
         /** @var array<string, mixed>|null $body */
-        $body = json_decode($response->getBody(), \true);
+        $body = json_decode($response->getBody(), true);
         if ($body === null) {
             return null;
         }
         if (is_array($body)) {
             $featureData = $this->validateResponse($body);
+
             if ($featureData !== null) {
                 $this->configuration->getCache()->set($cacheKey, $featureData, $this->configuration->getTtl());
+
                 return new DefaultProxyFeature($featureData);
             }
         }
+
         return null;
     }
+
     private function getCacheKey(string $featureName, ?Context $context): string
     {
         if ($context === null) {
             return $featureName;
         }
-        $contextHash = hash('sha512', $this->contextToQueryString($context));
+        $contextHash = hash('sha512', ($this->contextToQueryString($context)));
+
         return $featureName . '-' . $contextHash;
     }
+
     private function contextToQueryString(Context $context): string
     {
         $query = [];
-        $values = ['userId' => $context->getCurrentUserId(), 'sessionId' => $context->getSessionId(), 'remoteAddress' => $context->getIpAddress()];
-        $values = array_filter($values, fn(?string $value) => $value !== null);
-        $properties = array_filter($context->getCustomProperties(), fn(?string $value) => $value !== null);
+        $values = [
+            'userId' => $context->getCurrentUserId(),
+            'sessionId' => $context->getSessionId(),
+            'remoteAddress' => $context->getIpAddress(),
+        ];
+
+        $values = array_filter($values, fn (?string $value) => $value !== null);
+        $properties = array_filter($context->getCustomProperties(), fn (?string $value) => $value !== null);
+
         foreach ($values as $key => $value) {
             $query[$key] = $value;
         }
+
         $query['properties'] = [];
+
         foreach ($properties as $key => $value) {
             $query['properties'][$key] = $value;
         }
+
         return urldecode(http_build_query($query));
     }
+
     private function addQuery(string $url, string $query): string
     {
         $urlParts = parse_url($url);
+
         // The base url is already validated, so this should only happen if a feature toggle has a name
         // that can't form part of a URL but this shouldn't ever happen, given that this is validated
         // by the Unleash server and UI
+
         // @codeCoverageIgnoreStart
-        if ($urlParts === \false) {
+        if ($urlParts === false) {
             throw new InvalidArgumentException('Invalid URL provided');
         }
         // @codeCoverageIgnoreEnd
+
         if (!isset($urlParts['query'])) {
             $urlParts['query'] = $query;
         }
+
         return Url::buildUrl($urlParts);
     }
+
     /**
      * @param array<string, mixed> $response
      *
@@ -131,15 +166,19 @@ final readonly class DefaultUnleashProxyRepository implements ProxyRepository
         if (!isset($response['name'], $response['enabled'], $response['variant'], $response['impressionData'])) {
             return null;
         }
+
         if (!is_string($response['name']) || !is_bool($response['enabled']) || !is_bool($response['impressionData']) || !is_array($response['variant'])) {
             return null;
         }
+
         if (!isset($response['variant']['name'], $response['variant']['enabled']) || !is_string($response['variant']['name']) || !is_bool($response['variant']['enabled'])) {
             return null;
         }
+
         if (isset($response['variant']['payload']) && (!is_array($response['variant']['payload']) || !isset($response['variant']['payload']['type'], $response['variant']['payload']['value']) || !is_string($response['variant']['payload']['type']) || !is_string($response['variant']['payload']['value']))) {
             return null;
         }
+
         // @phpstan-ignore-next-line return.type
         return $response;
     }

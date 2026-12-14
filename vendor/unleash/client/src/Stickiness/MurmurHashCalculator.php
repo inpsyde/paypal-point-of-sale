@@ -4,6 +4,7 @@ namespace Syde\Vendor\Zettle\Unleash\Client\Stickiness;
 
 use Syde\Vendor\Zettle\lastguest\Murmur;
 use Override;
+
 final class MurmurHashCalculator implements StickinessCalculator
 {
     #[Override]

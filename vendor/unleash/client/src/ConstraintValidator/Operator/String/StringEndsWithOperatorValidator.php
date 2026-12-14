@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Unleash\Client\ConstraintValidator\Operator\String;
 
 use Override;
+
 /**
  * @internal
  */
@@ -12,6 +13,7 @@ final class StringEndsWithOperatorValidator extends AbstractStringOperatorValida
     protected function validate(string $currentValue, array|string $searchInValue): bool
     {
         assert(is_string($searchInValue));
+
         return str_ends_with($currentValue, $searchInValue);
     }
 }

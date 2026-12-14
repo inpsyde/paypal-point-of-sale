@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Project;
 
 final class ProjectRegistry
@@ -9,6 +10,7 @@ final class ProjectRegistry
      * @var array<string, Project>
      */
     private array $projects = [];
+
     /**
      * Register a new project
      */
@@ -16,6 +18,7 @@ final class ProjectRegistry
     {
         $this->projects[$project->getName()] = $project;
     }
+
     /**
      * Get a single project by slug
      */
@@ -24,8 +27,10 @@ final class ProjectRegistry
         if (!isset($this->projects[$name])) {
             throw new \RuntimeException("Feature Flags project {$name} not found");
         }
+
         return $this->projects[$name];
     }
+
     /**
      * Get all registered projects
      *
@@ -35,6 +40,7 @@ final class ProjectRegistry
     {
         return $this->projects;
     }
+
     /**
      * Check if a project exists
      */

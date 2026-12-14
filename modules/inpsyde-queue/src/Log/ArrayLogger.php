@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Log;
 
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use Syde\Vendor\Zettle\Psr\Log\LoggerTrait;
+
 /**
  * Class ArrayLogger
  *
@@ -19,22 +21,30 @@ use Syde\Vendor\Zettle\Psr\Log\LoggerTrait;
 class ArrayLogger implements LoggerInterface
 {
     use LoggerTrait;
+
     private array $storage = [];
+
     private ?LoggerInterface $childLogger = null;
+
     public function __construct(?LoggerInterface $childLogger = null)
     {
         $this->childLogger = $childLogger;
     }
+
     /**
      * @inheritDoc
      */
     public function log($level, $message, array $context = [])
     {
-        $this->storage[$level][] = ['message' => $message, 'context' => $context];
+        $this->storage[$level][] = [
+            'message' => $message,
+            'context' => $context,
+        ];
         if ($this->childLogger) {
             $this->childLogger->log($level, $message, $context);
         }
     }
+
     /**
      * Return the logs of a specific LogLevel, or all logs if no parameter is given
      */
@@ -46,6 +56,7 @@ class ArrayLogger implements LoggerInterface
         if (!isset($this->storage[$logLevel])) {
             return [];
         }
+
         return $this->storage[$logLevel];
     }
 }

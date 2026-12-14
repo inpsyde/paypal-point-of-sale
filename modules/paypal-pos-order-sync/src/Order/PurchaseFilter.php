@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase\Purchase;
+
 /**
  * Decides which purchases are synced, by the payment type their order is labelled with.
  * Refunds follow the same rule, so a skipped sale's refund is skipped too.
@@ -11,10 +13,12 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase\Purcha
 class PurchaseFilter
 {
     private PaymentLabels $paymentLabels;
+
     /**
      * @var string[]
      */
     private array $paymentTypes;
+
     /**
      * @param string[] $paymentTypes Zettle payment types to sync; empty syncs all.
      */
@@ -23,8 +27,10 @@ class PurchaseFilter
         $this->paymentLabels = $paymentLabels;
         $this->paymentTypes = $paymentTypes;
     }
+
     public function allows(Purchase $purchase): bool
     {
-        return $this->paymentTypes === [] || in_array($this->paymentLabels->primaryType($purchase->payments()), $this->paymentTypes, \true);
+        return $this->paymentTypes === []
+            || in_array($this->paymentLabels->primaryType($purchase->payments()), $this->paymentTypes, true);
     }
 }

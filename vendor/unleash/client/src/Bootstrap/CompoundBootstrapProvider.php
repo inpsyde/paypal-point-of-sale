@@ -7,16 +7,20 @@ use JsonSerializable;
 use Override;
 use Traversable;
 use Syde\Vendor\Zettle\Unleash\Client\Exception\CompoundException;
+
 final readonly class CompoundBootstrapProvider implements BootstrapProvider
 {
     /**
      * @var BootstrapProvider[]
      */
     private array $bootstrapProviders;
-    public function __construct(BootstrapProvider ...$bootstrapProviders)
-    {
+
+    public function __construct(
+        BootstrapProvider ...$bootstrapProviders
+    ) {
         $this->bootstrapProviders = $bootstrapProviders;
     }
+
     /**
      * @return array<mixed>|JsonSerializable|Traversable<mixed>|null
      */
@@ -24,6 +28,7 @@ final readonly class CompoundBootstrapProvider implements BootstrapProvider
     public function getBootstrap(): array|JsonSerializable|Traversable|null
     {
         $exceptions = [];
+
         foreach ($this->bootstrapProviders as $bootstrapProvider) {
             try {
                 $result = $bootstrapProvider->getBootstrap();
@@ -34,13 +39,17 @@ final readonly class CompoundBootstrapProvider implements BootstrapProvider
             if ($result === null) {
                 continue;
             }
+
             return $result;
         }
+
         if (count($exceptions)) {
             $this->throwExceptions($exceptions);
         }
+
         return null;
     }
+
     /**
      * @param array<Exception> $exceptions
      *

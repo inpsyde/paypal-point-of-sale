@@ -8,6 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Syde\Vendor\Zettle\Symfony\Component\Uid;
 
 /**
@@ -20,8 +21,9 @@ namespace Syde\Vendor\Zettle\Symfony\Component\Uid;
 class UuidV3 extends Uuid
 {
     protected const TYPE = 3;
+
     public function __construct(string $uuid)
     {
-        parent::__construct($uuid, \true);
+        parent::__construct($uuid, true);
     }
 }

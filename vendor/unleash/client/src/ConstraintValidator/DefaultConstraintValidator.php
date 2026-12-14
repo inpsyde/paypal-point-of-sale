@@ -24,6 +24,7 @@ use Syde\Vendor\Zettle\Unleash\Client\ConstraintValidator\Operator\Version\Versi
 use Syde\Vendor\Zettle\Unleash\Client\DTO\Constraint;
 use Syde\Vendor\Zettle\Unleash\Client\Enum\ConstraintOperator;
 use Syde\Vendor\Zettle\Unleash\Client\Exception\OperatorValidatorException;
+
 final class DefaultConstraintValidator implements ConstraintValidator
 {
     #[Override]
@@ -31,26 +32,34 @@ final class DefaultConstraintValidator implements ConstraintValidator
     {
         $field = $constraint->getContextName();
         $currentValue = $context->findContextValue($field) ?? '';
+
         $callback = $this->getValidationCallback($constraint->getOperator());
-        $valueToPass = $constraint->getSingleValue() !== null ? $constraint->getSingleValue() : $constraint->getValues();
+        $valueToPass = $constraint->getSingleValue() !== null
+            ? $constraint->getSingleValue()
+            : $constraint->getValues();
+
         $isCaseInsensitive = $constraint->isCaseInsensitive();
         if ($isCaseInsensitive) {
             $currentValue = $this->makeCaseInsensitive($currentValue);
             $valueToPass = $valueToPass === null ? null : $this->makeCaseInsensitive($valueToPass);
         }
+
         // Catch any possible validator exceptions to avoid inverting result that failed due to
         // wrong data being passed to true.
         try {
             $result = $callback($currentValue, $valueToPass);
+
             $isInverted = $constraint->isInverted();
             if ($isInverted) {
                 $result = !$result;
             }
         } catch (OperatorValidatorException) {
-            $result = \false;
+            $result = false;
         }
+
         return (bool) $result;
     }
+
     /**
      * @template T of string|array<mixed>
      *
@@ -66,14 +75,17 @@ final class DefaultConstraintValidator implements ConstraintValidator
             // @phpstan-ignore-next-line return.type
             return mb_strtolower($value);
         }
+
         $result = [];
         foreach ($value as $key => $item) {
             assert(is_array($item) || is_string($item));
             $result[$key] = $this->makeCaseInsensitive($item);
         }
+
         // @phpstan-ignore-next-line return.type
         return $result;
     }
+
     private function getValidationCallback(string $operator): callable
     {
         return match ($operator) {
@@ -99,7 +111,8 @@ final class DefaultConstraintValidator implements ConstraintValidator
             ConstraintOperator::VERSION_LOWER_THAN => new VersionLowerThanOperatorValidator(),
             ConstraintOperator::VERSION_LOWER_THAN_OR_EQUALS => new VersionLowerThanOrEqualsOperatorValidator(),
             ConstraintOperator::VERSION_GREATER_THAN_OR_EQUALS => new VersionGreaterThanOrEqualsOperatorValidator(),
-            default => fn() => \false,
+
+            default => fn () => false,
         };
     }
 }

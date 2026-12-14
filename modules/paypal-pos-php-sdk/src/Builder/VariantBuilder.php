@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Builder;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\TaxationType;
@@ -16,22 +17,33 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings\Barcode\Repositor
 use WC_Product;
 use WC_Product_Variable;
 use WC_Product_Variation;
+
 class VariantBuilder implements BuilderInterface
 {
     /**
      * @var callable
      */
     private $onException;
+
     private string $taxationType;
+
     private BarcodeRetrieverInterface $barcodeRetriever;
+
     private bool $priceSyncEnabled;
-    public function __construct(callable $onException, string $taxationType, bool $priceSyncEnabled, BarcodeRetrieverInterface $barcodeRetriever)
-    {
+
+    public function __construct(
+        callable $onException,
+        string $taxationType,
+        bool $priceSyncEnabled,
+        BarcodeRetrieverInterface $barcodeRetriever
+    ) {
+
         $this->onException = $onException;
         $this->taxationType = $taxationType;
         $this->priceSyncEnabled = $priceSyncEnabled;
         $this->barcodeRetriever = $barcodeRetriever;
     }
+
     /**
      * @throws BuilderException
      */
@@ -39,8 +51,10 @@ class VariantBuilder implements BuilderInterface
     {
         assert($wcProduct instanceof WC_Product);
         assert($builder instanceof BuilderInterface);
+
         $imageId = (int) $wcProduct->get_image_id();
         $presentation = null;
+
         if ($imageId) {
             try {
                 $presentation = $builder->build(Presentation::class, $wcProduct);
@@ -48,14 +62,41 @@ class VariantBuilder implements BuilderInterface
                 ($this->onException)($exception);
             }
         }
+
         $options = new VariantOptionCollection();
-        if ($wcProduct instanceof WC_Product_Variation && !empty((array) $wcProduct->get_attributes())) {
-            $options = $builder->build(VariantOptionCollection::class, $wcProduct);
+
+        if (
+            $wcProduct instanceof WC_Product_Variation
+            && !empty((array) $wcProduct->get_attributes())
+        ) {
+            $options = $builder->build(
+                VariantOptionCollection::class,
+                $wcProduct
+            );
         }
-        $vat = $this->taxationType === TaxationType::VAT && $this->priceSyncEnabled ? $builder->build(Vat::class, $wcProduct) : null;
+
+        $vat = ($this->taxationType === TaxationType::VAT && $this->priceSyncEnabled)
+            ? $builder->build(Vat::class, $wcProduct)
+            : null;
+
         $barcode = $this->barcodeRetriever->get($wcProduct);
-        return new Variant((string) Uuid::fromWcProduct($wcProduct), $wcProduct->get_name(), $wcProduct->get_description(), $wcProduct->get_sku(), $this->stockQuantity($wcProduct), $builder->build(Price::class, $wcProduct), $vat, $presentation, $options, null, null, $barcode);
+
+        return new Variant(
+            (string) Uuid::fromWcProduct($wcProduct),
+            $wcProduct->get_name(),
+            $wcProduct->get_description(),
+            $wcProduct->get_sku(),
+            $this->stockQuantity($wcProduct),
+            $builder->build(Price::class, $wcProduct),
+            $vat,
+            $presentation,
+            $options,
+            null,
+            null,
+            $barcode
+        );
     }
+
     /**
      * @param WC_Product $product
      *
@@ -67,12 +108,17 @@ class VariantBuilder implements BuilderInterface
             /**
              * @psalm-suppress RedundantCastGivenDocblockType
              */
-            if (!$this->hasStockManagingVariations($product) || (bool) !$product->managing_stock()) {
+            if (
+                !$this->hasStockManagingVariations($product)
+                || (bool) !$product->managing_stock()
+            ) {
                 return 0;
             }
         }
+
         return (int) $product->get_stock_quantity();
     }
+
     /**
      * @param WC_Product_Variable $product
      *
@@ -81,19 +127,25 @@ class VariantBuilder implements BuilderInterface
     private function hasStockManagingVariations(WC_Product_Variable $product): bool
     {
         $childrenWithStock = [];
+
         foreach ($product->get_visible_children() as $variationId) {
             $variation = wc_get_product($variationId);
+
             if (!$variation) {
                 continue;
             }
+
             if (!$variation->is_purchasable()) {
                 continue;
             }
+
             if (!$variation->managing_stock() || $variation->managing_stock() === 'parent') {
                 continue;
             }
+
             $childrenWithStock[] = $variationId;
         }
+
         return !empty($childrenWithStock);
     }
 }

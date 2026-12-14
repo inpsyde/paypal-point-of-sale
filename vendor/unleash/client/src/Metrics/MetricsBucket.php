@@ -7,6 +7,7 @@ use Syde\Vendor\Zettle\JetBrains\PhpStorm\ArrayShape;
 use JsonSerializable;
 use LogicException;
 use Override;
+
 /**
  * @internal
  */
@@ -16,27 +17,37 @@ final class MetricsBucket implements JsonSerializable
      * @var array<MetricsBucketToggle>
      */
     private array $toggles = [];
-    public function __construct(private readonly DateTimeInterface $startDate, private ?DateTimeInterface $endDate = null)
-    {
+
+    public function __construct(
+        private readonly DateTimeInterface $startDate,
+        private ?DateTimeInterface $endDate = null,
+    ) {
     }
+
     public function addToggle(MetricsBucketToggle $toggle): self
     {
         $this->toggles[] = $toggle;
+
         return $this;
     }
+
     public function getStartDate(): DateTimeInterface
     {
         return $this->startDate;
     }
+
     public function setEndDate(?DateTimeInterface $endDate): MetricsBucket
     {
         $this->endDate = $endDate;
+
         return $this;
     }
+
     public function getEndDate(): ?DateTimeInterface
     {
         return $this->endDate;
     }
+
     /**
      * @return array<MetricsBucketToggle>
      */
@@ -44,6 +55,7 @@ final class MetricsBucket implements JsonSerializable
     {
         return $this->toggles;
     }
+
     /**
      * @return array<string,mixed>
      */
@@ -52,22 +64,34 @@ final class MetricsBucket implements JsonSerializable
     public function jsonSerialize(): array
     {
         $togglesArray = [];
+
         if ($this->endDate === null) {
             throw new LogicException('Cannot serialize incomplete bucket');
         }
+
         foreach ($this->toggles as $toggle) {
             $featureName = $toggle->getFeature()->getName();
             if (!isset($togglesArray[$featureName])) {
-                $togglesArray[$featureName] = ['yes' => 0, 'no' => 0];
+                $togglesArray[$featureName] = [
+                    'yes' => 0,
+                    'no' => 0,
+                ];
             }
+
             $updateField = $toggle->isSuccess() ? 'yes' : 'no';
             ++$togglesArray[$featureName][$updateField];
+
             if ($toggle->getVariant() !== null) {
                 $variant = $toggle->getVariant();
                 $togglesArray[$featureName]['variants'][$variant->getName()] ??= 0;
                 ++$togglesArray[$featureName]['variants'][$variant->getName()];
             }
         }
-        return ['start' => $this->startDate->format('c'), 'stop' => $this->endDate->format('c'), 'toggles' => $togglesArray];
+
+        return [
+            'start' => $this->startDate->format('c'),
+            'stop' => $this->endDate->format('c'),
+            'toggles' => $togglesArray,
+        ];
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Status;
 
 /**
@@ -9,7 +10,11 @@ namespace Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Status;
  */
 final readonly class ConnectionError
 {
-    public function __construct(public int $time, public string $exceptionClass, public ?int $httpStatus, public string $message)
-    {
+    public function __construct(
+        public int $time,
+        public string $exceptionClass,
+        public ?int $httpStatus,
+        public string $message
+    ) {
     }
 }

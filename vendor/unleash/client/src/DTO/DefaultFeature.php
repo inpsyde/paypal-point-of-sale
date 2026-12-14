@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Unleash\Client\DTO;
 
 use Override;
+
 final readonly class DefaultFeature implements Feature
 {
     /**
@@ -10,19 +11,28 @@ final readonly class DefaultFeature implements Feature
      * @param array<Variant>           $variants
      * @param array<FeatureDependency> $dependencies
      */
-    public function __construct(private string $name, private bool $enabled, private iterable $strategies, private array $variants = [], private bool $impressionData = \false, private array $dependencies = [])
-    {
+    public function __construct(
+        private string $name,
+        private bool $enabled,
+        private iterable $strategies,
+        private array $variants = [],
+        private bool $impressionData = false,
+        private array $dependencies = [],
+    ) {
     }
+
     #[Override]
     public function getName(): string
     {
         return $this->name;
     }
+
     #[Override]
     public function isEnabled(): bool
     {
         return $this->enabled;
     }
+
     /**
      * @return iterable<Strategy>
      */
@@ -31,6 +41,7 @@ final readonly class DefaultFeature implements Feature
     {
         return $this->strategies;
     }
+
     /**
      * @return array<Variant>
      */
@@ -39,11 +50,13 @@ final readonly class DefaultFeature implements Feature
     {
         return $this->variants;
     }
+
     #[Override]
     public function hasImpressionData(): bool
     {
         return $this->impressionData;
     }
+
     /**
      * @return array<FeatureDependency>
      */

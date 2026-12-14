@@ -15,6 +15,7 @@ use Syde\Vendor\Zettle\Unleash\Client\Helper\StringStream;
 use Syde\Vendor\Zettle\Unleash\Client\Helper\Url;
 use Syde\Vendor\Zettle\Unleash\Client\Strategy\StrategyHandler;
 use Syde\Vendor\Zettle\Unleash\Client\Unleash;
+
 final class DefaultRegistrationService implements RegistrationService
 {
     public function __construct(
@@ -28,10 +29,10 @@ final class DefaultRegistrationService implements RegistrationService
         /**
          * @deprecated use configuration sdkVersion property
          */
-        private ?string $sdkVersion = ''
-    )
-    {
+        private ?string $sdkVersion = '',
+    ) {
     }
+
     /**
      * @param iterable<StrategyHandler> $strategyHandlers
      *
@@ -42,41 +43,64 @@ final class DefaultRegistrationService implements RegistrationService
     public function register(iterable $strategyHandlers): bool
     {
         if (!$this->configuration->isFetchingEnabled()) {
-            return \false;
+            return false;
         }
         if ($this->hasValidCacheRegistration()) {
-            return \true;
+            return true;
         }
         if (!is_array($strategyHandlers)) {
             $strategyHandlers = iterator_to_array($strategyHandlers);
         }
         $legacySdkVersion = $this->sdkName . ':' . $this->sdkVersion;
-        $payload = array_merge(['appName' => $this->configuration->getAppName(), 'instanceId' => $this->configuration->getInstanceId(), 'sdkVersion' => $legacySdkVersion !== ':' ? $legacySdkVersion : $this->configuration->getSdkVersion(), 'strategies' => array_map(fn(StrategyHandler $strategyHandler): string => $strategyHandler->getStrategyName(), $strategyHandlers), 'started' => (new DateTimeImmutable())->format('c'), 'interval' => $this->configuration->getMetricsInterval(), 'platformName' => \PHP_SAPI, 'platformVersion' => \PHP_VERSION, 'yggdrasilVersion' => null, 'specVersion' => Unleash::SPECIFICATION_VERSION], $this->configuration->getSdkFlavourMetadata());
-        $request = $this->requestFactory->createRequest('POST', (string) Url::appendPath($this->configuration->getUrl(), 'client/register'))->withHeader('Content-Type', 'application/json')->withBody(new StringStream(json_encode($payload, \JSON_THROW_ON_ERROR)));
+
+        $payload = array_merge([
+            'appName' => $this->configuration->getAppName(),
+            'instanceId' => $this->configuration->getInstanceId(),
+            'sdkVersion' => ($legacySdkVersion !== ':') ? $legacySdkVersion : $this->configuration->getSdkVersion(),
+            'strategies' => array_map(fn (StrategyHandler $strategyHandler): string => $strategyHandler->getStrategyName(), $strategyHandlers),
+            'started' => (new DateTimeImmutable())->format('c'),
+            'interval' => $this->configuration->getMetricsInterval(),
+            'platformName' => PHP_SAPI,
+            'platformVersion' => PHP_VERSION,
+            'yggdrasilVersion' => null,
+            'specVersion' => Unleash::SPECIFICATION_VERSION,
+        ], $this->configuration->getSdkFlavourMetadata());
+
+        $request = $this->requestFactory
+            ->createRequest('POST', (string) Url::appendPath($this->configuration->getUrl(), 'client/register'))
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody(new StringStream(json_encode($payload, JSON_THROW_ON_ERROR)));
         foreach ($this->configuration->getHeaders() as $name => $value) {
             $request = $request->withHeader($name, $value);
         }
+
         try {
             $response = $this->httpClient->sendRequest($request);
             $result = $response->getStatusCode() >= 200 && $response->getStatusCode() < 300;
         } catch (Exception) {
-            $result = \false;
+            $result = false;
         }
+
         $this->storeCache($result);
+
         return $result;
     }
+
     private function hasValidCacheRegistration(): bool
     {
         $cache = $this->configuration->getCache();
         $staleCache = $this->configuration->getStaleCache();
+
         $hasNormalCache = $cache->has(CacheKey::REGISTRATION);
         $hasStaleCache = $staleCache->has(CacheKey::REGISTRATION);
-        return match (\true) {
+
+        return match (true) {
             $hasNormalCache => (bool) $cache->get(CacheKey::REGISTRATION),
             $hasStaleCache => (bool) $staleCache->get(CacheKey::REGISTRATION),
-            default => \false,
+            default => false,
         };
     }
+
     private function storeCache(bool $result): void
     {
         $this->configuration->getCache()->set(CacheKey::REGISTRATION, $result, $this->configuration->getTtl());

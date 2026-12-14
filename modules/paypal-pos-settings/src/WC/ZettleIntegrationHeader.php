@@ -165,12 +165,12 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
         }
         if ($this->currentState === S::WELCOME || $this->currentState === S::API_CREDENTIALS) {
             // phpcs:disable WordPress.Security.EscapeOutput
-            echo $this->renderLink($accountLinkData['url'], $accountLinkData['title'], $accountLinkData['icon'], 'btn btn-secondary', 'btn', '_blank', $accountLinkData['popup'] ?? \false);
+            echo $this->renderLink($accountLinkData['url'], $accountLinkData['title'], $accountLinkData['icon'], 'btn btn-secondary', 'btn', '_blank', $accountLinkData['popup'] ?? false);
             // phpcs:enable
         }
         if ($this->currentState === S::WELCOME) {
             // phpcs:disable WordPress.Security.EscapeOutput
-            echo $this->renderButton(__('Connect', 'paypal-point-of-sale'), 'save', __('Save changes', 'woocommerce'), \false, 'btn btn-primary', 'btn', 'submit');
+            echo $this->renderButton(__('Connect', 'paypal-point-of-sale'), 'save', __('Save changes', 'woocommerce'), false, 'btn btn-primary', 'btn', 'submit');
             // phpcs:enable
         }
         if ($this->currentState === S::ONBOARDING_COMPLETED) {
@@ -238,7 +238,7 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
      * @param bool $popup
      * @return string
      */
-    private function renderLink(string $url, string $label, bool $withIcon = \false, string $class = 'link', string $labelClass = 'link', string $target = '_blank', bool $popup = \false): string
+    private function renderLink(string $url, string $label, bool $withIcon = false, string $class = 'link', string $labelClass = 'link', string $target = '_blank', bool $popup = false): string
     {
         ob_start();
         ?>
@@ -275,7 +275,7 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
      * @param array<string, string> $otherAttributes
      * @return string
      */
-    private function renderButton(string $label, string $name, string $value, bool $withIcon = \false, string $class = 'btn btn-primary', string $labelClass = 'btn', string $type = 'submit', array $otherAttributes = []): string
+    private function renderButton(string $label, string $name, string $value, bool $withIcon = false, string $class = 'btn btn-primary', string $labelClass = 'btn', string $type = 'submit', array $otherAttributes = []): string
     {
         ob_start();
         ?>
@@ -313,7 +313,7 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
      *
      * @return string
      */
-    private function renderLabel(string $label, string $class, bool $withIcon = \false): string
+    private function renderLabel(string $label, string $class, bool $withIcon = false): string
     {
         ob_start();
         if (!$withIcon) {

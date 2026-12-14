@@ -1,16 +1,20 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Cli;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Processor\QueueProcessor;
+
 class QueueCommand
 {
     private QueueProcessor $processor;
+
     public function __construct(QueueProcessor $processor)
     {
         $this->processor = $processor;
     }
+
     /**
      * Processes current queue items
      *
@@ -32,6 +36,7 @@ class QueueCommand
     {
         $this->processor->process();
     }
+
     /**
      * Intended to run forever, checking for new jobs to run every 2 seconds
      *
@@ -52,7 +57,7 @@ class QueueCommand
     public function live(array $args, array $assocArgs): void
     {
         // @phpstan-ignore while.alwaysTrue
-        while (\true) {
+        while (true) {
             $this->processor->process();
             sleep(2);
         }

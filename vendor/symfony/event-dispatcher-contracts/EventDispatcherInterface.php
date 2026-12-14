@@ -8,9 +8,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Syde\Vendor\Zettle\Symfony\Contracts\EventDispatcher;
 
 use Syde\Vendor\Zettle\Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
+
 /**
  * Allows providing hooks on domain-specific lifecycles by dispatching events.
  */

@@ -8,6 +8,7 @@ use Syde\Vendor\Zettle\Unleash\Client\DTO\Strategy;
 use Syde\Vendor\Zettle\Unleash\Client\Exception\InvalidIpAddressException;
 use Syde\Vendor\Zettle\Unleash\Client\Exception\MissingArgumentException;
 use Syde\Vendor\Zettle\Unleash\Client\Helper\NetworkCalculator;
+
 final class IpAddressStrategyHandler extends AbstractStrategyHandler
 {
     /**
@@ -20,7 +21,8 @@ final class IpAddressStrategyHandler extends AbstractStrategyHandler
             throw new MissingArgumentException("The remote server did not return 'IPs' config");
         }
         $ipAddresses = array_map('trim', explode(',', $ipAddresses));
-        $enabled = \false;
+
+        $enabled = false;
         $currentIpAddress = $context->getIpAddress();
         if ($currentIpAddress !== null) {
             foreach ($ipAddresses as $ipAddress) {
@@ -30,19 +32,23 @@ final class IpAddressStrategyHandler extends AbstractStrategyHandler
                     continue;
                 }
                 if ($calculator->isInRange($currentIpAddress)) {
-                    $enabled = \true;
+                    $enabled = true;
                     break;
                 }
             }
         }
+
         if (!$enabled) {
-            return \false;
+            return false;
         }
+
         if (!$this->validateConstraints($strategy, $context)) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
+
     #[Override]
     public function getStrategyName(): string
     {

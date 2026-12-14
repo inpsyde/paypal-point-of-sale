@@ -4,9 +4,11 @@ namespace Syde\Vendor\Zettle\Unleash\Client\Variant;
 
 use Syde\Vendor\Zettle\Unleash\Client\Configuration\Context;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\Variant;
+
 interface VariantHandler
 {
     public function getDefaultVariant(): Variant;
+
     /**
      * @param array<Variant> $variants
      */

@@ -35,7 +35,7 @@ class PastSalesNotice implements NoticeInterface
     {
         // Stays pending while order creation is off, so it shows once the merchant turns it on.
         if (!$this->orderCreationEnabled || !$this->isPending()) {
-            return \false;
+            return false;
         }
         return current_user_can('manage_woocommerce') && $this->isShownOnCurrentScreen();
     }
@@ -77,8 +77,8 @@ class PastSalesNotice implements NoticeInterface
     {
         $screen = get_current_screen();
         if (!$screen || !function_exists('wc_get_screen_ids')) {
-            return \false;
+            return false;
         }
-        return in_array($screen->id, [...wc_get_screen_ids(), 'dashboard', 'plugins'], \true);
+        return in_array($screen->id, [...wc_get_screen_ids(), 'dashboard', 'plugins'], true);
     }
 }

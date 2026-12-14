@@ -1,34 +1,56 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase;
 
 use DateTime;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Coordinates\Coordinates;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase\Type\SourceType;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\User\User;
+
 final class Purchase
 {
     private string $uuid;
+
     private string $uuid1;
+
     private DateTime $timestamp;
+
     private ?Coordinates $coordinates = null;
+
     private string $country;
+
     private string $currency;
+
     private User $user;
+
     private int $organizationId;
+
     private int $purchaseNumber;
+
     private float $amount;
+
     private float $vatAmount;
+
     private array $products;
+
     private array $payments;
+
     private array $vatAmounts;
+
     private bool $receiptCopyAllowed;
+
     private ?bool $published = null;
+
     private bool $refund;
+
     private bool $refunded;
+
     private ?string $refundsPurchaseUuid = null;
+
     private ?SourceType $sourceType = null;
+
     /**
      * Purchase constructor.
      *
@@ -54,8 +76,28 @@ final class Purchase
      * @param SourceType|null $sourceType
      * @param bool|null $published
      */
-    public function __construct(string $uuid, string $uuid1, DateTime $timestamp, string $country, string $currency, User $user, int $organizationId, int $purchaseNumber, float $amount, float $vatAmount, array $products, array $payments, array $vatAmounts, bool $receiptCopyAllowed, bool $refund, bool $refunded, ?Coordinates $coordinates = null, ?SourceType $sourceType = null, ?bool $published = null)
-    {
+    public function __construct(
+        string $uuid,
+        string $uuid1,
+        DateTime $timestamp,
+        string $country,
+        string $currency,
+        User $user,
+        int $organizationId,
+        int $purchaseNumber,
+        float $amount,
+        float $vatAmount,
+        array $products,
+        array $payments,
+        array $vatAmounts,
+        bool $receiptCopyAllowed,
+        bool $refund,
+        bool $refunded,
+        ?Coordinates $coordinates = null,
+        ?SourceType $sourceType = null,
+        ?bool $published = null
+    ) {
+
         $this->uuid = $uuid;
         $this->uuid1 = $uuid1;
         $this->timestamp = $timestamp;
@@ -76,6 +118,7 @@ final class Purchase
         $this->sourceType = $sourceType;
         $this->published = $published;
     }
+
     /**
      * @return string
      */
@@ -83,6 +126,7 @@ final class Purchase
     {
         return $this->uuid;
     }
+
     /**
      * @return string
      */
@@ -90,6 +134,7 @@ final class Purchase
     {
         return $this->uuid1;
     }
+
     /**
      * @return DateTime
      */
@@ -97,6 +142,7 @@ final class Purchase
     {
         return $this->timestamp;
     }
+
     /**
      * @return Coordinates|null
      */
@@ -104,6 +150,7 @@ final class Purchase
     {
         return $this->coordinates;
     }
+
     /**
      * @return string
      */
@@ -111,6 +158,7 @@ final class Purchase
     {
         return $this->country;
     }
+
     /**
      * @return string
      */
@@ -118,6 +166,7 @@ final class Purchase
     {
         return $this->currency;
     }
+
     /**
      * @return User
      */
@@ -125,6 +174,7 @@ final class Purchase
     {
         return $this->user;
     }
+
     /**
      * @return int
      */
@@ -132,6 +182,7 @@ final class Purchase
     {
         return $this->organizationId;
     }
+
     /**
      * @return int
      */
@@ -139,6 +190,7 @@ final class Purchase
     {
         return $this->purchaseNumber;
     }
+
     /**
      * @return float
      */
@@ -146,6 +198,7 @@ final class Purchase
     {
         return $this->amount;
     }
+
     /**
      * @return float
      */
@@ -153,6 +206,7 @@ final class Purchase
     {
         return $this->vatAmount;
     }
+
     /**
      * @return array
      */
@@ -160,6 +214,7 @@ final class Purchase
     {
         return $this->products;
     }
+
     /**
      * @return array
      */
@@ -167,6 +222,7 @@ final class Purchase
     {
         return $this->payments;
     }
+
     /**
      * @return array
      */
@@ -174,6 +230,7 @@ final class Purchase
     {
         return $this->vatAmounts;
     }
+
     /**
      * @return bool
      */
@@ -181,6 +238,7 @@ final class Purchase
     {
         return $this->receiptCopyAllowed;
     }
+
     /**
      * @return bool|null
      */
@@ -188,6 +246,7 @@ final class Purchase
     {
         return $this->published;
     }
+
     /**
      * @return bool
      */
@@ -195,6 +254,7 @@ final class Purchase
     {
         return $this->refund;
     }
+
     /**
      * @return bool
      */
@@ -202,6 +262,7 @@ final class Purchase
     {
         return $this->refunded;
     }
+
     /**
      * UUID of the original purchase this refund reverses, when this purchase is a refund.
      */
@@ -209,11 +270,14 @@ final class Purchase
     {
         return $this->refundsPurchaseUuid;
     }
+
     public function setRefundsPurchaseUuid(?string $refundsPurchaseUuid): self
     {
         $this->refundsPurchaseUuid = $refundsPurchaseUuid;
+
         return $this;
     }
+
     /**
      * @return SourceType|null
      */

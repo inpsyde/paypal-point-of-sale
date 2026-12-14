@@ -8,6 +8,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Syde\Vendor\Zettle\Symfony\Component\EventDispatcher\Attribute;
 
 /**
@@ -24,7 +25,11 @@ class AsEventListener
      * @param int         $priority   The priority of this listener if several are declared for the same event
      * @param string|null $dispatcher The service id of the event dispatcher to listen to
      */
-    public function __construct(public ?string $event = null, public ?string $method = null, public int $priority = 0, public ?string $dispatcher = null)
-    {
+    public function __construct(
+        public ?string $event = null,
+        public ?string $method = null,
+        public int $priority = 0,
+        public ?string $dispatcher = null,
+    ) {
     }
 }

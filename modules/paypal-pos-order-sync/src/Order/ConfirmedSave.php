@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Order;
 
 use RuntimeException;
 use WC_Data;
+
 /**
  * WC's save() swallows storage errors and exceptions from save hooks. A save counts once its last
  * hook ran and the record is found; otherwise the partial record is deleted so a retry can't
@@ -29,17 +31,18 @@ final class ConfirmedSave
         $hook = "woocommerce_after_{$objectType}_object_save";
         // First of all listeners, so a later one throwing can't hide a completed save.
         // phpcs:ignore Syde.WordPress.HookPriority.PHP_INT_MIN -- removed again right below.
-        add_action($hook, $recordSave, \PHP_INT_MIN);
+        add_action($hook, $recordSave, PHP_INT_MIN);
         try {
             $record = $save();
         } finally {
-            remove_action($hook, $recordSave, \PHP_INT_MIN);
+            remove_action($hook, $recordSave, PHP_INT_MIN);
         }
-        if (in_array($record->get_id(), $savedIds, \true) && $isFound()) {
+
+        if (in_array($record->get_id(), $savedIds, true) && $isFound()) {
             return;
         }
         if ($record->get_id() > 0) {
-            $record->delete(\true);
+            $record->delete(true);
         }
         // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- escaped by the caller.
         throw new RuntimeException($failure);

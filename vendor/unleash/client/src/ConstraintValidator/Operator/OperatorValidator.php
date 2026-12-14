@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Unleash\Client\ConstraintValidator\Operator;
 
 use Syde\Vendor\Zettle\Unleash\Client\Exception\OperatorValidatorException;
+
 /**
  * @internal
  */

@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Db\QueueTable;
@@ -36,19 +37,28 @@ use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use Syde\Vendor\Zettle\Psr\Log\NullLogger;
 use Throwable;
 use wpdb;
+
 $wire = static function (string ...$parts): callable {
     $class = array_shift($parts);
+
     return static function (C $container) use ($class, $parts): object {
-        return new $class(...array_map(static function (string $key) use ($container): mixed {
-            return $container->get($key);
-        }, $parts));
+        return new $class(
+            ...array_map(
+                static function (string $key) use ($container): mixed {
+                    return $container->get($key);
+                },
+                $parts
+            )
+        );
     };
 };
+
 $scalar = static function (mixed $thing): callable {
     return static function () use ($thing): mixed {
         return $thing;
     };
 };
+
 return [
     'inpsyde.queue.namespace' => $scalar('inpsyde'),
     'inpsyde.queue.failed.retry.count' => $scalar(3),
@@ -69,10 +79,12 @@ return [
     'inpsyde.queue.factory' => static function (C $container): JobRecordFactoryInterface {
         $prefix = "{$container->get('inpsyde.queue.namespace')}.job";
         $container = new JobContainer($container, $prefix);
+
         return new ContainerAwareJobRecordFactory($container);
     },
     'inpsyde.queue.wpdb' => static function (): wpdb {
         global $wpdb;
+
         return $wpdb;
     },
     'inpsyde.is-multisite' => static function (): bool {
@@ -87,7 +99,13 @@ return [
     'inpsyde.queue.temp-dir' => static function (): string {
         return (string) get_temp_dir();
     },
-    'inpsyde.queue.repository' => $wire(WpDbJobRepository::class, 'inpsyde.queue.wpdb', 'inpsyde.queue.table', 'inpsyde.queue.factory', 'inpsyde.queue.logger'),
+    'inpsyde.queue.repository' => $wire(
+        WpDbJobRepository::class,
+        'inpsyde.queue.wpdb',
+        'inpsyde.queue.table',
+        'inpsyde.queue.factory',
+        'inpsyde.queue.logger'
+    ),
     'inpsyde.queue.exception-handler' => static function (): callable {
         return static function (Throwable $exception): void {
             //Silence. This is intended to be overwritten/extended by clients
@@ -101,30 +119,43 @@ return [
          * If WP_CLI is used manually, we allow infinite items to be processed
          * unless the command itself allows and makes use of custom settings
          */
-        $cron = defined('DOING_CRON') && \DOING_CRON;
-        return new ItemsCountStopper($cron ? 1000000 : -1);
+        $cron = (defined('DOING_CRON') && DOING_CRON);
+
+        return new ItemsCountStopper(
+            $cron
+                ? 1000000
+                : -1
+        );
     },
     'inpsyde.queue.stopper.web' => static function (C $container): Stopper {
         /**
          * Take max a third of the max. execution time.
          */
         $time = ini_get('max_execution_time');
-        $time = !(int) $time ? 10 : $time / 3;
+        $time = !(int) $time
+            ? 10
+            : $time / 3;
+
         return new TimeStopper((float) $time);
     },
     'inpsyde.queue.stopper' => static function (C $container): Stopper {
-        if (defined('WP_CLI') && \WP_CLI) {
+        if (defined('WP_CLI') && WP_CLI) {
             return $container->get('inpsyde.queue.stopper.cli');
         }
+
         return $container->get('inpsyde.queue.stopper.web');
     },
     'inpsyde.queue.logger' => static function (C $container): LoggerInterface {
-        if (defined('WP_CLI') && \WP_CLI) {
+        if (defined('WP_CLI') && WP_CLI) {
             return new WpCliLogger();
         }
+
         return new NullLogger();
     },
-    'inpsyde.queue.logger.array' => $wire(ArrayLogger::class, 'inpsyde.queue.logger'),
+    'inpsyde.queue.logger.array' => $wire(
+        ArrayLogger::class,
+        'inpsyde.queue.logger'
+    ),
     /**
      * It feels natural to scope the locker option key under the current namespace.
      * But what if there are multiple instances of the queue module all executing at the same time?
@@ -136,6 +167,7 @@ return [
         $namespace = $container->get('inpsyde.queue.namespace');
         $siteId = $container->get('inpsyde.queue.site');
         $tempDir = rtrim($container->get('inpsyde.queue.temp-dir'), '/');
+
         return "{$tempDir}/{$namespace}-queue-{$siteId}.lock";
     },
     'inpsyde.queue.locker.timeout' => static function (C $container): int {
@@ -144,41 +176,58 @@ return [
         if ($envTimeout) {
             return $envTimeout;
         }
+
         return max((int) ini_get('max_execution_time'), 30);
     },
     'inpsyde.queue.locker' => static function (C $container): Locker {
-        return new FileBasedLocker($container->get('inpsyde.queue.locker.timeout'), $container->get('inpsyde.queue.locker.file.path'));
+        return new FileBasedLocker(
+            $container->get('inpsyde.queue.locker.timeout'),
+            $container->get('inpsyde.queue.locker.file.path')
+        );
     },
     'inpsyde.queue.runner' => static function (C $container): Runner {
-        return new AggregateRunner(...$container->get('inpsyde.queue.runners'));
+        return new AggregateRunner(
+            ...$container->get('inpsyde.queue.runners')
+        );
     },
     'inpsyde.queue.runners' => static function (C $container): array {
-        $runners = [$container->get('inpsyde.queue.runner.heartbeat'), $container->get('inpsyde.queue.runner.wp-cron')];
+        $runners = [
+            $container->get('inpsyde.queue.runner.heartbeat'),
+            $container->get('inpsyde.queue.runner.wp-cron'),
+        ];
+
         if ($container->get('inpsyde.queue.runner.can-run-on-shutdown')) {
             $runners[] = $container->get('inpsyde.queue.runner.shutdown');
         }
+
         return $runners;
     },
     'inpsyde.queue.runner.wp-cron' => static function (C $container): Runner {
-        return new WpCronRunner($container->get('inpsyde.queue.namespace'));
+        return new WpCronRunner(
+            $container->get('inpsyde.queue.namespace')
+        );
     },
     'inpsyde.queue.runner.async' => static function (C $container): Runner {
         $namespace = $container->get('inpsyde.queue.rest.namespace');
         $endpoint = $container->get('inpsyde.queue.rest.v1.endpoint.process');
         $restPath = $namespace . $endpoint->route();
+
         return new AsyncRequestRunner($restPath);
     },
     'inpsyde.queue.runner.shutdown' => static function (C $container): Runner {
         return new WpShutdownRunner();
     },
     'inpsyde.queue.runner.can-run-on-shutdown' => static function (C $container): bool {
-        return is_admin() && !wp_doing_ajax();
-        // do not slow down customers, ajax requests, etc.
+        return is_admin() && !wp_doing_ajax(); // do not slow down customers, ajax requests, etc.
     },
     'inpsyde.queue.runner.heartbeat' => static function (C $container): Runner {
         return new WpHeartbeatRunner($container->get('inpsyde.queue.runner.shutdown'));
     },
-    'inpsyde.queue.walker' => $wire(StoppableQueueWalker::class, 'inpsyde.queue.iterator', 'inpsyde.queue.stopper'),
+    'inpsyde.queue.walker' => $wire(
+        StoppableQueueWalker::class,
+        'inpsyde.queue.iterator',
+        'inpsyde.queue.stopper'
+    ),
     'inpsyde.queue.network-state.factory' => static function (C $container): callable {
         return static function (): NetworkState {
             return NetworkState::create();
@@ -186,29 +235,56 @@ return [
     },
     'inpsyde.queue.processor' => static function (C $container): QueueProcessor {
         $builder = new ProcessorBuilder($container->get('inpsyde.queue.factory'));
-        return $builder->withRepository($container->get('inpsyde.queue.repository'))->withLocker($container->get('inpsyde.queue.locker'))->withLogger($container->get('inpsyde.queue.logger'))->withNetworkSupport($container->get('inpsyde.is-multisite'))->withExceptionHandler($container->get('inpsyde.queue.exception-handler'))->withMaxRetriesCount($container->get('inpsyde.queue.failed.retry.count'))->withRetryDelay($container->get('inpsyde.queue.failed.retry.delay'))->build();
+
+        return $builder
+            ->withRepository($container->get('inpsyde.queue.repository'))
+            ->withLocker($container->get('inpsyde.queue.locker'))
+            ->withLogger($container->get('inpsyde.queue.logger'))
+            ->withNetworkSupport($container->get('inpsyde.is-multisite'))
+            ->withExceptionHandler($container->get('inpsyde.queue.exception-handler'))
+            ->withMaxRetriesCount($container->get('inpsyde.queue.failed.retry.count'))
+            ->withRetryDelay($container->get('inpsyde.queue.failed.retry.delay'))
+            ->build();
     },
     'inpsyde.queue.create-job-record' => static function (C $container): callable {
-        return static function (string $type, array $args = [], ?int $siteId = null) use ($container): JobRecord {
+        return static function (
+            string $type,
+            array $args = [],
+            ?int $siteId = null
+        ) use ($container): JobRecord {
             $factory = $container->get('inpsyde.queue.factory');
             assert($factory instanceof JobRecordFactoryInterface);
-            return $factory->fromData($type, Context::fromArray($args, $siteId));
+
+            return $factory->fromData(
+                $type,
+                Context::fromArray($args, $siteId)
+            );
         };
     },
     'inpsyde.queue.add-job-record' => static function (C $container): callable {
-        return static function (JobRecord $jobRecord, ?JobRepository $repository = null) use ($container): void {
+        return static function (
+            JobRecord $jobRecord,
+            ?JobRepository $repository = null
+        ) use ($container): void {
             $repository = $repository ?? $container->get('inpsyde.queue.repository');
             assert($repository instanceof JobRepository);
             $repository->add($jobRecord);
         };
     },
     'inpsyde.queue.enqueue-job' => static function (C $container): callable {
-        return static function (string $type, array $args = [], ?int $siteId = null, ?JobRepository $repository = null) use ($container): void {
+        return static function (
+            string $type,
+            array $args = [],
+            ?int $siteId = null,
+            ?JobRepository $repository = null
+        ) use ($container): void {
             $createJobRecord = $container->get('inpsyde.queue.create-job-record');
             $jobRecord = $createJobRecord($type, $args, $siteId);
+
             if ($jobRecord->job() instanceof NullJob) {
                 return;
             }
+
             $addJobRecord = $container->get('inpsyde.queue.add-job-record');
             $addJobRecord($jobRecord, $repository);
         };
@@ -216,6 +292,7 @@ return [
     'inpsyde.queue.rest.namespace' => static function (C $container): string {
         $namespace = $container->get('inpsyde.queue.namespace');
         $processEndpoint = $container->get('inpsyde.queue.rest.v1.endpoint.process');
+
         return "{$namespace}-queue/{$processEndpoint->version()}";
     },
     'inpsyde.queue.rest.v1.endpoint.meta-callback' => static function (C $container): callable {
@@ -224,11 +301,23 @@ return [
         };
     },
     'inpsyde.queue.rest.v1.endpoint.process' => static function (C $container): EndpointInterface {
-        return new ProcessEndpoint(new ProcessorBuilder($container->get('inpsyde.queue.factory')), $container->get('inpsyde.queue.repository'), $container->get('inpsyde.queue.locker'), $container->get('inpsyde.queue.logger.array'), $container->get('inpsyde.queue.rest.v1.endpoint.meta-callback'), $container->get('inpsyde.is-multisite'), $container->get('inpsyde.queue.failed.retry.count'), $container->get('inpsyde.queue.failed.retry.delay'));
+        return new ProcessEndpoint(
+            new ProcessorBuilder($container->get('inpsyde.queue.factory')),
+            $container->get('inpsyde.queue.repository'),
+            $container->get('inpsyde.queue.locker'),
+            $container->get('inpsyde.queue.logger.array'),
+            $container->get('inpsyde.queue.rest.v1.endpoint.meta-callback'),
+            $container->get('inpsyde.is-multisite'),
+            $container->get('inpsyde.queue.failed.retry.count'),
+            $container->get('inpsyde.queue.failed.retry.delay')
+        );
     },
     'inpsyde.queue.rest.v1.endpoint.process.url' => static function (C $container): string {
         $processEndpoint = $container->get('inpsyde.queue.rest.v1.endpoint.process');
         assert($processEndpoint instanceof EndpointInterface);
-        return rest_url($container->get('inpsyde.queue.rest.namespace') . $processEndpoint->route());
+
+        return rest_url(
+            $container->get('inpsyde.queue.rest.namespace') . $processEndpoint->route()
+        );
     },
 ];

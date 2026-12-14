@@ -1,15 +1,18 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\StateMachine\Event;
 
 use Syde\Vendor\Zettle\Psr\EventDispatcher\ListenerProviderInterface;
+
 class TransitionAwareListenerProvider implements ListenerProviderInterface
 {
     /**
      * @var ListenerProvider[]
      */
     private array $listeners = [];
+
     public function listen(string $state, callable $listener): void
     {
         if (!isset($this->listeners[$state])) {
@@ -17,6 +20,7 @@ class TransitionAwareListenerProvider implements ListenerProviderInterface
         }
         $this->listeners[$state]->addListener($listener);
     }
+
     /**
      * phpcs:disable Syde.Functions.ReturnTypeDeclaration
      */
@@ -29,6 +33,7 @@ class TransitionAwareListenerProvider implements ListenerProviderInterface
         if (!isset($this->listeners[$state])) {
             return yield from [];
         }
+
         yield from $this->listeners[$state]->getListenersForEvent($event);
     }
 }

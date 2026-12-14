@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Backfill;
 
 use DateTimeImmutable;
 use DateTimeInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\OrderSync\Job\BackfillJob;
+
 /**
  * Starts and tracks imports of Zettle purchase history. The paging itself runs in
  * BackfillJob, one page per queue run, so no request has to import the whole history.
@@ -24,20 +26,34 @@ class PurchaseBackfill
     private const MISSED_WINDOW_DAYS = 30;
     // A run that hasn't reported for this long is treated as gone; retries span about 40 minutes.
     private const STALE_SECONDS = 3600;
+
     /**
      * @var callable
      */
     private $enqueueJob;
+
     private bool $enabled;
+
     /**
      * @var callable(): bool
      */
     private $isOnboarded;
+
     private WritableContainerInterface $setupInfo;
+
     private bool $autoRecovery;
+
     private bool $importOnSetup;
-    public function __construct(callable $enqueueJob, bool $enabled, callable $isOnboarded, WritableContainerInterface $setupInfo, bool $autoRecovery = \true, bool $importOnSetup = \true)
-    {
+
+    public function __construct(
+        callable $enqueueJob,
+        bool $enabled,
+        callable $isOnboarded,
+        WritableContainerInterface $setupInfo,
+        bool $autoRecovery = true,
+        bool $importOnSetup = true
+    ) {
+
         $this->enqueueJob = $enqueueJob;
         $this->enabled = $enabled;
         $this->isOnboarded = $isOnboarded;
@@ -45,35 +61,49 @@ class PurchaseBackfill
         $this->autoRecovery = $autoRecovery;
         $this->importOnSetup = $importOnSetup;
     }
+
     public function isEnabled(): bool
     {
         return $this->enabled;
     }
+
     public function isRunning(): bool
     {
         $status = $this->status();
+
         return $status['state'] === 'running' && time() - $status['updated'] < self::STALE_SECONDS;
     }
+
     /**
      * Queues an import of every purchase made at or after $since, or of the whole history.
      * $replaceRunning supersedes a running import, which stops at its next page. An interrupted or
      * superseded import's range is taken over; a failed one's isn't, as it would fail again.
      */
-    public function start(?DateTimeInterface $since = null, bool $replaceRunning = \false): bool
+    public function start(?DateTimeInterface $since = null, bool $replaceRunning = false): bool
     {
-        if (!$this->enabled || !$replaceRunning && $this->isRunning()) {
-            return \false;
+        if (!$this->enabled || (!$replaceRunning && $this->isRunning())) {
+            return false;
         }
-        $run = uniqid('', \true);
+
+        $run = uniqid('', true);
         $startDate = $since !== null ? $since->format(DateTimeInterface::ATOM) : '';
         $last = $this->status();
-        if (in_array($last['state'], ['running', 'interrupted'], \true)) {
+        if (in_array($last['state'], ['running', 'interrupted'], true)) {
             $startDate = self::earlier($startDate, $last['since']);
         }
-        $this->saveStatus(['run' => $run, 'state' => 'running', 'since' => $startDate, 'queued' => 0, 'pages' => 0, 'error' => '']);
-        ($this->enqueueJob)(BackfillJob::TYPE, ['run' => $run, 'startDate' => $startDate, 'cursor' => '', 'page' => 0]);
-        return \true;
+        $this->saveStatus(
+            ['run' => $run, 'state' => 'running', 'since' => $startDate, 'queued' => 0, 'pages' => 0, 'error' => '']
+        );
+        ($this->enqueueJob)(BackfillJob::TYPE, [
+            'run' => $run,
+            'startDate' => $startDate,
+            'cursor' => '',
+            'page' => 0,
+        ]);
+
+        return true;
     }
+
     /**
      * Queues an import of the last 30 days, catching webhooks lost while the plugin was active.
      */
@@ -81,6 +111,7 @@ class PurchaseBackfill
     {
         return $this->start(new DateTimeImmutable(sprintf('-%d days', self::MISSED_WINDOW_DAYS)));
     }
+
     /**
      * Remembers when the plugin was deactivated, and stops a running import; its queued page
      * stops when it runs.
@@ -95,18 +126,22 @@ class PurchaseBackfill
             $this->saveStatus($status);
         }
     }
+
     /**
      * Imports the whole history once, when onboarding completes for the first time. It replaces
      * a running import, which the whole history covers.
      */
     public function startSetupImport(): bool
     {
-        if (!$this->importOnSetup || $this->setupInfo->has(self::SETUP_IMPORT_KEY) || !$this->start(null, \true)) {
-            return \false;
+        if (!$this->importOnSetup || $this->setupInfo->has(self::SETUP_IMPORT_KEY) || !$this->start(null, true)) {
+            return false;
         }
+
         $this->setupInfo->set(self::SETUP_IMPORT_KEY, time());
-        return \true;
+
+        return true;
     }
+
     /**
      * Imports what was sold while the plugin was inactive. Does nothing on first activation,
      * when switched off in the settings, or before onboarding is completed.
@@ -114,16 +149,18 @@ class PurchaseBackfill
     public function recoverAfterReactivation(): bool
     {
         if (!$this->setupInfo->has(self::DEACTIVATED_AT_KEY)) {
-            return \false;
+            return false;
         }
         $deactivatedAt = (int) $this->setupInfo->get(self::DEACTIVATED_AT_KEY);
         $this->setupInfo->unset(self::DEACTIVATED_AT_KEY);
         if ($deactivatedAt <= 0 || !$this->autoRecovery || !($this->isOnboarded)()) {
-            return \false;
+            return false;
         }
+
         // The inactive period must be imported even if an older import is still running.
-        return $this->start(new DateTimeImmutable('@' . ($deactivatedAt - self::OVERLAP_SECONDS)), \true);
+        return $this->start(new DateTimeImmutable('@' . ($deactivatedAt - self::OVERLAP_SECONDS)), true);
     }
+
     /**
      * Keeps the first failure. Skipped during onboarding, where the setup import choice decides
      * about past sales.
@@ -131,9 +168,10 @@ class PurchaseBackfill
     public function rememberWebhookGap(): void
     {
         if (($this->isOnboarded)() && !get_option(self::WEBHOOK_GAP_OPTION)) {
-            update_option(self::WEBHOOK_GAP_OPTION, time(), \false);
+            update_option(self::WEBHOOK_GAP_OPTION, time(), false);
         }
     }
+
     /**
      * Requires a working webhook registration. start() keeps the range of an import this replaces.
      */
@@ -141,11 +179,13 @@ class PurchaseBackfill
     {
         $gapStart = (int) get_option(self::WEBHOOK_GAP_OPTION, 0);
         if ($gapStart <= 0 || !($this->isOnboarded)()) {
-            return \false;
+            return false;
         }
         delete_option(self::WEBHOOK_GAP_OPTION);
-        return $this->start(new DateTimeImmutable('@' . ($gapStart - self::OVERLAP_SECONDS)), \true);
+
+        return $this->start(new DateTimeImmutable('@' . ($gapStart - self::OVERLAP_SECONDS)), true);
     }
+
     /**
      * Whether $run should import its next page: it's the current import and wasn't stopped.
      */
@@ -153,11 +193,13 @@ class PurchaseBackfill
     {
         return $this->isCurrent($run) && $this->status()['state'] === 'running';
     }
+
     public function recordPage(string $run, int $queued): void
     {
         if (!$this->isCurrent($run)) {
             return;
         }
+
         $status = $this->status();
         // A page that succeeds after a retry clears the earlier error.
         $status['state'] = 'running';
@@ -166,6 +208,7 @@ class PurchaseBackfill
         $status['pages']++;
         $this->saveStatus($status);
     }
+
     /**
      * Shows an error while the queue still retries the page; the run keeps running.
      */
@@ -174,20 +217,24 @@ class PurchaseBackfill
         if (!$this->isCurrent($run)) {
             return;
         }
+
         $status = $this->status();
         $status['error'] = $error;
         $this->saveStatus($status);
     }
+
     public function finish(string $run, string $error = ''): void
     {
         if (!$this->isCurrent($run)) {
             return;
         }
+
         $status = $this->status();
         $status['state'] = $error === '' ? 'done' : 'failed';
         $status['error'] = $error;
         $this->saveStatus($status);
     }
+
     /**
      * @return array{
      *     run: string,
@@ -202,8 +249,18 @@ class PurchaseBackfill
     public function status(): array
     {
         $status = (array) get_option(self::STATUS_OPTION, []);
-        return ['run' => (string) ($status['run'] ?? ''), 'state' => (string) ($status['state'] ?? ''), 'since' => (string) ($status['since'] ?? ''), 'queued' => (int) ($status['queued'] ?? 0), 'pages' => (int) ($status['pages'] ?? 0), 'error' => (string) ($status['error'] ?? ''), 'updated' => (int) ($status['updated'] ?? 0)];
+
+        return [
+            'run' => (string) ($status['run'] ?? ''),
+            'state' => (string) ($status['state'] ?? ''),
+            'since' => (string) ($status['since'] ?? ''),
+            'queued' => (int) ($status['queued'] ?? 0),
+            'pages' => (int) ($status['pages'] ?? 0),
+            'error' => (string) ($status['error'] ?? ''),
+            'updated' => (int) ($status['updated'] ?? 0),
+        ];
     }
+
     /**
      * @param string $startDate ATOM date, or empty for the whole history.
      */
@@ -212,18 +269,21 @@ class PurchaseBackfill
         if ($startDate === '' || $other === '') {
             return '';
         }
+
         return new DateTimeImmutable($other) < new DateTimeImmutable($startDate) ? $other : $startDate;
     }
+
     private function isCurrent(string $run): bool
     {
         return $this->status()['run'] === $run;
     }
+
     /**
      * @param array<string, mixed> $status
      */
     private function saveStatus(array $status): void
     {
         $status['updated'] = time();
-        update_option(self::STATUS_OPTION, $status, \false);
+        update_option(self::STATUS_OPTION, $status, false);
     }
 }

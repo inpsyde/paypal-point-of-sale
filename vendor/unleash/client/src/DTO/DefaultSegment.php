@@ -3,19 +3,24 @@
 namespace Syde\Vendor\Zettle\Unleash\Client\DTO;
 
 use Override;
+
 final readonly class DefaultSegment implements Segment
 {
     /**
      * @param array<Constraint> $constraints
      */
-    public function __construct(private int $id, private array $constraints)
-    {
+    public function __construct(
+        private int $id,
+        private array $constraints,
+    ) {
     }
+
     #[Override]
     public function getId(): int
     {
         return $this->id;
     }
+
     #[Override]
     public function getConstraints(): array
     {

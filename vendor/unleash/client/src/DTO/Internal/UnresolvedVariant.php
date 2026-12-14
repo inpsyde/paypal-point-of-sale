@@ -7,45 +7,54 @@ use Override;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\Variant;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\VariantPayload;
 use Syde\Vendor\Zettle\Unleash\Client\Enum\Stickiness;
+
 /**
  * @internal
  */
 final readonly class UnresolvedVariant implements Variant
 {
-    public function __construct(private string $name)
-    {
+    public function __construct(
+        private string $name,
+    ) {
     }
+
     #[Override]
     public function getName(): string
     {
         return $this->name;
     }
+
     #[Override]
     public function isEnabled(): bool
     {
-        return \false;
+        return false;
     }
+
     #[Override]
     public function getPayload(): ?VariantPayload
     {
         return null;
     }
+
     #[Override]
     public function getWeight(): int
     {
         return 0;
     }
+
     #[Override]
     public function getOverrides(): array
     {
         return [];
     }
+
     #[ExpectedValues(valuesFromClass: Stickiness::class)]
     #[Override]
     public function getStickiness(): string
     {
         return Stickiness::DEFAULT;
     }
+
     /**
      * todo Change to null once rector supports it
      *
@@ -58,8 +67,9 @@ final readonly class UnresolvedVariant implements Variant
     {
         return null;
     }
+
     public function isFeatureEnabled(): bool
     {
-        return \false;
+        return false;
     }
 }

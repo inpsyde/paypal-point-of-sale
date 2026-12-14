@@ -4,6 +4,7 @@ namespace Syde\Vendor\Zettle\Unleash\Client\Bootstrap;
 
 use JsonSerializable;
 use Traversable;
+
 interface BootstrapProvider
 {
     /**

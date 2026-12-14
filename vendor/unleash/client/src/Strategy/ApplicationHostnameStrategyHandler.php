@@ -5,6 +5,7 @@ namespace Syde\Vendor\Zettle\Unleash\Client\Strategy;
 use Override;
 use Syde\Vendor\Zettle\Unleash\Client\Configuration\Context;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\Strategy;
+
 final class ApplicationHostnameStrategyHandler extends AbstractStrategyHandler
 {
     #[Override]
@@ -12,20 +13,25 @@ final class ApplicationHostnameStrategyHandler extends AbstractStrategyHandler
     {
         return 'applicationHostname';
     }
+
     #[Override]
     public function isEnabled(Strategy $strategy, Context $context): bool
     {
         if (!$hostnames = $this->findParameter('hostNames', $strategy)) {
-            return \false;
+            return false;
         }
+
         $hostnames = array_map('trim', explode(',', $hostnames));
-        $enabled = in_array($context->getHostname(), $hostnames, \true);
+        $enabled = in_array($context->getHostname(), $hostnames, true);
+
         if (!$enabled) {
-            return \false;
+            return false;
         }
+
         if (!$this->validateConstraints($strategy, $context)) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
 }

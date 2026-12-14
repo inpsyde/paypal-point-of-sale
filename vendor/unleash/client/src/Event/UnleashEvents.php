@@ -11,6 +11,7 @@ final class UnleashEvents
      * @var string
      */
     public const FEATURE_TOGGLE_NOT_FOUND = 'unleash.event.toggle.not_found';
+
     /**
      * Triggered when a feature toggle is disabled.
      *
@@ -18,6 +19,7 @@ final class UnleashEvents
      * @var string
      */
     public const FEATURE_TOGGLE_DISABLED = 'unleash.event.toggle.disabled';
+
     /**
      * Triggered when no strategy handler has been found for the feature.
      *
@@ -25,6 +27,7 @@ final class UnleashEvents
      * @var string
      */
     public const FEATURE_TOGGLE_MISSING_STRATEGY_HANDLER = 'unleash.event.toggle.missing_strategy_handler';
+
     /**
      * Triggered when fetching features from server fails.
      *
@@ -32,6 +35,7 @@ final class UnleashEvents
      * @var string
      */
     public const FETCHING_DATA_FAILED = 'unleash.event.server.fetching_failed';
+
     /**
      * Triggered when feature has impression data enabled.
      *

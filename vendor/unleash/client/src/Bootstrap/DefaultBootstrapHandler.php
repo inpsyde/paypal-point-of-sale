@@ -5,6 +5,7 @@ namespace Syde\Vendor\Zettle\Unleash\Client\Bootstrap;
 use JsonException;
 use Override;
 use Traversable;
+
 final readonly class DefaultBootstrapHandler implements BootstrapHandler
 {
     /**
@@ -17,11 +18,14 @@ final readonly class DefaultBootstrapHandler implements BootstrapHandler
         if ($bootstrap === null) {
             return null;
         }
+
         if ($bootstrap instanceof Traversable) {
             $bootstrap = iterator_to_array($bootstrap);
         }
-        $result = json_encode($bootstrap, \JSON_THROW_ON_ERROR);
-        assert($result !== \false);
+
+        $result = json_encode($bootstrap, JSON_THROW_ON_ERROR);
+        assert($result !== false);
+
         return $result;
     }
 }

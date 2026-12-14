@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Metrics;
 
 use Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Adapter\Unleash\Cache\OptionsCache;
@@ -13,6 +14,7 @@ use Syde\Vendor\Zettle\Unleash\Client\Metrics\MetricsBucket;
 use Syde\Vendor\Zettle\Unleash\Client\Metrics\MetricsBucketToggle;
 use Syde\Vendor\Zettle\Unleash\Client\Metrics\MetricsHandler;
 use Syde\Vendor\Zettle\Unleash\Client\Metrics\MetricsSender;
+
 /**
  * Reports each distinct flag outcome once per site and metrics interval, instead of every
  * evaluation. For a daily interval, the "yes" count of a flag in Unleash is the number of sites
@@ -38,23 +40,31 @@ final class ExposureMetricsHandler implements MetricsHandler, MetricsSenderAware
      * @var array<string, array{string, bool, string|null}>
      */
     private array $seen = [];
+
     private ?MetricsSender $sender = null;
+
     /**
      * @param \Closure(): int $clock Returns the current Unix timestamp.
      * @param int $interval The metrics interval in seconds.
      */
-    public function __construct(private readonly OptionsCache $cache, private readonly \Closure $clock, private readonly int $interval)
-    {
+    public function __construct(
+        private readonly OptionsCache $cache,
+        private readonly \Closure $clock,
+        private readonly int $interval
+    ) {
     }
+
     public function setMetricsSender(MetricsSender $metricsSender): void
     {
         $this->sender = $metricsSender;
     }
+
     public function handleMetrics(Feature $feature, bool $successful, ?Variant $variant = null): void
     {
         $outcome = [$feature->getName(), $successful, $variant?->getName()];
         $this->seen[self::outcomeKey($outcome)] = $outcome;
     }
+
     /**
      * Stores the outcomes of this request, and sends the stored ones once the interval has passed.
      */
@@ -63,16 +73,20 @@ final class ExposureMetricsHandler implements MetricsHandler, MetricsSenderAware
         if (!$this->seen) {
             return;
         }
+
         $seen = $this->seen;
         $this->seen = [];
         $now = ($this->clock)();
         $stored = $this->load();
+
         if ($stored === null) {
             // Left behind by the SDK's metrics handler, used before.
             $this->cache->delete(OptionsCache::KEY_LEGACY_METRICS_BUCKET);
             $this->store($now, $seen);
+
             return;
         }
+
         [$start, $outcomes] = $stored;
         if ($now - $start >= $this->interval) {
             // Concurrent requests that found the same due set drop their outcomes. Half the
@@ -83,12 +97,15 @@ final class ExposureMetricsHandler implements MetricsHandler, MetricsSenderAware
                 $this->store($now, $seen);
                 $this->send($start, $now, $outcomes);
             }
+
             return;
         }
+
         $merged = $outcomes + $seen;
         if (count($merged) === count($outcomes)) {
             return;
         }
+
         // The set was loaded at the start of the request (autoloaded). If another request has
         // claimed the send since the set's interval started, the set has been sent, and writing
         // it back would bring back the sent interval. The sending request starts the next
@@ -97,8 +114,10 @@ final class ExposureMetricsHandler implements MetricsHandler, MetricsSenderAware
         if ($claimedAt !== null && $claimedAt > $start) {
             return;
         }
+
         $this->store($start, $merged);
     }
+
     /**
      * @param array<string, array{string, bool, string|null}> $outcomes
      */
@@ -107,35 +126,50 @@ final class ExposureMetricsHandler implements MetricsHandler, MetricsSenderAware
         if (!$this->sender || !$outcomes) {
             return;
         }
+
         // The SDK's getVariant() reports the flag as enabled, and then again with the variant.
         // Every toggle counts as a yes, so the plain yes is left out where a variant was
         // reported, or a site would count twice.
         $flagsWithVariants = [];
         foreach ($outcomes as [$flag, $enabled, $variant]) {
             if ($enabled && $variant !== null) {
-                $flagsWithVariants[$flag] = \true;
+                $flagsWithVariants[$flag] = true;
             }
         }
-        $bucket = new MetricsBucket(new \DateTimeImmutable("@{$start}"), new \DateTimeImmutable("@{$now}"));
+
+        $bucket = new MetricsBucket(
+            new \DateTimeImmutable("@{$start}"),
+            new \DateTimeImmutable("@{$now}")
+        );
         foreach ($outcomes as [$flag, $enabled, $variant]) {
             if ($enabled && $variant === null && isset($flagsWithVariants[$flag])) {
                 continue;
             }
-            $bucket->addToggle(new MetricsBucketToggle(new DefaultFeature($flag, $enabled, []), $enabled, $variant === null ? null : new DefaultVariant($variant, \true)));
+            $bucket->addToggle(new MetricsBucketToggle(
+                new DefaultFeature($flag, $enabled, []),
+                $enabled,
+                $variant === null ? null : new DefaultVariant($variant, true)
+            ));
         }
+
         try {
             $this->sender->sendMetrics($bucket);
         } catch (\Throwable) {
             // Metrics are optional. A failed send loses one interval.
         }
     }
+
     /**
      * @param array<string, array{string, bool, string|null}> $outcomes
      */
     private function store(int $start, array $outcomes): void
     {
-        $this->cache->set(OptionsCache::KEY_METRICS, ['start' => $start, 'outcomes' => array_values($outcomes)]);
+        $this->cache->set(OptionsCache::KEY_METRICS, [
+            'start' => $start,
+            'outcomes' => array_values($outcomes),
+        ]);
     }
+
     /**
      * @return array{int, array<string, array{string, bool, string|null}>}|null The start of the
      *     current interval and its outcomes by key, or null if there is none.
@@ -146,15 +180,23 @@ final class ExposureMetricsHandler implements MetricsHandler, MetricsSenderAware
         if (!is_array($stored) || !is_int($stored['start'] ?? null)) {
             return null;
         }
+
         $outcomes = [];
         foreach ((array) ($stored['outcomes'] ?? []) as $outcome) {
-            if (is_array($outcome) && is_string($outcome[0] ?? null) && is_bool($outcome[1] ?? null) && (($outcome[2] ?? null) === null || is_string($outcome[2]))) {
+            if (
+                is_array($outcome)
+                && is_string($outcome[0] ?? null)
+                && is_bool($outcome[1] ?? null)
+                && (($outcome[2] ?? null) === null || is_string($outcome[2]))
+            ) {
                 $outcome = [$outcome[0], $outcome[1], $outcome[2] ?? null];
                 $outcomes[self::outcomeKey($outcome)] = $outcome;
             }
         }
+
         return [$stored['start'], $outcomes];
     }
+
     /**
      * @param array{string, bool, string|null} $outcome
      */

@@ -1,6 +1,6 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
 namespace Syde\Vendor\Zettle;
 
 use Syde\Vendor\Zettle\Inpsyde\Debug\InpsydeDebugModule;
@@ -33,7 +33,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
  * `new FlaggedModule($flags, 'order-sync', new OrderSyncModule())`. Nothing else may depend on
  * its services, since they don't exist while the flag is off.
  */
-return static fn(Flags $flags): array => [
+return static fn (Flags $flags): array => [
     new InpsydeDebugModule(),
     new HttpClientModule(),
     new QueueModule(),

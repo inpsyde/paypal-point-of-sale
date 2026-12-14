@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk;
 
 use Syde\Vendor\Zettle\Psr\Http\Client\ClientExceptionInterface;
@@ -9,22 +10,33 @@ use Syde\Vendor\Zettle\Psr\Http\Message\RequestFactoryInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\StreamFactoryInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\Exception\AuthenticationException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
+
 class Psr18RestClient implements RestClientInterface
 {
     private ClientInterface $client;
+
     private RequestFactoryInterface $requestFactory;
+
     private StreamFactoryInterface $streamFactory;
+
     /**
      * @var callable[]
      */
     private array $listeners;
-    public function __construct(ClientInterface $client, RequestFactoryInterface $requestFactory, StreamFactoryInterface $streamFactory, callable ...$listeners)
-    {
+
+    public function __construct(
+        ClientInterface $client,
+        RequestFactoryInterface $requestFactory,
+        StreamFactoryInterface $streamFactory,
+        callable ...$listeners
+    ) {
+
         $this->client = $client;
         $this->requestFactory = $requestFactory;
         $this->streamFactory = $streamFactory;
         $this->listeners = $listeners;
     }
+
     /**
      * @inheritDoc
      */
@@ -32,6 +44,7 @@ class Psr18RestClient implements RestClientInterface
     {
         return $this->sendRequest('POST', $url, $payload, $modifyRequest);
     }
+
     /**
      * @inheritDoc
      */
@@ -39,13 +52,20 @@ class Psr18RestClient implements RestClientInterface
     {
         return $this->sendRequest('GET', $url, $payload, $modifyRequest);
     }
+
     /**
      * @inheritDoc
      */
     public function put(string $url, array $payload, ?callable $modifyRequest = null): array
     {
-        return $this->sendRequest('PUT', $url, $payload, $modifyRequest);
+        return $this->sendRequest(
+            'PUT',
+            $url,
+            $payload,
+            $modifyRequest
+        );
     }
+
     /**
      * @inheritDoc
      */
@@ -53,6 +73,7 @@ class Psr18RestClient implements RestClientInterface
     {
         return $this->sendRequest('DELETE', $url, $payload, $modifyRequest);
     }
+
     /**
      * @param string $method
      * @param string $url
@@ -65,54 +86,74 @@ class Psr18RestClient implements RestClientInterface
      *
      * phpcs:disable Syde.Functions.FunctionLength.TooLong
      */
-    private function sendRequest(string $method, string $url, array $payload, ?callable $modifyRequest = null): array
-    {
+    private function sendRequest(
+        string $method,
+        string $url,
+        array $payload,
+        ?callable $modifyRequest = null
+    ): array {
+
         $body = json_encode($payload) ?: '';
-        if (in_array($method, ['GET', 'HEAD', 'TRACE'], \true)) {
+        if (in_array($method, ['GET', 'HEAD', 'TRACE'], true)) {
             $body = '';
         }
-        $request = $this->requestFactory->createRequest($method, $url)->withBody($this->streamFactory->createStream($body))->withHeader('Content-Type', 'application/json');
-        $request = $modifyRequest ? $modifyRequest($request) : $request;
+
+        $request = $this->requestFactory->createRequest($method, $url)
+            ->withBody($this->streamFactory->createStream($body))
+            ->withHeader('Content-Type', 'application/json');
+
+        $request = $modifyRequest
+            ? $modifyRequest($request)
+            : $request;
+
         try {
             $response = $this->client->sendRequest($request);
             $status = $response->getStatusCode();
         } catch (ClientExceptionInterface $exception) {
             $data = [];
             if ($exception instanceof AuthenticationException) {
-                $data = ['errorType' => ZettleRestException::TYPE_UNAUTHENTICATED];
+                $data = [
+                    'errorType' => ZettleRestException::TYPE_UNAUTHENTICATED,
+                ];
             }
             throw new ZettleRestException(
-                $exception->getMessage(),
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+                $exception->getMessage(), // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
                 (int) $exception->getCode(),
-                $data,
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-                $payload,
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-                $exception
+                $data, // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+                $payload, // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+                $exception // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
             );
         }
-        array_walk($this->listeners, static function (callable $listener) use ($response, $request): void {
-            $listener($response, $request);
-        });
+
+        array_walk(
+            $this->listeners,
+            static function (callable $listener) use ($response, $request): void {
+                $listener($response, $request);
+            }
+        );
+
         $body = $response->getBody();
         $body->rewind();
+
         $contents = $body->getContents();
-        $json = json_decode($contents, \true) ?? [];
+
+        $json = json_decode($contents, true) ?? [];
+
         if (!($status >= 200 && $status < 400)) {
             $message = "Got status {$status} when sending {$method} request to {$url}";
             if ($status === 401 || $status === 403) {
-                $json = ['errorType' => ZettleRestException::TYPE_UNAUTHENTICATED];
+                $json = [
+                    'errorType' => ZettleRestException::TYPE_UNAUTHENTICATED,
+                ];
             }
             throw new ZettleRestException(
-                $message,
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+                $message, // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
                 (int) $status,
-                (array) $json,
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-                $payload
+                (array) $json, // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+                $payload // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
             );
         }
+
         return $json;
     }
 }

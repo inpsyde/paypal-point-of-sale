@@ -1,22 +1,33 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Handler\ScriptModuleHandler;
+
 class ScriptModule extends BaseAsset implements Asset
 {
     use DependencyExtractionTrait;
+
     /**
      * @var array<string, mixed>
      */
     protected array $data = [];
-    protected bool $dependencyExtractionEnabled = \false;
-    public function __construct(string $handle, string $url, int $location = Asset::FRONTEND | Asset::ACTIVATE, bool $dependencyExtractionEnabled = \true)
-    {
+
+    protected bool $dependencyExtractionEnabled = false;
+
+    public function __construct(
+        string $handle,
+        string $url,
+        int $location = Asset::FRONTEND | Asset::ACTIVATE,
+        bool $dependencyExtractionEnabled = true
+    ) {
+
         parent::__construct($handle, $url, $location);
         $this->dependencyExtractionEnabled = $dependencyExtractionEnabled;
     }
+
     /**
      * @return array<string, mixed>
      */
@@ -24,6 +35,7 @@ class ScriptModule extends BaseAsset implements Asset
     {
         return $this->data;
     }
+
     /**
      * @param array<string, mixed> $data
      *
@@ -32,8 +44,10 @@ class ScriptModule extends BaseAsset implements Asset
     public function withData(array $data): Asset
     {
         $this->data = array_merge($this->data, $data);
+
         return $this;
     }
+
     /**
      * {@inheritDoc}
      */
@@ -41,20 +55,24 @@ class ScriptModule extends BaseAsset implements Asset
     {
         return ScriptModuleHandler::class;
     }
+
     /**
      * {@inheritDoc}
      */
     public function version(): ?string
     {
         $this->dependencyExtractionEnabled and $this->resolveDependencyExtractionPlugin();
+
         return parent::version();
     }
+
     /**
      * {@inheritDoc}
      */
     public function dependencies(): array
     {
         $this->dependencyExtractionEnabled and $this->resolveDependencyExtractionPlugin();
+
         return parent::dependencies();
     }
 }

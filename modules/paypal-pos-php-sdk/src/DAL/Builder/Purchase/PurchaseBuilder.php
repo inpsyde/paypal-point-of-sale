@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Builder\Purchase;
 
 use DateTime;
@@ -14,11 +15,15 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase\Type\S
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\InvalidBuilderPayloadException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidationErrorCodes;
 use Throwable;
+
 class PurchaseBuilder implements PurchaseBuilderInterface
 {
     private PurchaseFactory $purchaseFactory;
+
     private UserBuilderInterface $userBuilder;
+
     private CoordinatesBuilderInterface $coordinatesBuilder;
+
     /**
      * PurchaseBuilder constructor.
      *
@@ -26,12 +31,17 @@ class PurchaseBuilder implements PurchaseBuilderInterface
      * @param UserBuilderInterface $userBuilder
      * @param CoordinatesBuilderInterface $coordinatesBuilder
      */
-    public function __construct(PurchaseFactory $purchaseFactory, UserBuilderInterface $userBuilder, CoordinatesBuilderInterface $coordinatesBuilder)
-    {
+    public function __construct(
+        PurchaseFactory $purchaseFactory,
+        UserBuilderInterface $userBuilder,
+        CoordinatesBuilderInterface $coordinatesBuilder
+    ) {
+
         $this->purchaseFactory = $purchaseFactory;
         $this->userBuilder = $userBuilder;
         $this->coordinatesBuilder = $coordinatesBuilder;
     }
+
     /**
      * @inheritDoc
      */
@@ -39,24 +49,47 @@ class PurchaseBuilder implements PurchaseBuilderInterface
     {
         return $this->build($data);
     }
+
     /**
      * @inheritDoc
      */
     public function createDataArray(Purchase $purchase): array
     {
-        $data = ['uuid' => $purchase->uuid(), 'uuid1' => $purchase->uuid1(), 'timestamp' => $purchase->timestamp(), 'country' => $purchase->country(), 'currency' => $purchase->currency(), 'organizationId' => $purchase->organizationId(), 'purchaseNumber' => $purchase->purchaseNumber(), 'amount' => $purchase->amount(), 'vatAmount' => $purchase->vatAmount(), 'products' => $purchase->products(), 'payments' => $purchase->payments(), 'vatAmounts' => $purchase->vatAmounts(), 'receiptCopyAllowed' => $purchase->isReceiptCopyAllowed(), 'refund' => $purchase->isRefund(), 'refunded' => $purchase->isRefunded()];
+        $data = [
+            'uuid' => $purchase->uuid(),
+            'uuid1' => $purchase->uuid1(),
+            'timestamp' => $purchase->timestamp(),
+            'country' => $purchase->country(),
+            'currency' => $purchase->currency(),
+            'organizationId' => $purchase->organizationId(),
+            'purchaseNumber' => $purchase->purchaseNumber(),
+            'amount' => $purchase->amount(),
+            'vatAmount' => $purchase->vatAmount(),
+            'products' => $purchase->products(),
+            'payments' => $purchase->payments(),
+            'vatAmounts' => $purchase->vatAmounts(),
+            'receiptCopyAllowed' => $purchase->isReceiptCopyAllowed(),
+            'refund' => $purchase->isRefund(),
+            'refunded' => $purchase->isRefunded(),
+        ];
+
         $data[] = $this->userBuilder->createDataArray($purchase->user());
+
         if ($purchase->coordinates()) {
             $data[] = $this->coordinatesBuilder->createDataArray($purchase->coordinates());
         }
+
         if ($purchase->sourceType()) {
             $data['sourceType'] = $purchase->sourceType()->getValue();
         }
+
         if ($purchase->isPublished() !== null) {
             $data['published'] = $purchase->isPublished();
         }
+
         return $data;
     }
+
     /**
      * Optional data: a malformed location must not fail the whole purchase.
      */
@@ -65,6 +98,7 @@ class PurchaseBuilder implements PurchaseBuilderInterface
         if (empty($gpsCoordinates) || !is_array($gpsCoordinates)) {
             return null;
         }
+
         try {
             // CoordinatesBuilder reads lat/long at the top level; pass the nested node.
             return $this->coordinatesBuilder->buildFromArray($gpsCoordinates);
@@ -72,6 +106,7 @@ class PurchaseBuilder implements PurchaseBuilderInterface
             return null;
         }
     }
+
     /**
      * @param array<string, mixed> $data
      */
@@ -81,10 +116,16 @@ class PurchaseBuilder implements PurchaseBuilderInterface
             return new DateTime((string) $data['timestamp']);
         } catch (Exception $exception) {
             // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
-            throw new InvalidBuilderPayloadException(Purchase::class, $data, [ValidationErrorCodes::INVALID_FIELD], $exception);
+            throw new InvalidBuilderPayloadException(
+                Purchase::class,
+                $data,
+                [ValidationErrorCodes::INVALID_FIELD],
+                $exception
+            );
             // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
         }
     }
+
     /**
      * @param array $data
      *
@@ -97,17 +138,26 @@ class PurchaseBuilder implements PurchaseBuilderInterface
         $uuid = (string) ($data['purchaseUUID'] ?? $data['uuid'] ?? '');
         if ($uuid === '' || empty($data['timestamp'])) {
             // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
-            throw new InvalidBuilderPayloadException(Purchase::class, $data, [ValidationErrorCodes::MISSING_REQUIRED_FIELD]);
+            throw new InvalidBuilderPayloadException(
+                Purchase::class,
+                $data,
+                [ValidationErrorCodes::MISSING_REQUIRED_FIELD]
+            );
             // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
         }
         $timestamp = $this->timestamp($data);
+
         $coordinates = $this->coordinates($data['gpsCoordinates'] ?? null);
+
         $sourceRaw = $data['source'] ?? $data['sourceType'] ?? $data['type'] ?? null;
         // Unknown sources must not fail the whole purchase.
-        $sourceType = in_array($sourceRaw, SourceType::getValidOptions(), \true) ? SourceType::get($sourceRaw) : null;
+        $sourceType = in_array($sourceRaw, SourceType::getValidOptions(), true) ? SourceType::get($sourceRaw) : null;
+
         $published = isset($data['published']) ? (bool) $data['published'] : null;
+
         // v2 exposes `groupedVatAmounts`; the entity mirrors the `vatAmounts` array.
         $vatAmounts = $data['vatAmounts'] ?? $data['groupedVatAmounts'] ?? [];
+
         $purchase = $this->purchaseFactory->create(
             $uuid,
             $timestamp,
@@ -121,15 +171,20 @@ class PurchaseBuilder implements PurchaseBuilderInterface
             $data['products'] ?? [],
             $data['payments'] ?? [],
             $vatAmounts,
-            (bool) ($data['receiptCopyAllowed'] ?? \false),
-            (bool) ($data['refund'] ?? \false),
-            (bool) ($data['refunded'] ?? \false),
+            (bool) ($data['receiptCopyAllowed'] ?? false),
+            (bool) ($data['refund'] ?? false),
+            (bool) ($data['refunded'] ?? false),
             $coordinates,
             $sourceType,
             $published,
             // The dashed UUID the webhook sends; the short one also reads fine from the API.
             (string) ($data['purchaseUUID1'] ?? $data['purchaseUUID'] ?? '') ?: null
         );
-        return $purchase->setRefundsPurchaseUuid($data['refundsPurchaseUUID'] ?? $data['references']['refundsPurchaseUUID'] ?? null);
+
+        return $purchase->setRefundsPurchaseUuid(
+            $data['refundsPurchaseUUID']
+            ?? $data['references']['refundsPurchaseUUID']
+            ?? null
+        );
     }
 }

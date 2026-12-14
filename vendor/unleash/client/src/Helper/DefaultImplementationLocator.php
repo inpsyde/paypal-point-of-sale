@@ -14,6 +14,7 @@ use Syde\Vendor\Zettle\Psr\Http\Message\RequestFactoryInterface;
 use Syde\Vendor\Zettle\Psr\SimpleCache\CacheInterface;
 use Syde\Vendor\Zettle\Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Syde\Vendor\Zettle\Symfony\Component\Cache\Psr16Cache;
+
 /**
  * @internal
  */
@@ -22,11 +23,33 @@ final class DefaultImplementationLocator
     /**
      * @var array<string,string[]>
      */
-    private array $supportedPackages = ['cache' => ['symfony/cache', 'cache/filesystem-adapter']];
+    private array $supportedPackages = [
+        'cache' => [
+            'symfony/cache',
+            'cache/filesystem-adapter',
+        ],
+    ];
+
     /**
      * @var array<string,array<string,array<mixed>>>
      */
-    private array $defaultImplementations = ['cache' => [FilesystemCachePool::class => [Filesystem::class => [Local::class => ['{{tmpDir}}/unleash-default-cache']]], Psr16Cache::class => [FilesystemAdapter::class => ['', 0, '{{tmpDir}}/unleash-default-cache']]]];
+    private array $defaultImplementations = [
+        'cache' => [
+            FilesystemCachePool::class => [
+                Filesystem::class => [
+                    Local::class => ['{{tmpDir}}/unleash-default-cache'],
+                ],
+            ],
+            Psr16Cache::class => [
+                FilesystemAdapter::class => [
+                    '',
+                    0,
+                    '{{tmpDir}}/unleash-default-cache',
+                ],
+            ],
+        ],
+    ];
+
     public function findHttpClient(): ?ClientInterface
     {
         try {
@@ -41,6 +64,7 @@ final class DefaultImplementationLocator
             return null;
         }
     }
+
     public function findRequestFactory(): ?RequestFactoryInterface
     {
         try {
@@ -58,6 +82,7 @@ final class DefaultImplementationLocator
             // @codeCoverageIgnoreEnd
         }
     }
+
     public function findCache(): ?CacheInterface
     {
         foreach ($this->defaultImplementations['cache'] as $class => $parameters) {
@@ -65,14 +90,19 @@ final class DefaultImplementationLocator
                 $result = $this->constructObject($class, $parameters);
                 if (!$result instanceof CacheInterface) {
                     // @codeCoverageIgnoreStart
-                    throw new LogicException('The resulting object is not an instance of ' . CacheInterface::class);
+                    throw new LogicException(
+                        'The resulting object is not an instance of ' . CacheInterface::class
+                    );
                     // @codeCoverageIgnoreEnd
                 }
+
                 return $result;
             }
         }
+
         return null;
     }
+
     /**
      * @return string[]
      */
@@ -80,6 +110,7 @@ final class DefaultImplementationLocator
     {
         return $this->supportedPackages['cache'];
     }
+
     /**
      * @param class-string            $class
      * @param array<int|string,mixed> $parameters
@@ -91,6 +122,7 @@ final class DefaultImplementationLocator
             throw new LogicException("The class '{$class}' does not exist");
             // @codeCoverageIgnoreEnd
         }
+
         $resolvedParameters = [];
         foreach ($parameters as $parameter => $value) {
             if (is_string($parameter)) {
@@ -112,6 +144,7 @@ final class DefaultImplementationLocator
                 $resolvedParameters[] = $value;
             }
         }
+
         return new $class(...$resolvedParameters);
     }
 }

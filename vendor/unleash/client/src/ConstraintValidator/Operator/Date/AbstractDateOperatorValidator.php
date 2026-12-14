@@ -7,6 +7,7 @@ use DateTimeInterface;
 use Exception;
 use Override;
 use Syde\Vendor\Zettle\Unleash\Client\ConstraintValidator\Operator\AbstractOperatorValidator;
+
 /**
  * @internal
  */
@@ -16,15 +17,18 @@ abstract class AbstractDateOperatorValidator extends AbstractOperatorValidator
     protected function acceptsValues(array|string $values): bool
     {
         if (!is_string($values)) {
-            return \false;
+            return false;
         }
+
         try {
             new DateTimeImmutable($values);
-            return \true;
+
+            return true;
         } catch (Exception) {
-            return \false;
+            return false;
         }
     }
+
     protected function convert(string $dateString): DateTimeInterface
     {
         return new DateTimeImmutable($dateString);

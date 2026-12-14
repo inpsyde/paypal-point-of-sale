@@ -8,9 +8,11 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Syde\Vendor\Zettle\Symfony\Component\EventDispatcher;
 
 use Syde\Vendor\Zettle\Symfony\Contracts\EventDispatcher\Event;
+
 /**
  * Event encapsulation class.
  *
@@ -29,9 +31,12 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
      * @param mixed $subject   The subject of the event, usually an object or a callable
      * @param array $arguments Arguments to store in the event
      */
-    public function __construct(protected mixed $subject = null, protected array $arguments = [])
-    {
+    public function __construct(
+        protected mixed $subject = null,
+        protected array $arguments = [],
+    ) {
     }
+
     /**
      * Getter for subject property.
      */
@@ -39,6 +44,7 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
     {
         return $this->subject;
     }
+
     /**
      * Get argument by key.
      *
@@ -49,8 +55,10 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
         if ($this->hasArgument($key)) {
             return $this->arguments[$key];
         }
+
         throw new \InvalidArgumentException(\sprintf('Argument "%s" not found.', $key));
     }
+
     /**
      * Add argument to event.
      *
@@ -59,8 +67,10 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
     public function setArgument(string $key, mixed $value): static
     {
         $this->arguments[$key] = $value;
+
         return $this;
     }
+
     /**
      * Getter for all arguments.
      */
@@ -68,6 +78,7 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
     {
         return $this->arguments;
     }
+
     /**
      * Set args property.
      *
@@ -76,8 +87,10 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
     public function setArguments(array $args = []): static
     {
         $this->arguments = $args;
+
         return $this;
     }
+
     /**
      * Has argument.
      */
@@ -85,6 +98,7 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
     {
         return \array_key_exists($key, $this->arguments);
     }
+
     /**
      * ArrayAccess for argument getter.
      *
@@ -96,6 +110,7 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
     {
         return $this->getArgument($key);
     }
+
     /**
      * ArrayAccess for argument setter.
      *
@@ -105,6 +120,7 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
     {
         $this->setArgument($key, $value);
     }
+
     /**
      * ArrayAccess for unset argument.
      *
@@ -116,6 +132,7 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
             unset($this->arguments[$key]);
         }
     }
+
     /**
      * ArrayAccess has argument.
      *
@@ -125,6 +142,7 @@ class GenericEvent extends Event implements \ArrayAccess, \IteratorAggregate
     {
         return $this->hasArgument($key);
     }
+
     /**
      * IteratorAggregate for iterating over the object like an array.
      *

@@ -1741,7 +1741,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "OomphInc\\ComposerInstallersExtender\\": "src\/"
+                    "Syde\\Vendor\\Zettle\\OomphInc\\ComposerInstallersExtender\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/repo.packagist.com\/inpsyde\/downloads\/",

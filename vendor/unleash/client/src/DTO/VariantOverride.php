@@ -5,6 +5,7 @@ namespace Syde\Vendor\Zettle\Unleash\Client\DTO;
 interface VariantOverride
 {
     public function getField(): string;
+
     /**
      * @return array<string>
      */

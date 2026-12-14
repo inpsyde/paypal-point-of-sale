@@ -5,6 +5,7 @@ namespace Syde\Vendor\Zettle\Unleash\Client\Helper;
 use Override;
 use Syde\Vendor\Zettle\Psr\Http\Message\StreamInterface;
 use Syde\Vendor\Zettle\Unleash\Client\Exception\StreamException;
+
 /**
  * @internal
  */
@@ -14,9 +15,12 @@ final class StringStream implements StreamInterface
      * @var resource|null
      */
     private $stream;
+
     private readonly int $size;
-    public function __construct(string $content)
-    {
+
+    public function __construct(
+        string $content
+    ) {
         $this->size = strlen($content);
         $stream = fopen('php://temp', 'w+');
         if (!is_resource($stream)) {
@@ -28,6 +32,7 @@ final class StringStream implements StreamInterface
         fwrite($this->stream, $content);
         rewind($this->stream);
     }
+
     #[Override]
     public function __toString(): string
     {
@@ -41,8 +46,10 @@ final class StringStream implements StreamInterface
             $content = '';
             // @codeCoverageIgnoreEnd
         }
+
         return $content;
     }
+
     #[Override]
     public function close(): void
     {
@@ -55,21 +62,26 @@ final class StringStream implements StreamInterface
         }
         fclose($this->stream);
     }
+
     #[Override]
     public function detach()
     {
         $resource = $this->stream;
         $this->stream = null;
+
         return $resource;
     }
+
     #[Override]
     public function getSize(): int
     {
         if ($this->stream === null) {
             throw new StreamException('The stream is detached');
         }
+
         return $this->size;
     }
+
     #[Override]
     public function tell(): int
     {
@@ -77,38 +89,46 @@ final class StringStream implements StreamInterface
             throw new StreamException('The stream is detached');
         }
         $tell = ftell($this->stream);
+
         // this doesn't happen anymore in php 8.3, but is kept here for older versions
         // @codeCoverageIgnoreStart
-        if ($tell === \false) {
+        if ($tell === false) {
             throw new StreamException('Could not retrieve stream position. Is the stream after EOF?');
         }
         // @codeCoverageIgnoreEnd
+
         return $tell;
     }
+
     #[Override]
     public function eof(): bool
     {
         if ($this->stream === null) {
             throw new StreamException('The stream is detached');
         }
+
         return feof($this->stream);
     }
+
     #[Override]
     public function isSeekable(): bool
     {
         if ($this->stream === null) {
             throw new StreamException('The stream is detached');
         }
-        return \true;
+
+        return true;
     }
+
     #[Override]
-    public function seek($offset, $whence = \SEEK_SET): void
+    public function seek($offset, $whence = SEEK_SET): void
     {
         if ($this->stream === null) {
             throw new StreamException('The stream is detached');
         }
         fseek($this->stream, $offset, $whence);
     }
+
     #[Override]
     public function rewind(): void
     {
@@ -117,14 +137,17 @@ final class StringStream implements StreamInterface
         }
         rewind($this->stream);
     }
+
     #[Override]
     public function isWritable(): bool
     {
         if ($this->stream === null) {
             throw new StreamException('The stream is detached');
         }
-        return \true;
+
+        return true;
     }
+
     #[Override]
     public function write($string): int
     {
@@ -132,21 +155,25 @@ final class StringStream implements StreamInterface
             throw new StreamException('The stream is detached');
         }
         $result = fwrite($this->stream, $string);
-        if ($result === \false) {
+        if ($result === false) {
             // @codeCoverageIgnoreStart
             throw new StreamException('Failed to write to the stream');
             // @codeCoverageIgnoreEnd
         }
+
         return $result;
     }
+
     #[Override]
     public function isReadable(): bool
     {
         if ($this->stream === null) {
             throw new StreamException('The stream is detached');
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * @param int<1, max> $length
      */
@@ -157,13 +184,15 @@ final class StringStream implements StreamInterface
             throw new StreamException('The stream is detached');
         }
         $result = fread($this->stream, $length);
-        if ($result === \false) {
+        if ($result === false) {
             // @codeCoverageIgnoreStart
             throw new StreamException('Failed to read from stream');
             // @codeCoverageIgnoreEnd
         }
+
         return $result;
     }
+
     #[Override]
     public function getContents(): string
     {
@@ -171,13 +200,15 @@ final class StringStream implements StreamInterface
             throw new StreamException('The stream is detached');
         }
         $result = stream_get_contents($this->stream);
-        if ($result === \false) {
+        if ($result === false) {
             // @codeCoverageIgnoreStart
             throw new StreamException('Failed to read from stream');
             // @codeCoverageIgnoreEnd
         }
+
         return $result;
     }
+
     #[Override]
     public function getMetadata($key = null): mixed
     {
@@ -188,6 +219,7 @@ final class StringStream implements StreamInterface
         if ($key === null) {
             return $metadata;
         }
+
         return $metadata[$key] ?? null;
     }
 }

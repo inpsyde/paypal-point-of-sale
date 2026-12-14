@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Feature;
 
 /**
@@ -9,6 +10,8 @@ namespace Syde\Vendor\Zettle\Inpsyde\FeatureFlags\Feature;
 interface Feature
 {
     public function getName(): string;
+
     public function getDescription(): string;
+
     public function getLabel(): string;
 }

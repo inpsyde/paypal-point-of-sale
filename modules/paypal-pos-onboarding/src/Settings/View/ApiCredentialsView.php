@@ -73,7 +73,7 @@ class ApiCredentialsView extends SettingsFieldView implements OnboardingView
                 $fieldConfig = $this->settingsApi->form_fields[$fieldId];
                 unset($fieldConfig['zettle_hide']);
                 $fieldConfig['custom_attributes'] = $this->filterCustomAttributes($fieldConfig['custom_attributes']);
-                $field = $this->settingsApi->generate_settings_html([$fieldId => $fieldConfig], \false);
+                $field = $this->settingsApi->generate_settings_html([$fieldId => $fieldConfig], false);
                 // Output comes from WC_Settings_API::generate_settings_html, a trusted source.
                 // phpcs:ignore WordPressVIPMinimum.Functions.StripTags.StripTagsTwoParameters
                 $strippedField = strip_tags($field, sprintf('<%s>', implode('><', $this->allowedFieldTags)));
@@ -103,7 +103,7 @@ class ApiCredentialsView extends SettingsFieldView implements OnboardingView
     {
         $allowedList = ['autocomplete', 'required'];
         foreach ($customAttributes as $customAttribute => $value) {
-            if (!in_array($customAttribute, $allowedList, \true)) {
+            if (!in_array($customAttribute, $allowedList, true)) {
                 unset($customAttributes[$customAttribute]);
             }
         }

@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Unleash\Client\Client;
 
 use Syde\Vendor\Zettle\Unleash\Client\Strategy\StrategyHandler;
+
 interface RegistrationService
 {
     /**

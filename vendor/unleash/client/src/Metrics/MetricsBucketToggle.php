@@ -4,22 +4,29 @@ namespace Syde\Vendor\Zettle\Unleash\Client\Metrics;
 
 use Syde\Vendor\Zettle\Unleash\Client\DTO\Feature;
 use Syde\Vendor\Zettle\Unleash\Client\DTO\Variant;
+
 /**
  * @internal
  */
 final readonly class MetricsBucketToggle
 {
-    public function __construct(private Feature $feature, private bool $success, private ?Variant $variant = null)
-    {
+    public function __construct(
+        private Feature $feature,
+        private bool $success,
+        private ?Variant $variant = null,
+    ) {
     }
+
     public function getFeature(): Feature
     {
         return $this->feature;
     }
+
     public function isSuccess(): bool
     {
         return $this->success;
     }
+
     public function getVariant(): ?Variant
     {
         return $this->variant;
