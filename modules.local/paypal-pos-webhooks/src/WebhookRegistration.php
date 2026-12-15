@@ -57,6 +57,7 @@ class WebhookRegistration
         if ($reusable instanceof RegisteredWebhook) {
             $this->storage->persist($reusable);
             $this->deleteAllExcept($subscriptionsForThisSite, $reusable);
+            $this->updateEventNames($reusable);
 
             return;
         }
@@ -93,6 +94,38 @@ class WebhookRegistration
                 return (string) $subscription->destination() === $destination;
             }
         );
+    }
+
+    /**
+     * A reused subscription may lack events a new release handles.
+     *
+     * @throws ZettleRestException
+     * @throws WebhookException
+     */
+    private function updateEventNames(RegisteredWebhook $subscription): void
+    {
+        $registeredEventNames = $subscription->eventNames();
+        $configuredEventNames = $this->webhook->eventNames();
+        sort($registeredEventNames);
+        sort($configuredEventNames);
+        if ($registeredEventNames === $configuredEventNames) {
+            return;
+        }
+
+        try {
+            $subscription->changeEventNames($this->webhook->eventNames());
+            $this->subscriptions->update($subscription);
+            // The update response has no body and may not keep the signing key, so re-read the subscription.
+            $refreshed = $this->firstRegistered($this->subscriptionsForThisSite());
+        } catch (ZettleRestException | WebhookException $exception) {
+            $this->logger->warning($exception->getMessage());
+
+            throw $exception;
+        }
+
+        if ($refreshed instanceof RegisteredWebhook) {
+            $this->storage->persist($refreshed);
+        }
     }
 
     /**

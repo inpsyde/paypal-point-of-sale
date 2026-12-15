@@ -278,6 +278,140 @@ class WebhookRegistrationTest extends BrainMonkeyWpTestCase
         $this->createTestee()->execute();
     }
 
+    /**
+     * GIVEN a reused subscription that lacks an event the configured webhook has
+     * AND PayPal POS lists the subscription with a new signing key after the update
+     * WHEN the registration is executed
+     * THEN the subscription is updated with the configured events
+     * AND the subscription as listed after the update is persisted last, with its new key
+     */
+    public function testUpdatesReusedSubscriptionEventsAndPersistsRelistedSubscription(): void
+    {
+        $outdated = $this->registered('existing', self::LOCAL_DESTINATION, ['ProductUpdated']);
+        $relisted = new RegisteredZettleWebhook(
+            'existing',
+            self::EVENTS,
+            new Uri(self::LOCAL_DESTINATION),
+            'shop@example.com',
+            'ACTIVE',
+            'key-after-update'
+        );
+        $this->subscriptions->expects('list')->twice()->andReturn([$outdated], [$relisted]);
+        $this->storage->expects('persist')->once()->with($outdated)->andReturn(true)->ordered();
+        $this->subscriptions->expects('update')
+            ->once()
+            ->with(Mockery::on(static function ($subscription): bool {
+                $events = $subscription->eventNames();
+                sort($events);
+
+                return $events === self::EVENTS;
+            }))
+            ->ordered();
+        $this->storage->expects('persist')->once()->with($relisted)->andReturn(true)->ordered();
+        $this->subscriptions->expects('create')->never();
+
+        $this->createTestee()->execute();
+    }
+
+    /**
+     * GIVEN a reused subscription with the configured events in a different order
+     * WHEN the registration is executed
+     * THEN the subscription is not updated
+     * AND the subscriptions are listed only once and only the reused one is persisted
+     */
+    public function testLeavesReusedSubscriptionAloneWhenEventsDifferOnlyInOrder(): void
+    {
+        $existing = $this->registered('existing', self::LOCAL_DESTINATION, array_reverse(self::EVENTS));
+        $this->subscriptions->expects('list')->once()->andReturn([$existing]);
+        $this->subscriptions->expects('update')->never();
+        $this->storage->expects('persist')->once()->with($existing)->andReturn(true);
+
+        $this->createTestee()->execute();
+    }
+
+    /**
+     * GIVEN a reused subscription that lacks configured events
+     * AND the API fails to update it
+     * WHEN the registration is executed
+     * THEN the exception is rethrown
+     * AND only the reused subscription with its old key was persisted
+     *
+     * @dataProvider failureProvider
+     */
+    public function testRethrowsUpdateFailureAfterPersistingReusedSubscription(Throwable $failure): void
+    {
+        $outdated = $this->registered('existing', self::LOCAL_DESTINATION, ['ProductUpdated']);
+        $this->subscriptions->expects('list')->once()->andReturn([$outdated]);
+        $this->subscriptions->expects('update')->once()->andThrow($failure);
+        $this->storage->expects('persist')->once()->with($outdated)->andReturn(true);
+
+        $this->expectExceptionObject($failure);
+
+        $this->createTestee()->execute();
+    }
+
+    /**
+     * GIVEN a reused subscription that lacks configured events
+     * AND the update succeeds but listing the subscriptions afterwards fails
+     * WHEN the registration is executed
+     * THEN the exception is rethrown
+     * AND only the reused subscription with its old key was persisted
+     *
+     * @dataProvider failureProvider
+     */
+    public function testRethrowsRelistFailureAfterPersistingReusedSubscription(Throwable $failure): void
+    {
+        $outdated = $this->registered('existing', self::LOCAL_DESTINATION, ['ProductUpdated']);
+        $this->subscriptions->expects('list')->twice()->andReturnUsing(
+            static fn () => [$outdated],
+            static function () use ($failure): void {
+                throw $failure;
+            }
+        );
+        $this->subscriptions->expects('update')->once();
+        $this->storage->expects('persist')->once()->with($outdated)->andReturn(true);
+
+        $this->expectExceptionObject($failure);
+
+        $this->createTestee()->execute();
+    }
+
+    /**
+     * GIVEN a reused subscription that lacks configured events
+     * AND no registered subscription at this site's URL is listed after the update
+     * WHEN the registration is executed
+     * THEN only the reused subscription is persisted
+     * AND no exception is thrown
+     */
+    public function testPersistsNothingMoreWhenNoSubscriptionIsListedAfterUpdate(): void
+    {
+        $outdated = $this->registered('existing', self::LOCAL_DESTINATION, ['ProductUpdated']);
+        $this->subscriptions->expects('list')->twice()->andReturn([$outdated], [
+            $this->registered('other', 'https://other.example/webhook'),
+        ]);
+        $this->subscriptions->expects('update')->once();
+        $this->storage->expects('persist')->once()->with($outdated)->andReturn(true);
+
+        $this->createTestee()->execute();
+    }
+
+    /**
+     * GIVEN no subscription exists for this site's URL
+     * WHEN the registration is executed
+     * THEN a new subscription is created with the configured events and persisted
+     * AND no update is made
+     */
+    public function testDoesNotUpdateNewlyCreatedSubscription(): void
+    {
+        $created = $this->registered('created');
+        $this->subscriptions->expects('list')->once()->andReturn([]);
+        $this->subscriptions->expects('create')->once()->andReturn($created);
+        $this->subscriptions->expects('update')->never();
+        $this->storage->expects('persist')->once()->with($created)->andReturn(true);
+
+        $this->createTestee()->execute();
+    }
+
     public function failureProvider(): array
     {
         return [
