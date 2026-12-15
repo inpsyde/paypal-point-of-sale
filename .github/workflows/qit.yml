@@ -1,44 +1,73 @@
+# Throwaway test for inpsyde/reusable-workflows#325 (POS-714). Do not merge.
 name: QIT
 
 on:
-    workflow_run:
-        workflows: [ 'Build and distribute' ]
-        types: [ completed ]
-        branches: [ 'dev/main', 'dev/release/**' ]
     workflow_dispatch:
 
-concurrency:
-    group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch || github.ref }}
-    cancel-in-progress: true
-
 jobs:
-    build:
-        name: Build plugin package
-        if: >-
-            github.event_name == 'workflow_dispatch' ||
-            (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
-        uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@main
-        secrets:
-            GITHUB_USER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
-            GITHUB_USER_NAME: ${{ secrets.DEPLOYBOT_USER }}
-            GITHUB_USER_SSH_KEY: ${{ secrets.DEPLOYBOT_SSH_PRIVATE_KEY }}
-            GITHUB_USER_SSH_PUBLIC_KEY: ${{ secrets.DEPLOYBOT_SSH_PUBLIC_KEY }}
-            COMPOSER_AUTH_JSON: ${{ secrets.PACKAGIST_AUTH_JSON }}
-        with:
-            NODE_VERSION: 20
-            PACKAGE_NAME: 'zettle-pos-integration'
+    # Copies the package of the POS-713 pilot build into this run, under a fixed name.
+    stage:
+        name: Stage a package in this run
+        runs-on: ubuntu-latest
+        permissions:
+            actions: read
+        steps:
+            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.4.0
+              with:
+                  pattern: 'zettle-pos-integration-*'
+                  merge-multiple: true
+                  path: package
+                  run-id: 48812685220
+                  github-token: ${{ github.token }}
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: zettle-pos-integration-staged
+                  path: package
 
-    qit:
-        strategy:
-            fail-fast: false
-            matrix:
-                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'security', 'malware']
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@main
-        needs: build
+    # Expected to pass: the new path, artifact from another run, found by pattern.
+    from-other-run:
+        permissions:
+            actions: read
+        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@a3902088aff9b075dd3e23eafaee116d69cfa032 # PR #325 head, test for POS-714
         secrets:
             WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
             WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
         with:
-            ARTIFACT_NAME: ${{ needs.build.outputs.artifact }}
-            QIT_TEST: ${{ matrix.test }}
+            RUN_ID: '48812685220'
+            ARTIFACT_PATTERN: 'zettle-pos-integration-*'
+            QIT_TEST: activation
             PLUGIN_FOLDER_NAME: 'zettle-pos-integration'
+
+    # Expected to pass: an existing caller, ARTIFACT_NAME only, artifact from this run.
+    name-only:
+        needs: stage
+        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@a3902088aff9b075dd3e23eafaee116d69cfa032 # PR #325 head, test for POS-714
+        secrets:
+            WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
+            WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
+        with:
+            ARTIFACT_NAME: zettle-pos-integration-staged
+            QIT_TEST: activation
+            PLUGIN_FOLDER_NAME: 'zettle-pos-integration'
+
+    # Expected to fail at "Use the single matched artifact", before QIT runs.
+    pattern-without-match:
+        permissions:
+            actions: read
+        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@a3902088aff9b075dd3e23eafaee116d69cfa032 # PR #325 head, test for POS-714
+        secrets:
+            WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
+            WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
+        with:
+            RUN_ID: '48812685220'
+            ARTIFACT_PATTERN: 'no-such-artifact-*'
+            QIT_TEST: activation
+
+    # Expected to fail at "Check artifact inputs", before QIT runs.
+    no-artifact-input:
+        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@a3902088aff9b075dd3e23eafaee116d69cfa032 # PR #325 head, test for POS-714
+        secrets:
+            WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
+            WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
+        with:
+            QIT_TEST: activation
