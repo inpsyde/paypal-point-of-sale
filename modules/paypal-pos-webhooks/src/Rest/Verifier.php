@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest;
 
 use WP_Error;
 use WP_REST_Request;
+
 interface Verifier
 {
     /**

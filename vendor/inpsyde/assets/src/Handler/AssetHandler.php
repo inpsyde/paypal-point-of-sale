@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets\Handler;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Asset;
+
 interface AssetHandler
 {
     /**
@@ -12,6 +14,7 @@ interface AssetHandler
      * @return bool
      */
     public function register(Asset $asset): bool;
+
     /**
      * @param Asset $asset
      *

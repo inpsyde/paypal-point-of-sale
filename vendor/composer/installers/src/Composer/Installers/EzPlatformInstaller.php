@@ -5,5 +5,8 @@ namespace Composer\Installers;
 class EzPlatformInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('meta-assets' => 'web/assets/ezplatform/', 'assets' => 'web/assets/ezplatform/{$name}/');
+    protected $locations = array(
+        'meta-assets' => 'web/assets/ezplatform/',
+        'assets' => 'web/assets/ezplatform/{$name}/',
+    );
 }

@@ -1,12 +1,15 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance;
 
 class BalanceInfo
 {
     private float $totalBalance;
+
     private string $currencyId;
+
     /**
      * BalanceInfo constructor.
      * @param float $totalBalance
@@ -17,6 +20,7 @@ class BalanceInfo
         $this->totalBalance = $totalBalance;
         $this->currencyId = $currencyId;
     }
+
     /**
      * @return float
      */
@@ -24,6 +28,7 @@ class BalanceInfo
     {
         return $this->totalBalance;
     }
+
     /**
      * @return string
      */

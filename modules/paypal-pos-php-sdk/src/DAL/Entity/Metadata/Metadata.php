@@ -1,12 +1,15 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Metadata;
 
 class Metadata
 {
     private bool $inPos;
+
     private Source $source;
+
     /**
      * @param bool $inPos
      * @param Source $source
@@ -16,6 +19,7 @@ class Metadata
         $this->inPos = $inPos;
         $this->source = $source;
     }
+
     /**
      * @return bool
      */
@@ -23,6 +27,7 @@ class Metadata
     {
         return $this->inPos;
     }
+
     /**
      * @return Source
      */

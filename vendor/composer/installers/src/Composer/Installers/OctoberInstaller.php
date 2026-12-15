@@ -5,7 +5,12 @@ namespace Composer\Installers;
 class OctoberInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('module' => 'modules/{$name}/', 'plugin' => 'plugins/{$vendor}/{$name}/', 'theme' => 'themes/{$vendor}-{$name}/');
+    protected $locations = array(
+        'module'    => 'modules/{$name}/',
+        'plugin'    => 'plugins/{$vendor}/{$name}/',
+        'theme'     => 'themes/{$vendor}-{$name}/'
+    );
+
     /**
      * Format package name.
      *
@@ -18,11 +23,14 @@ class OctoberInstaller extends \Composer\Installers\BaseInstaller
         if ($vars['type'] === 'october-plugin') {
             return $this->inflectPluginVars($vars);
         }
+
         if ($vars['type'] === 'october-theme') {
             return $this->inflectThemeVars($vars);
         }
+
         return $vars;
     }
+
     /**
      * @param array<string, string> $vars
      * @return array<string, string>
@@ -31,8 +39,10 @@ class OctoberInstaller extends \Composer\Installers\BaseInstaller
     {
         $vars['name'] = $this->pregReplace('/^oc-|-plugin$/', '', $vars['name']);
         $vars['vendor'] = $this->pregReplace('/[^a-z0-9_]/i', '', $vars['vendor']);
+
         return $vars;
     }
+
     /**
      * @param array<string, string> $vars
      * @return array<string, string>
@@ -41,6 +51,7 @@ class OctoberInstaller extends \Composer\Installers\BaseInstaller
     {
         $vars['name'] = $this->pregReplace('/^oc-|-theme$/', '', $vars['name']);
         $vars['vendor'] = $this->pregReplace('/[^a-z0-9_]/i', '', $vars['vendor']);
+
         return $vars;
     }
 }

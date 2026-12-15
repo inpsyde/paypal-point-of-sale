@@ -1,17 +1,21 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Handler\AssetHandler;
 use Syde\Vendor\Zettle\Inpsyde\Assets\Util\AssetPathResolver;
+
 /**
  * phpcs:disable Syde.Classes.PropertyLimit.TooManyProperties
  */
 abstract class BaseAsset implements Asset
 {
     use ConfigureAutodiscoverVersionTrait;
+
     protected string $url = '';
+
     /**
      * Full filePath to an Asset which can
      * be used to auto-discover version or
@@ -19,18 +23,22 @@ abstract class BaseAsset implements Asset
      *
      */
     protected string $filePath = '';
+
     protected string $handle = '';
+
     /**
      * Dependencies to other Asset handles.
      *
      * @var string[]
      */
     protected array $dependencies = [];
+
     /**
      * Location where the Asset will be enqueued.
      *
      */
     protected int $location = self::FRONTEND;
+
     /**
      * Version can be auto-discovered if null.
      *
@@ -38,25 +46,33 @@ abstract class BaseAsset implements Asset
      *
      */
     protected ?string $version = null;
+
     /**
      * @var bool|callable(): bool
      */
-    protected $enqueue = \true;
+    protected $enqueue = true;
+
     /**
      * @var class-string<AssetHandler>|null
      */
     protected $handler = null;
+
     /**
      * @param string $handle
      * @param string $url
      * @param int $location
      */
-    public function __construct(string $handle, string $url, int $location = Asset::FRONTEND | Asset::ACTIVATE)
-    {
+    public function __construct(
+        string $handle,
+        string $url,
+        int $location = Asset::FRONTEND | Asset::ACTIVATE
+    ) {
+
         $this->handle = $handle;
         $this->url = $url;
         $this->location = $location;
     }
+
     /**
      * @return string
      */
@@ -64,6 +80,7 @@ abstract class BaseAsset implements Asset
     {
         return $this->url;
     }
+
     /**
      * @return string
      */
@@ -71,27 +88,34 @@ abstract class BaseAsset implements Asset
     {
         return $this->handle;
     }
+
     /**
      * @return string
      */
     public function filePath(): string
     {
         $filePath = $this->filePath;
+
         if ($filePath !== '') {
             return $filePath;
         }
+
         try {
             $filePath = AssetPathResolver::resolve($this->url());
         } catch (\Throwable $throwable) {
             $filePath = null;
         }
+
         // if replacement fails, don't set the url as path.
         if ($filePath === null || !file_exists($filePath)) {
             return '';
         }
+
         $this->withFilePath($filePath);
+
         return $filePath;
     }
+
     /**
      * @param string $filePath
      *
@@ -100,8 +124,10 @@ abstract class BaseAsset implements Asset
     public function withFilePath(string $filePath): Asset
     {
         $this->filePath = $filePath;
+
         return $this;
     }
+
     /**
      * Returns a version which will be automatically generated based on file time by default.
      *
@@ -110,14 +136,20 @@ abstract class BaseAsset implements Asset
     public function version(): ?string
     {
         $version = $this->version;
+
         if ($version === null && $this->autodiscoverVersion) {
             $filePath = $this->filePath();
             $version = (string) filemtime($filePath);
             $this->withVersion($version);
+
             return $version;
         }
-        return $version === null ? null : (string) $version;
+
+        return $version === null
+            ? null
+            : (string) $version;
     }
+
     /**
      * @param string $version
      *
@@ -126,8 +158,10 @@ abstract class BaseAsset implements Asset
     public function withVersion(string $version): Asset
     {
         $this->version = $version;
+
         return $this;
     }
+
     /**
      * @return string[]
      */
@@ -135,6 +169,7 @@ abstract class BaseAsset implements Asset
     {
         return array_values(array_unique($this->dependencies));
     }
+
     /**
      * @param string ...$dependencies
      *
@@ -142,9 +177,14 @@ abstract class BaseAsset implements Asset
      */
     public function withDependencies(string ...$dependencies): Asset
     {
-        $this->dependencies = array_merge($this->dependencies, $dependencies);
+        $this->dependencies = array_merge(
+            $this->dependencies,
+            $dependencies
+        );
+
         return $this;
     }
+
     /**
      * @return int
      */
@@ -152,6 +192,7 @@ abstract class BaseAsset implements Asset
     {
         return (int) $this->location;
     }
+
     /**
      * @param int $location
      *
@@ -160,8 +201,10 @@ abstract class BaseAsset implements Asset
     public function forLocation(int $location): Asset
     {
         $this->location = $location;
+
         return $this;
     }
+
     /**
      * @return bool
      */
@@ -169,8 +212,10 @@ abstract class BaseAsset implements Asset
     {
         $enqueue = $this->enqueue;
         is_callable($enqueue) and $enqueue = $enqueue();
+
         return (bool) $enqueue;
     }
+
     /**
      * @param bool|callable(): bool $enqueue
      *
@@ -182,9 +227,12 @@ abstract class BaseAsset implements Asset
     public function canEnqueue($enqueue): Asset
     {
         // phpcs:enable Syde.Functions.ArgumentTypeDeclaration.NoArgumentType
+
         $this->enqueue = $enqueue;
+
         return $this;
     }
+
     /**
      * @param class-string<AssetHandler> $handler
      *
@@ -193,8 +241,10 @@ abstract class BaseAsset implements Asset
     public function useHandler(string $handler): Asset
     {
         $this->handler = $handler;
+
         return $this;
     }
+
     /**
      * @return class-string<AssetHandler>
      */
@@ -203,8 +253,10 @@ abstract class BaseAsset implements Asset
         if (!$this->handler) {
             $this->handler = $this->defaultHandler();
         }
+
         return $this->handler;
     }
+
     /**
      * @return class-string<AssetHandler> className of the default handler
      */

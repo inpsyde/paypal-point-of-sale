@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Listener;
 
 use Syde\Vendor\Zettle\Inpsyde\WcProductContracts\ProductState;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\ExportProductJob;
 use WC_Product;
 use WC_Product_Variation;
+
 /**
  * Enqueues the UpdateProductJob whenever there are any product changes.
  *
@@ -18,21 +20,27 @@ class AllPropsListener
      * @var callable
      */
     private $createJob;
+
     /**
      * @var callable(int):bool
      */
     private $isSyncable;
+
     /**
      * AllPropsPropertyListener constructor.
      *
      * @param callable $createJob
      * @param callable(int):bool $isSyncable
      */
-    public function __construct(callable $createJob, callable $isSyncable)
-    {
+    public function __construct(
+        callable $createJob,
+        callable $isSyncable
+    ) {
+
         $this->createJob = $createJob;
         $this->isSyncable = $isSyncable;
     }
+
     public function __invoke(WC_Product $new, WC_Product $old): void
     {
         /**
@@ -41,12 +49,25 @@ class AllPropsListener
         if ($new instanceof WC_Product_Variation) {
             return;
         }
+
         $productId = (int) $new->get_id();
+
         if (!($this->isSyncable)($productId)) {
             return;
         }
-        ($this->createJob)(ExportProductJob::TYPE, $this->addSaltOnRePublish(['productId' => $productId], $new, $old));
+
+        ($this->createJob)(
+            ExportProductJob::TYPE,
+            $this->addSaltOnRePublish(
+                [
+                    'productId' => $productId,
+                ],
+                $new,
+                $old
+            )
+        );
     }
+
     /**
      * Usually, ExportProductJobs will not be added twice with the same args.
      * If a product got trashed and restored in quick succession,
@@ -65,6 +86,7 @@ class AllPropsListener
         if ($new->get_status() === ProductState::PUBLISH && $old->get_status() !== ProductState::PUBLISH) {
             $args['salt'] = 'published';
         }
+
         return $args;
     }
 }

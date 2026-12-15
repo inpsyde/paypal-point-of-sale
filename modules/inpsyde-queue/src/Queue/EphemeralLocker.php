@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue;
 
 /**
@@ -12,23 +13,28 @@ namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue;
  */
 class EphemeralLocker implements Locker
 {
-    private bool $isLocked = \false;
+    private bool $isLocked = false;
+
     /**
      * @inheritDoc
      */
     public function lock(): bool
     {
-        $this->isLocked = \true;
-        return \true;
+        $this->isLocked = true;
+
+        return true;
     }
+
     /**
      * @inheritDoc
      */
     public function unlock(): bool
     {
-        $this->isLocked = \false;
-        return \true;
+        $this->isLocked = false;
+
+        return true;
     }
+
     /**
      * @inheritDoc
      */

@@ -25,10 +25,10 @@ class WebhookRegisteredElsewhereNotice implements NoticeInterface
     public function accepts(string $currentState): bool
     {
         if ($currentState !== OnboardingState::ONBOARDING_COMPLETED) {
-            return \false;
+            return false;
         }
         if (!$this->isRegisteredElsewhere) {
-            return \false;
+            return false;
         }
         // A queued registration may still subscribe this site's webhook URL, so do not show the notice
         // until it has run.

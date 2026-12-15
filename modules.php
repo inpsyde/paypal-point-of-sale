@@ -21,4 +21,24 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Queue\ZettleQueueModule;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Settings\SettingsModule;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\SyncModule;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
-return [InpsydeDebugModule::class, HttpClientModule::class, QueueModule::class, StateMachineModule::class, WcEventsModule::class, AssetsModule::class, AuthModule::class, ZettleLoggingModule::class, NoticesModule::class, OnboardingModule::class, PhpSdkModule::class, ProductDebugModule::class, ProductSettingsModule::class, ZettleQueueModule::class, SettingsModule::class, SyncModule::class, WebhookModule::class, WcStatusReportModule::class, PluginModule::class];
+return [
+    InpsydeDebugModule::class,
+    HttpClientModule::class,
+    QueueModule::class,
+    StateMachineModule::class,
+    WcEventsModule::class,
+    AssetsModule::class,
+    AuthModule::class,
+    ZettleLoggingModule::class,
+    NoticesModule::class,
+    OnboardingModule::class,
+    PhpSdkModule::class,
+    ProductDebugModule::class,
+    ProductSettingsModule::class,
+    ZettleQueueModule::class,
+    SettingsModule::class,
+    SyncModule::class,
+    WebhookModule::class,
+    WcStatusReportModule::class,
+    PluginModule::class,
+];
