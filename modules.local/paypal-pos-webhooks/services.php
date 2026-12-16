@@ -165,6 +165,7 @@ return [
                 $container->get($job(InventoryBalanceChangedJob::TYPE)),
                 $container->get('paypal-pos.webhook.logger'),
                 $container->get('paypal-pos.sdk.id-map.variant'),
+                $container->get('paypal-pos.sdk.api.inventory.locations'),
                 $container->get('paypal-pos.sdk.integration-id')
             );
         },
