@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Psr\Http\Client;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
+
 /**
  * Exception for when a request failed.
  *

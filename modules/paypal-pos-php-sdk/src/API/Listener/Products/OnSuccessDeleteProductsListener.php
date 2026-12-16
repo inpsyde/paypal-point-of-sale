@@ -1,8 +1,10 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 // phpcs:disable SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint
 // phpcs:disable Syde.Functions.ArgumentTypeDeclaration
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Listener\Products;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\JobRepository;
@@ -11,6 +13,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Listener\ApiRestListen
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Repository\Zettle\Product\ProductRepositoryInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\UnlinkImages;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\UnlinkProductJob;
+
 /**
  * Class OnSuccessDeleteProductsListener
  *
@@ -24,12 +27,16 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\UnlinkProductJob;
 class OnSuccessDeleteProductsListener implements ApiRestListener
 {
     private ProductRepositoryInterface $repository;
+
     /**
      * @var callable
      */
     private $createJob;
+
     private JobRepository $jobRepository;
+
     protected LoggerInterface $logger;
+
     /**
      * DeleteProductListener constructor.
      *
@@ -38,13 +45,19 @@ class OnSuccessDeleteProductsListener implements ApiRestListener
      * @param callable $createJob
      * @param LoggerInterface $logger
      */
-    public function __construct(ProductRepositoryInterface $repository, JobRepository $jobRepository, callable $createJob, LoggerInterface $logger)
-    {
+    public function __construct(
+        ProductRepositoryInterface $repository,
+        JobRepository $jobRepository,
+        callable $createJob,
+        LoggerInterface $logger
+    ) {
+
         $this->repository = $repository;
         $this->jobRepository = $jobRepository;
         $this->createJob = $createJob;
         $this->logger = $logger;
     }
+
     /**
      * @param string $operation
      * @param string $payload
@@ -55,13 +68,16 @@ class OnSuccessDeleteProductsListener implements ApiRestListener
     public function accepts(string $operation, $payload, bool $success): bool
     {
         if ($operation !== ApiRestListener::DELETE || !$success) {
-            return \false;
+            return false;
         }
+
         if (!is_string($payload)) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * @param string $payload contains product uuid::v1
      *
@@ -70,11 +86,28 @@ class OnSuccessDeleteProductsListener implements ApiRestListener
     public function execute($payload): bool
     {
         $productId = $this->repository->findByUuid($payload);
+
         if ($productId === null) {
-            return \false;
+            return false;
         }
+
         $this->logger->debug("Product with ID:{$productId} will be deleted.");
-        $this->jobRepository->add(...[($this->createJob)(UnlinkProductJob::TYPE, ['localId' => $productId]), ($this->createJob)(UnlinkImages::TYPE, ['productId' => $productId])]);
-        return \true;
+
+        $this->jobRepository->add(...[
+            ($this->createJob)(
+                UnlinkProductJob::TYPE,
+                [
+                    'localId' => $productId,
+                ]
+            ),
+            ($this->createJob)(
+                UnlinkImages::TYPE,
+                [
+                    'productId' => $productId,
+                ]
+            ),
+        ]);
+
+        return true;
     }
 }

@@ -1,13 +1,17 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase;
 
 final class PurchaseHistory
 {
     private string $firstPurchaseHash;
+
     private string $lastPurchaseHash;
+
     private PurchaseCollection $purchaseCollection;
+
     /**
      * PurchaseHistory constructor.
      *
@@ -15,12 +19,17 @@ final class PurchaseHistory
      * @param string $lastPurchaseHash
      * @param PurchaseCollection $purchaseCollection
      */
-    public function __construct(string $firstPurchaseHash, string $lastPurchaseHash, PurchaseCollection $purchaseCollection)
-    {
+    public function __construct(
+        string $firstPurchaseHash,
+        string $lastPurchaseHash,
+        PurchaseCollection $purchaseCollection
+    ) {
+
         $this->firstPurchaseHash = $firstPurchaseHash;
         $this->lastPurchaseHash = $lastPurchaseHash;
         $this->purchaseCollection = $purchaseCollection;
     }
+
     /**
      * @return string
      */
@@ -28,6 +37,7 @@ final class PurchaseHistory
     {
         return $this->firstPurchaseHash;
     }
+
     /**
      * @return string
      */
@@ -35,6 +45,7 @@ final class PurchaseHistory
     {
         return $this->lastPurchaseHash;
     }
+
     /**
      * @param string $uuid
      * @return Purchase
@@ -43,6 +54,7 @@ final class PurchaseHistory
     {
         return $this->purchaseCollection->get($uuid);
     }
+
     /**
      * @return PurchaseCollection
      */
@@ -50,6 +62,7 @@ final class PurchaseHistory
     {
         return $this->purchaseCollection;
     }
+
     /**
      * @param Purchase $purchase
      */
@@ -57,6 +70,7 @@ final class PurchaseHistory
     {
         $this->purchaseCollection->add($purchase);
     }
+
     /**
      * @param Purchase $purchase
      */

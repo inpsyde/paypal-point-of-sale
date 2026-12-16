@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets\Handler;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Asset;
 use Syde\Vendor\Zettle\Inpsyde\Assets\OutputFilter\AssetOutputFilter;
+
 interface OutputFilterAwareAssetHandler
 {
     /**
@@ -13,6 +15,7 @@ interface OutputFilterAwareAssetHandler
      * @return bool true when at least 1 filter is applied, otherwise false.
      */
     public function filter(Asset $asset): bool;
+
     /**
      * Register new outputFilters to the Handler.
      *
@@ -22,6 +25,7 @@ interface OutputFilterAwareAssetHandler
      * @return OutputFilterAwareAssetHandler
      */
     public function withOutputFilter(string $name, callable $filter): OutputFilterAwareAssetHandler;
+
     /**
      * Returns all registered outputFilters.
      *

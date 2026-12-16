@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Iterator\Attachment;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Iterator\WcProductIterator;
 use WC_Product;
 use WC_Product_Variable;
+
 /**
  * Returns the featured image attachment ID ($product->get_image_id())
  * of all the product's children.
@@ -17,33 +19,42 @@ class ChildrenImageIterator implements WcProductIterator
      * @var int[]
      */
     private array $children = [];
+
     private int $key = 0;
+
     private WC_Product $product;
+
     public function __construct(WC_Product $product)
     {
         $this->product = $product;
         $this->rewind();
     }
+
     #[\ReturnTypeWillChange]
     public function current()
     {
         $product = wc_get_product(current($this->children));
+
         return $product ? (int) $product->get_image_id() : 0;
     }
+
     public function next(): void
     {
         next($this->children);
         $this->key++;
     }
+
     #[\ReturnTypeWillChange]
     public function key()
     {
         return $this->key;
     }
+
     public function valid(): bool
     {
-        return current($this->children) !== \false;
+        return current($this->children) !== false;
     }
+
     public function rewind(): void
     {
         $this->key = 0;
@@ -58,6 +69,7 @@ class ChildrenImageIterator implements WcProductIterator
         }
         $this->children = $this->product->get_children();
     }
+
     /**
      * {@inheritDoc}
      */

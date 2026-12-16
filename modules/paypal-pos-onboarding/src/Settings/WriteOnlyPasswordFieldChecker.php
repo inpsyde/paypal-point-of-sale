@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\Settings;
 
 /**
@@ -9,7 +10,9 @@ namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\Settings;
 class WriteOnlyPasswordFieldChecker
 {
     protected string $placeholderChar;
+
     protected int $maxPlaceholderLength;
+
     /**
      * @param string $placeholderChar The character used in the WriteOnlyPasswordFieldRenderer placeholder, such as '*'.
      * @param int $maxPlaceholderLength The max value length that can be considered a placeholder.
@@ -20,8 +23,10 @@ class WriteOnlyPasswordFieldChecker
         $this->placeholderChar = $placeholderChar;
         $this->maxPlaceholderLength = $maxPlaceholderLength;
     }
+
     public function __invoke(string $value): bool
     {
-        return !empty(trim($value)) && (!str_contains($value, $this->placeholderChar) || strlen($value) > $this->maxPlaceholderLength);
+        return !empty(trim($value))
+            && (!str_contains($value, $this->placeholderChar) || strlen($value) > $this->maxPlaceholderLength);
     }
 }
