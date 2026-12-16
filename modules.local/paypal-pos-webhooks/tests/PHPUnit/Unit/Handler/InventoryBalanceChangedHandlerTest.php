@@ -236,6 +236,7 @@ class InventoryBalanceChangedHandlerTest extends BrainMonkeyWpTestCase
         self::assertSame([200 => -2], $changes);
     }
 
+    /**
      * GIVEN a variant stocked in the STORE location and in another location
      * WHEN the STORE stock drops by one, whatever the order of the entries
      * THEN the stock change applied locally is -1
