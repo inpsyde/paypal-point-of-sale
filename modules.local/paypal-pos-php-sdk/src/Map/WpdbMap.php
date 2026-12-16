@@ -7,6 +7,7 @@ namespace Syde\PayPal\PointOfSale\PhpSdk\Map;
 use Countable;
 use Exception;
 use Syde\PayPal\PointOfSale\PhpSdk\DB\Table;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use wpdb;
 
@@ -115,18 +116,16 @@ class WpdbMap implements
     }
 
     /**
-     * @param string $remoteId
-     *
-     * @return int
-     *
      * @throws IdNotFoundException
+     * @throws AmbiguousIdException When more than one local ID is linked to the remote ID.
      */
     public function localId(string $remoteId): int
     {
-        $result = $this->wpdb->get_var(
+        // Two rows are enough to tell a unique link from a shared one.
+        $localIds = $this->wpdb->get_col(
             $this->wpdb->prepare(
                 "
-            SELECT
+            SELECT DISTINCT
                 `local_id`
             FROM
                 {$this->tableName()}
@@ -136,6 +135,7 @@ class WpdbMap implements
                 `type` = %s
             AND
                 `site_id` = %d
+            LIMIT 2
         ",
                 $remoteId,
                 $this->type,
@@ -143,11 +143,101 @@ class WpdbMap implements
             )
         );
 
-        if ($result === null) {
+        if ($localIds === []) {
             throw new IdNotFoundException("No local ID found for remote ID " . esc_html($remoteId));
         }
 
-        return (int) $result;
+        if (count($localIds) > 1) {
+            throw new AmbiguousIdException(
+                "Remote ID " . esc_html($remoteId) . " is linked to more than one local ID"
+            );
+        }
+
+        return (int) $localIds[0];
+    }
+
+    public function isLinkedToAnotherLocalId(string $remoteId, int $localId): bool
+    {
+        $otherLocalId = $this->wpdb->get_var(
+            $this->wpdb->prepare(
+                "
+            SELECT
+                `local_id`
+            FROM
+                {$this->tableName()}
+            WHERE
+                `remote_id` = %s
+            AND
+                `local_id` <> %d
+            AND
+                `type` = %s
+            AND
+                `site_id` = %d
+            LIMIT 1
+        ",
+                $remoteId,
+                $localId,
+                $this->type,
+                $this->siteId
+            )
+        );
+
+        return $otherLocalId !== null;
+    }
+
+    /**
+     * The local IDs of each remote ID that is linked to more than one local ID,
+     * in the order their links were created.
+     *
+     * @return array<string, int[]> Keyed by remote ID.
+     */
+    public function localIdsSharingRemoteId(): array
+    {
+        $rows = $this->wpdb->get_results(
+            $this->wpdb->prepare(
+                "
+            SELECT
+                `map`.`remote_id`,
+                `map`.`local_id`
+            FROM
+                {$this->tableName()} AS `map`
+            INNER JOIN (
+                SELECT
+                    `remote_id`
+                FROM
+                    {$this->tableName()}
+                WHERE
+                    `type` = %s
+                AND
+                    `site_id` = %d
+                GROUP BY
+                    `remote_id`
+                HAVING
+                    COUNT(DISTINCT `local_id`) > 1
+            ) AS `shared` ON `shared`.`remote_id` = `map`.`remote_id`
+            WHERE
+                `map`.`type` = %s
+            AND
+                `map`.`site_id` = %d
+            ORDER BY
+                `map`.`ID`
+        ",
+                $this->type,
+                $this->siteId,
+                $this->type,
+                $this->siteId
+            )
+        );
+
+        $localIdsByRemoteId = [];
+        foreach ((array) $rows as $row) {
+            $localIdsByRemoteId[(string) $row->remote_id][] = (int) $row->local_id;
+        }
+
+        return array_map(
+            static fn (array $localIds): array => array_values(array_unique($localIds)),
+            $localIdsByRemoteId
+        );
     }
 
     /**
@@ -196,11 +286,14 @@ class WpdbMap implements
             WHERE
                 `remote_id` = %s
             AND
+                `local_id` = %d
+            AND
                 `type` = %s
             AND
                 `site_id` = %d
         ",
                 $remoteId,
+                $localId,
                 $this->type,
                 $this->siteId
             )
