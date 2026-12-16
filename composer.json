@@ -71,7 +71,7 @@
         "oomphinc/composer-installers-extender": "^2.0",
         "psr/container": "^1.1 || ^2.0",
         "psr/event-dispatcher": "^1.0",
-        "sniccowp/php-scoper-wordpress-excludes": "^6.8"
+        "sniccowp/php-scoper-wordpress-excludes": "^7.1"
     },
     "require-dev": {
         "brain/monkey": "^2.0",
