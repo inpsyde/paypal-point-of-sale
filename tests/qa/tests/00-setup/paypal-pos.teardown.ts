@@ -1,14 +1,6 @@
-import {
-	test as teardown,
-	resetOnboarding,
-	ensurePluginState,
-} from '../../utils';
-import { e2ePlugins } from '../../resources';
+import { test as teardown } from '../../utils';
 
-teardown(
-	'Reset PayPal POS state',
-	async ( { requestUtils, plugins, cli } ) => {
-		await ensurePluginState( requestUtils, plugins, e2ePlugins.paypalPos );
-		await resetOnboarding( cli );
-	}
-);
+teardown( 'Reset PayPal POS state', async ( { posUtils } ) => {
+	await posUtils.ensurePluginActive();
+	await posUtils.resetOnboarding();
+} );
