@@ -628,12 +628,12 @@
         },
         {
             "name": "inpsyde\/metabox-orchestra",
-            "version": "0.4.4",
-            "version_normalized": "0.4.4.0",
+            "version": "0.5.0",
+            "version_normalized": "0.5.0.0",
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/inpsyde\/MetaboxOrchestra\/zipball\/97aabb5d342e006d0e7ebeea906e06397aa50248",
-                "reference": "97aabb5d342e006d0e7ebeea906e06397aa50248",
+                "url": "https:\/\/api.github.com\/repos\/inpsyde\/MetaboxOrchestra\/zipball\/b36a2e861647af02d3cf97aa89ac5d905a6c20ed",
+                "reference": "b36a2e861647af02d3cf97aa89ac5d905a6c20ed",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -651,7 +651,7 @@
                 "doctrine\/instantiator": "^1.0",
                 "phpunit\/phpunit": "^8 | ^9"
             },
-            "time": "2023-01-20T15:44:29+00:00",
+            "time": "2025-08-15T07:33:55+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -689,7 +689,7 @@
             "description": "Package for OOP WordPress metabox orchestration.",
             "support": {
                 "issues": "https:\/\/github.com\/inpsyde\/MetaboxOrchestra\/issues",
-                "source": "https:\/\/github.com\/inpsyde\/MetaboxOrchestra\/tree\/0.4.4"
+                "source": "https:\/\/github.com\/inpsyde\/MetaboxOrchestra\/tree\/0.5.0"
             },
             "install-path": "..\/inpsyde\/metabox-orchestra"
         },
