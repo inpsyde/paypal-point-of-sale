@@ -1,6 +1,4 @@
-<?php
-
-# -*- coding: utf-8 -*-
+<?php # -*- coding: utf-8 -*-
 /*
  * This file is part of the Brain Nonces package.
  *
@@ -9,6 +7,7 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Syde\Vendor\Zettle\Brain\Nonces;
 
 /**
@@ -26,12 +25,14 @@ interface NonceInterface
      * @return string
      */
     public function action();
+
     /**
      * Returns the nonce value as string.
      *
      * @return string
      */
     public function __toString();
+
     /**
      * Validates the nonce against an optionally given context.
      *

@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption;
 
 class VariantOptionCollection
@@ -9,12 +10,14 @@ class VariantOptionCollection
      * @var VariantOption[]
      */
     private array $collection = [];
+
     public function __construct(VariantOption ...$variantOptions)
     {
         foreach ($variantOptions as $variantOption) {
             $this->add($variantOption);
         }
     }
+
     /**
      * @param VariantOption $variantOption
      *
@@ -23,8 +26,10 @@ class VariantOptionCollection
     public function add(VariantOption $variantOption): self
     {
         $this->collection[] = $variantOption;
+
         return $this;
     }
+
     /**
      * @param VariantOption $variantOption
      *
@@ -37,8 +42,10 @@ class VariantOptionCollection
                 unset($this->collection[$id]);
             }
         }
+
         return $this;
     }
+
     /**
      * @param VariantOption $variantOption
      *
@@ -51,8 +58,10 @@ class VariantOptionCollection
                 return $item;
             }
         }
+
         return null;
     }
+
     /**
      * @param string $key
      *
@@ -65,17 +74,22 @@ class VariantOptionCollection
                 return $item;
             }
         }
+
         return null;
     }
+
     public function set(string $key, string $value): void
     {
         $existing = $this->byName($key);
+
         if (!$existing) {
             $existing = new VariantOption($key, $value);
             $this->add($existing);
         }
+
         $existing->setValue($value);
     }
+
     /**
      * @return VariantOption[]
      */
@@ -83,12 +97,14 @@ class VariantOptionCollection
     {
         return $this->collection;
     }
+
     /**
      * @return VariantOptionCollection
      */
     public function reset(): self
     {
         $this->collection = [];
+
         return $this;
     }
 }

@@ -5,7 +5,11 @@ namespace Composer\Installers;
 class CroogoInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('plugin' => 'Plugin/{$name}/', 'theme' => 'View/Themed/{$name}/');
+    protected $locations = array(
+        'plugin' => 'Plugin/{$name}/',
+        'theme' => 'View/Themed/{$name}/',
+    );
+
     /**
      * Format package name to CamelCase
      */
@@ -13,6 +17,7 @@ class CroogoInstaller extends \Composer\Installers\BaseInstaller
     {
         $vars['name'] = strtolower(str_replace(array('-', '_'), ' ', $vars['name']));
         $vars['name'] = str_replace(' ', '', ucwords($vars['name']));
+
         return $vars;
     }
 }

@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\OAuth;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\Exception\InvalidTokenException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\OAuth\Token\TokenInterface;
+
 /**
  * Class EphemeralTokenStorage
  * Stores tokens only for the lifetime of the current request/process.
@@ -15,6 +17,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\OAuth\Token\TokenInterface;
 class EphemeralTokenStorage implements TokenProviderInterface, TokenPersistorInterface
 {
     private ?TokenInterface $token = null;
+
     /**
      * @param TokenInterface $token
      *
@@ -23,18 +26,22 @@ class EphemeralTokenStorage implements TokenProviderInterface, TokenPersistorInt
     public function persist(TokenInterface $token): bool
     {
         $this->token = $token;
-        return \true;
+
+        return true;
     }
+
     /**
      * @inheritDoc
      */
     public function fetch(): TokenInterface
     {
-        if (!$this->token instanceof TokenInterface) {
+        if (!($this->token instanceof TokenInterface)) {
             throw new InvalidTokenException("No token found in the database");
         }
+
         return $this->token;
     }
+
     /**
      * @inheritDoc
      */
@@ -42,9 +49,11 @@ class EphemeralTokenStorage implements TokenProviderInterface, TokenPersistorInt
     {
         return empty($this->token);
     }
+
     public function clear(): bool
     {
         $this->token = null;
-        return \true;
+
+        return true;
     }
 }

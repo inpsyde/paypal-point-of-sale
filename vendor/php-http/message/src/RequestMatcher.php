@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Http\Message;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
+
 /**
  * Match a request.
  *

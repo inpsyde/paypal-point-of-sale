@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job;
 
 /**
@@ -18,6 +19,7 @@ interface JobRepository
      * @return bool
      */
     public function add(JobRecord ...$jobRecords): bool;
+
     /**
      * Deletes a QueueJob from the repository
      *
@@ -26,6 +28,7 @@ interface JobRepository
      * @return bool
      */
     public function delete(JobRecord $jobRecord): bool;
+
     /**
      * Returns a number of QueueJobs
      *
@@ -36,12 +39,14 @@ interface JobRepository
      * @return JobRecord[]
      */
     public function fetch(int $limit = 1, array $types = []): array;
+
     /**
      * Delete all records in the repository
      *
      * @return bool Whether or not the operation was successful
      */
     public function flush(): bool;
+
     /**
      * Returns an amount of jobs
      *

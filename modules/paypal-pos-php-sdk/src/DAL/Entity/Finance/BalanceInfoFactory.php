@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance;
 
 class BalanceInfoFactory
@@ -11,8 +12,14 @@ class BalanceInfoFactory
      *
      * @return BalanceInfo
      */
-    public function create(string $totalBalance, string $currencyId): BalanceInfo
-    {
-        return new BalanceInfo((float) $totalBalance, $currencyId);
+    public function create(
+        string $totalBalance,
+        string $currencyId
+    ): BalanceInfo {
+
+        return new BalanceInfo(
+            (float) $totalBalance,
+            $currencyId
+        );
     }
 }

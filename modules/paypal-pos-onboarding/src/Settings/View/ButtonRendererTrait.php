@@ -28,8 +28,8 @@ trait ButtonRendererTrait
             $label = $this->getDefaultButtonLabel($action);
         }
         $kind = $params['kind'] ?? $this->getDefaultButtonKind($action);
-        $disabled = $params['disabled'] ?? \false;
-        $hidden = $params['hidden'] ?? \false;
+        $disabled = $params['disabled'] ?? false;
+        $hidden = $params['hidden'] ?? false;
         $type = $params['type'] ?? 'submit';
         $value = $params['value'] ?? __('Save changes', 'woocommerce');
         $attributes = $params['attributes'] ?? [];

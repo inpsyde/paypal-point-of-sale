@@ -1,16 +1,20 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\WcEvents\Event;
 
 use WC_Product;
+
 /**
  * Represents a change event that is assembled by passing both states via constructor injection
  */
 class GenericProductChangeEvent implements ProductChangeEvent
 {
     private WC_Product $new;
+
     private WC_Product $old;
+
     /**
      * GenericProductChangeEvent constructor.
      *
@@ -22,6 +26,7 @@ class GenericProductChangeEvent implements ProductChangeEvent
         $this->new = $new;
         $this->old = $old;
     }
+
     /**
      * {@inheritDoc}
      */
@@ -29,6 +34,7 @@ class GenericProductChangeEvent implements ProductChangeEvent
     {
         return $this->new;
     }
+
     /**
      * {@inheritDoc}
      */

@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Repository\Zettle\Product;
 
 interface ProductRepositoryInterface
@@ -13,6 +14,7 @@ interface ProductRepositoryInterface
      * @return int|null
      */
     public function findByUuid(string $uuid): ?int;
+
     /**
      * Get Uuid from ProductId
      *

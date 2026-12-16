@@ -1,16 +1,23 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Balance;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Location\Type\LocationType;
+
 class LocationBalance
 {
     private string $locationUuid;
+
     private LocationType $locationType;
+
     private string $productUuid;
+
     private string $variantUuid;
+
     private int $balance;
+
     /**
      * LocationBalance constructor.
      * @param string $locationUuid
@@ -19,14 +26,21 @@ class LocationBalance
      * @param string $variantUuid
      * @param int $balance
      */
-    public function __construct(string $locationUuid, LocationType $locationType, string $productUuid, string $variantUuid, int $balance)
-    {
+    public function __construct(
+        string $locationUuid,
+        LocationType $locationType,
+        string $productUuid,
+        string $variantUuid,
+        int $balance
+    ) {
+
         $this->locationUuid = $locationUuid;
         $this->locationType = $locationType;
         $this->productUuid = $productUuid;
         $this->variantUuid = $variantUuid;
         $this->balance = $balance;
     }
+
     /**
      * @return string
      */
@@ -34,6 +48,7 @@ class LocationBalance
     {
         return $this->locationUuid;
     }
+
     /**
      * @return LocationType
      */
@@ -41,6 +56,7 @@ class LocationBalance
     {
         return $this->locationType;
     }
+
     /**
      * @return string
      */
@@ -48,6 +64,7 @@ class LocationBalance
     {
         return $this->productUuid;
     }
+
     /**
      * @return string
      */
@@ -55,6 +72,7 @@ class LocationBalance
     {
         return $this->variantUuid;
     }
+
     /**
      * @return int
      */

@@ -36,7 +36,7 @@ class OnboardingStepper
      */
     public function canRender(): bool
     {
-        return in_array($this->currentStep, $this->steppableMap, \true);
+        return in_array($this->currentStep, $this->steppableMap, true);
     }
     /**
      * @return string
@@ -79,7 +79,7 @@ class OnboardingStepper
         $map = [];
         foreach ($states as $state) {
             assert($state instanceof State);
-            if (in_array($state->name(), $exclude, \true)) {
+            if (in_array($state->name(), $exclude, true)) {
                 continue;
             }
             $map[] = $state->name();

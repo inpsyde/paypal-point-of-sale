@@ -1,33 +1,53 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Handler\ScriptHandler;
+
 class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
 {
     use DependencyExtractionTrait;
     use DataAwareTrait;
     use FilterAwareTrait;
+
     /**
      * @var array<string, mixed>
      */
     protected array $localize = [];
+
     /**
      * @var array{after:string[], before:string[]}
      */
-    protected array $inlineScripts = ['after' => [], 'before' => []];
-    protected bool $inFooter = \true;
+    protected array $inlineScripts = [
+        'after' => [],
+        'before' => [],
+    ];
+
+    protected bool $inFooter = true;
+
     /**
      * @var array{domain:string, path:string|null}
      */
-    protected array $translation = ['domain' => '', 'path' => null];
-    protected bool $dependencyExtractionEnabled = \false;
-    public function __construct(string $handle, string $url, int $location = Asset::FRONTEND | Asset::ACTIVATE, bool $dependencyExtractionEnabled = \true)
-    {
+    protected array $translation = [
+        'domain' => '',
+        'path' => null,
+    ];
+
+    protected bool $dependencyExtractionEnabled = false;
+
+    public function __construct(
+        string $handle,
+        string $url,
+        int $location = Asset::FRONTEND | Asset::ACTIVATE,
+        bool $dependencyExtractionEnabled = true
+    ) {
+
         parent::__construct($handle, $url, $location);
         $this->dependencyExtractionEnabled = $dependencyExtractionEnabled;
     }
+
     /**
      * @return array<string, mixed>
      */
@@ -35,10 +55,14 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     {
         $output = [];
         foreach ($this->localize as $objectName => $data) {
-            $output[$objectName] = is_callable($data) ? $data() : $data;
+            $output[$objectName] = is_callable($data)
+                ? $data()
+                : $data;
         }
+
         return $output;
     }
+
     /**
      * @param string $objectName
      * @param string|int|array<mixed>|callable $data
@@ -50,9 +74,12 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     public function withLocalize(string $objectName, $data): Script
     {
         // phpcs:enable Inpsyde.CodeQuality.ArgumentTypeDeclaration
+
         $this->localize[$objectName] = $data;
+
         return $this;
     }
+
     /**
      * @return bool
      */
@@ -60,22 +87,27 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     {
         return $this->inFooter;
     }
+
     /**
      * @return static
      */
     public function isInFooter(): Script
     {
-        $this->inFooter = \true;
+        $this->inFooter = true;
+
         return $this;
     }
+
     /**
      * @return static
      */
     public function isInHeader(): Script
     {
-        $this->inFooter = \false;
+        $this->inFooter = false;
+
         return $this;
     }
+
     /**
      * @return array{before:string[], after:string[]}
      */
@@ -83,6 +115,7 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     {
         return $this->inlineScripts;
     }
+
     /**
      * @param string $jsCode
      *
@@ -91,8 +124,10 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     public function prependInlineScript(string $jsCode): Script
     {
         $this->inlineScripts['before'][] = $jsCode;
+
         return $this;
     }
+
     /**
      * @param string $jsCode
      *
@@ -101,8 +136,10 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     public function appendInlineScript(string $jsCode): Script
     {
         $this->inlineScripts['after'][] = $jsCode;
+
         return $this;
     }
+
     /**
      * @return array{domain:string, path:string|null}
      */
@@ -110,6 +147,7 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     {
         return $this->translation;
     }
+
     /**
      * @param string $domain
      * @param string|null $path
@@ -119,8 +157,10 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     public function withTranslation(string $domain = 'default', ?string $path = null): Script
     {
         $this->translation = ['domain' => $domain, 'path' => $path];
+
         return $this;
     }
+
     /**
      * Wrapper function to set AsyncScriptOutputFilter as filter.
      *
@@ -129,9 +169,11 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
      */
     public function useAsyncFilter(): Script
     {
-        $this->withAttributes(['async' => \true]);
+        $this->withAttributes(['async' => true]);
+
         return $this;
     }
+
     /**
      * Wrapper function to set DeferScriptOutputFilter as filter.
      *
@@ -140,9 +182,11 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
      */
     public function useDeferFilter(): Script
     {
-        $this->withAttributes(['defer' => \true]);
+        $this->withAttributes(['defer' => true]);
+
         return $this;
     }
+
     /**
      * {@inheritDoc}
      */
@@ -150,6 +194,7 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     {
         return ScriptHandler::class;
     }
+
     /**
      * @deprecated when calling Script::version() or Script::dependencies(),
      * we will automatically resolve the dependency extraction plugin files.
@@ -161,20 +206,24 @@ class Script extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsse
     {
         return $this;
     }
+
     /**
      * {@inheritDoc}
      */
     public function version(): ?string
     {
         $this->dependencyExtractionEnabled and $this->resolveDependencyExtractionPlugin();
+
         return parent::version();
     }
+
     /**
      * {@inheritDoc}
      */
     public function dependencies(): array
     {
         $this->dependencyExtractionEnabled and $this->resolveDependencyExtractionPlugin();
+
         return parent::dependencies();
     }
 }

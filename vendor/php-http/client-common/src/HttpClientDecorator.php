@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Http\Client\Common;
 
 use Syde\Vendor\Zettle\Psr\Http\Client\ClientInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\ResponseInterface;
+
 /**
  * Decorates an HTTP Client.
  *
@@ -17,6 +19,7 @@ trait HttpClientDecorator
      * @var ClientInterface
      */
     protected $httpClient;
+
     /**
      * @see ClientInterface::sendRequest
      */

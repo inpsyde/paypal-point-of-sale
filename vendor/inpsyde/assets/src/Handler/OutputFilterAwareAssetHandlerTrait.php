@@ -1,17 +1,20 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets\Handler;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Asset;
 use Syde\Vendor\Zettle\Inpsyde\Assets\FilterAwareAsset;
 use Syde\Vendor\Zettle\Inpsyde\Assets\OutputFilter\AssetOutputFilter;
+
 trait OutputFilterAwareAssetHandlerTrait
 {
     /**
      * @var array<string, callable|class-string<AssetOutputFilter>>
      */
     protected array $outputFilters = [];
+
     /**
      * @param string $name
      * @param callable $filter
@@ -21,8 +24,10 @@ trait OutputFilterAwareAssetHandlerTrait
     public function withOutputFilter(string $name, callable $filter): OutputFilterAwareAssetHandler
     {
         $this->outputFilters[$name] = $filter;
+
         return $this;
     }
+
     /**
      * @return array<string, callable|class-string<AssetOutputFilter>>
      */
@@ -30,6 +35,7 @@ trait OutputFilterAwareAssetHandlerTrait
     {
         return $this->outputFilters;
     }
+
     /**
      * @param Asset $asset
      *
@@ -39,22 +45,31 @@ trait OutputFilterAwareAssetHandlerTrait
     {
         $filters = $this->currentOutputFilters($asset);
         if (count($filters) === 0) {
-            return \false;
+            return false;
         }
-        add_filter($this->filterHook(), static function (string $html, string $handle) use ($filters, $asset): string {
-            if ($handle !== $asset->handle()) {
-                return $html;
-            }
-            foreach ($filters as $filter) {
-                if (!is_callable($filter)) {
-                    continue;
+
+        add_filter(
+            $this->filterHook(),
+            static function (string $html, string $handle) use ($filters, $asset): string {
+                if ($handle !== $asset->handle()) {
+                    return $html;
                 }
-                $html = (string) $filter($html, $asset);
-            }
-            return $html;
-        }, 10, 2);
-        return \true;
+                foreach ($filters as $filter) {
+                    if (!is_callable($filter)) {
+                        continue;
+                    }
+                    $html = (string) $filter($html, $asset);
+                }
+
+                return $html;
+            },
+            10,
+            2
+        );
+
+        return true;
     }
+
     /**
      * @param Asset $asset
      *
@@ -64,9 +79,11 @@ trait OutputFilterAwareAssetHandlerTrait
     {
         $filters = [];
         $registeredFilters = $this->outputFilters();
+
         if (!$asset instanceof FilterAwareAsset) {
             return $filters;
         }
+
         foreach ($asset->filters() as $filter) {
             if (is_callable($filter)) {
                 $filters[] = $filter;
@@ -76,8 +93,10 @@ trait OutputFilterAwareAssetHandlerTrait
                 $filters[] = $registeredFilters[$filter];
             }
         }
+
         return $filters;
     }
+
     /**
      * Defines the name of hook to filter the specific asset.
      *
