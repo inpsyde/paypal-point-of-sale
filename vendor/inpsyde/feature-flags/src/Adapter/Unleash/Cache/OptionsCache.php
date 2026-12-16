@@ -22,10 +22,12 @@ use Syde\Vendor\Zettle\Unleash\Client\Unleash;
  * The plugin version is deliberately not part of the fingerprint, so releases that don't
  * update the SDK cause no additional requests to Unleash.
  *
- * When the flag list has expired, only one request refetches it: that request gets a miss,
- * concurrent ones keep getting the expired list until the new one is stored. When there is no
- * flag list yet, e.g. on first use, concurrent requests get an empty one, so their flags return
- * the callers' defaults until the new one is stored.
+ * When the flag list has expired, the request that takes the refresh lock refetches it: that
+ * request gets a miss, concurrent ones keep getting the expired list until the new one is
+ * stored. When there is no flag list yet, e.g. on first use, concurrent requests get an empty
+ * one, so their flags return the callers' defaults until the new one is stored. If the flag
+ * list can't be stored, the refresh lock is kept until it times out, so the list is fetched at
+ * most once a minute. The lock relies on consistent reads of wp_options, see claim().
  *
  * The flag list is read on every flag check, so each instance keeps it in memory once read.
  */
@@ -88,6 +90,11 @@ final class OptionsCache implements CacheInterface
      * @var (\Closure(): void)|null
      */
     private ?\Closure $responseStoredListener = null;
+
+    /**
+     * @var (\Closure(): void)|null
+     */
+    private ?\Closure $flagListNotStoredListener = null;
 
     /**
      * @param string $connectionId See OptionsCache::connectionId()
@@ -167,6 +174,17 @@ final class OptionsCache implements CacheInterface
     }
 
     /**
+     * @internal Called when the flag list could not be stored, e.g. because the database
+     *     rejected the write.
+     *
+     * @param \Closure(): void $listener
+     */
+    public function onFlagListNotStored(\Closure $listener): void
+    {
+        $this->flagListNotStoredListener = $listener;
+    }
+
+    /**
      * @phpstan-impure Deletes unreadable or expired values and takes the refresh lock.
      */
     public function get(string $key, mixed $default = null): mixed
@@ -190,21 +208,26 @@ final class OptionsCache implements CacheInterface
     {
         $this->checkIndex();
 
+        $name = $this->optionName($key);
         $data = [
             'value' => $value,
             'expires_at' => $this->calculateExpiration($ttl, $key === self::KEY_FEATURES),
         ];
 
-        // update_option() returns false when the value is unchanged, which is not a failure.
-        update_option(
-            $this->optionName($key),
-            $data,
-            in_array($key, self::AUTOLOADED_KEYS, true)
-        );
+        // update_option() also returns false for an unchanged value, which it detects by
+        // comparing the serialized values.
+        $stored = update_option($name, $data, in_array($key, self::AUTOLOADED_KEYS, true))
+            || serialize(get_option($name, null)) === serialize($data);
 
         if ($key === self::KEY_FEATURES) {
             $this->features = $value;
-            delete_option($this->optionName(self::KEY_REFRESH_LOCK));
+            // Unless the flag list was stored, the refresh lock is kept until it times out, so
+            // the next requests don't fetch it again.
+            if ($stored) {
+                delete_option($this->optionName(self::KEY_REFRESH_LOCK));
+            } elseif ($this->flagListNotStoredListener) {
+                ($this->flagListNotStoredListener)();
+            }
         }
         if ($key === self::KEY_FEATURES_RESPONSE && $this->responseStoredListener) {
             ($this->responseStoredListener)();
@@ -379,7 +402,7 @@ final class OptionsCache implements CacheInterface
 
     /**
      * Claims sending the metrics, unless a request has claimed it less than $interval seconds
-     * ago. Like the refresh lock, add_option() decides between concurrent requests.
+     * ago. See claim() for how far the claim holds between concurrent requests.
      *
      * @param int $now Stored as the claim time. The sending request starts the next interval
      *     at the same time, so later requests can tell that interval apart from the sent one.
@@ -401,7 +424,7 @@ final class OptionsCache implements CacheInterface
     }
 
     /**
-     * add_option() fails if the option exists, so only one request gets the lock.
+     * See claim() for how far the lock holds.
      */
     private function acquireRefreshLock(): bool
     {
@@ -411,6 +434,12 @@ final class OptionsCache implements CacheInterface
     /**
      * Stores the current time, or $now, under the key, unless it holds a time less than
      * $timeout seconds before.
+     *
+     * Not atomic: add_option() checks with get_option() whether the option exists and then
+     * upserts it. Requests that read the option at the same time, or that don't see the
+     * stored claim, e.g. a database replica that lags behind or a stale object cache, can
+     * all claim. A claim that the database reports as not stored is never granted, so a
+     * site whose writes fail claims nothing.
      */
     private function claim(string $key, int $timeout, ?int $now = null): bool
     {
@@ -426,9 +455,8 @@ final class OptionsCache implements CacheInterface
             return false;
         }
 
-        update_option($name, $now, false);
-
-        return true;
+        // A claim that can't be stored would let every request claim again.
+        return update_option($name, $now, false);
     }
 
     private function deleteFingerprint(string $fingerprint): void

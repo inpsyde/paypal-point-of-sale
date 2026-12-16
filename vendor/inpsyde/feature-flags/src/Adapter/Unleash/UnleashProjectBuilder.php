@@ -272,6 +272,7 @@ final class UnleashProjectBuilder
         );
         $monitor = new ConnectionMonitor($cache, $apiToken, $clock);
         $cache->onResponseStored($monitor->recordSuccess(...));
+        $cache->onFlagListNotStored($monitor->recordFlagListNotStored(...));
         $metricsHandler = $this->metricsEnabled
             ? new ExposureMetricsHandler($cache, $clock, $this->metricsInterval)
             : null;

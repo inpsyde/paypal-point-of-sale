@@ -1,3 +1,9 @@
+## [2.2.1](https://github.com/inpsyde/feature-flags/compare/2.2.0...2.2.1) (2026-12-15)
+
+### Bug Fixes
+
+* fetch the flag list at most once a minute when it can't be stored ([1724c8b](https://github.com/inpsyde/feature-flags/commit/1724c8b13870a62435f972b757af05d4338b7154))
+
 # [2.2.0](https://github.com/inpsyde/feature-flags/compare/2.1.0...2.2.0) (2026-12-03)
 
 ### Bug Fixes

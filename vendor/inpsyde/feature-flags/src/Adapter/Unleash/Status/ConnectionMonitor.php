@@ -61,6 +61,19 @@ final class ConnectionMonitor implements EventSubscriberInterface
         ));
     }
 
+    /**
+     * The source stays as it is: the flags of this request still come from it.
+     */
+    public function recordFlagListNotStored(): void
+    {
+        $this->recordFailure(
+            new \RuntimeException(
+                'The flag list could not be stored, so it is fetched at most once a minute.'
+            ),
+            $this->status()->source
+        );
+    }
+
     public function recordFailure(\Throwable $error, ConnectionSource $source): void
     {
         $current = $this->status();

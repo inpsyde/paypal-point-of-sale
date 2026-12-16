@@ -53,7 +53,7 @@
         "inpsyde\/inpsyde-queue": "*",
         "inpsyde\/inpsyde-state-machine": "*",
         "inpsyde\/inpsyde-woocommerce-lifecycle-events": "*",
-        "inpsyde\/metabox-orchestra": "^0.4.3",
+        "inpsyde\/metabox-orchestra": "^0.5.0",
         "inpsyde\/modularity": "^1.7",
         "inpsyde\/paypal-pos-assets": "*",
         "inpsyde\/paypal-pos-auth": "*",
@@ -86,7 +86,7 @@
         "php-stubs\/wordpress-stubs": "^5.4",
         "phpunit\/phpunit": "^8.0 || ^9.0",
         "symfony\/var-dumper": "^5.0",
-        "vlucas\/phpdotenv": "^4.1",
+        "vlucas\/phpdotenv": "^5.8.1",
         "webmozart\/path-util": "^2.3@stable",
         "phpstan\/phpstan": "^2.1",
         "phpstan\/phpstan-deprecation-rules": "^2.0",
@@ -148,5 +148,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+pos-623-order-sync-including-tap-to-pay.c153a7d"
+    "version": "2.0.1+pos-623-order-sync-including-tap-to-pay.3c78314"
 }
