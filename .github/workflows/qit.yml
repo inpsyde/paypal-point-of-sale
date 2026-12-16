@@ -1,98 +1,25 @@
-# Throwaway test for inpsyde/reusable-workflows#325 (POS-714). Do not merge.
+# Throwaway test for POS-714. Do not merge.
+# The earlier tests of inpsyde/reusable-workflows#325 are in this branch's history (84f19b26).
 name: QIT
 
 on:
     workflow_dispatch:
 
 jobs:
-    # Copies the package of the POS-713 pilot build into this run, under a fixed name.
-    stage:
-        name: Stage a package in this run
-        runs-on: ubuntu-latest
+    # One-off trial of QIT's api-fuzz test (beta) against the package of the POS-714 manual run 49790911316.
+    api-fuzz:
         permissions:
             actions: read
-        steps:
-            - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.4.0
-              with:
-                  pattern: 'zettle-pos-integration-*'
-                  merge-multiple: true
-                  path: package
-                  run-id: 48812685220
-                  github-token: ${{ github.token }}
-            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-              with:
-                  name: zettle-pos-integration-staged
-                  path: package
-
-    # Expected to pass: the new path, artifact from another run, found by pattern.
-    from-other-run:
-        permissions:
-            actions: read
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@ffb741cdec5e982c3be8e7789682fae8c968b187 # PR #325 head, test for POS-714
+        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@c346d545b7141d85f6b19e82d4168da242d5ee53 # PR #325 head as of 2026-12-16, for POS-714
         secrets:
             WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
             WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
         with:
-            RUN_ID: '48812685220'
+            RUN_ID: '49790911316'
             ARTIFACT_PATTERN: 'zettle-pos-integration-*'
-            QIT_TEST: activation
-            PLUGIN_FOLDER_NAME: 'zettle-pos-integration'
-
-    # Expected to pass: an existing caller, ARTIFACT_NAME only, artifact from this run.
-    name-only:
-        needs: stage
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@ffb741cdec5e982c3be8e7789682fae8c968b187 # PR #325 head, test for POS-714
-        secrets:
-            WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
-            WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
-        with:
-            ARTIFACT_NAME: zettle-pos-integration-staged
-            QIT_TEST: activation
-            PLUGIN_FOLDER_NAME: 'zettle-pos-integration'
-
-    # Expected to fail at "Use the single matched artifact", before QIT runs.
-    pattern-without-match:
-        permissions:
-            actions: read
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@ffb741cdec5e982c3be8e7789682fae8c968b187 # PR #325 head, test for POS-714
-        secrets:
-            WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
-            WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
-        with:
-            RUN_ID: '48812685220'
-            ARTIFACT_PATTERN: 'no-such-artifact-*'
-            QIT_TEST: activation
-
-    # Expected to fail at "Check artifact inputs", before QIT runs.
-    no-artifact-input:
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@ffb741cdec5e982c3be8e7789682fae8c968b187 # PR #325 head, test for POS-714
-        secrets:
-            WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
-            WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
-        with:
-            QIT_TEST: activation
-
-    # Expected to pass with a warning annotation: validation reports warnings only.
-    warnings-allowed:
-        needs: stage
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@ffb741cdec5e982c3be8e7789682fae8c968b187 # PR #325 head, test for POS-714
-        secrets:
-            WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
-            WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
-        with:
-            ARTIFACT_NAME: zettle-pos-integration-staged
-            QIT_TEST: validation
-            PLUGIN_FOLDER_NAME: 'zettle-pos-integration'
+            QIT_TEST: api-fuzz
+            # Exit code 3 means "needs review" for api-fuzz (partial or not-applicable campaign, or a fault in shared code).
             ALLOW_WARNINGS: true
-
-    # Expected to fail with exit code 3, as before: ALLOW_WARNINGS is not set.
-    warnings-default:
-        needs: stage
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@ffb741cdec5e982c3be8e7789682fae8c968b187 # PR #325 head, test for POS-714
-        secrets:
-            WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
-            WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
-        with:
-            ARTIFACT_NAME: zettle-pos-integration-staged
-            QIT_TEST: validation
+            # QIT's client waits up to 45 minutes for api-fuzz.
+            TIMEOUT_MINUTES: 50
             PLUGIN_FOLDER_NAME: 'zettle-pos-integration'
