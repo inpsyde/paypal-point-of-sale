@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Modularity\Module;
 
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface;
+
 /**
  * @phpstan-type ExtendingService callable(mixed $service, ContainerInterface $container): mixed
  */

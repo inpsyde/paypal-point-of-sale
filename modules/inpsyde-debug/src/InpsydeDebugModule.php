@@ -1,13 +1,16 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Debug;
 
 use Syde\Vendor\Zettle\Inpsyde\Modularity\Module\ModuleClassNameIdTrait;
 use Syde\Vendor\Zettle\Inpsyde\Modularity\Module\ServiceModule;
+
 class InpsydeDebugModule implements ServiceModule
 {
     use ModuleClassNameIdTrait;
+
     /**
      * @inheritDoc
      */

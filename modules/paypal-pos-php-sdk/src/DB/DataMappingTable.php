@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DB;
 
 class DataMappingTable implements Table
 {
     private string $name;
+
     /**
      * DataMappingTable constructor.
      *
@@ -15,6 +17,7 @@ class DataMappingTable implements Table
     {
         $this->name = $name;
     }
+
     /**
      * @return string
      */
@@ -22,6 +25,7 @@ class DataMappingTable implements Table
     {
         return $this->name;
     }
+
     /**
      * @return string
      */

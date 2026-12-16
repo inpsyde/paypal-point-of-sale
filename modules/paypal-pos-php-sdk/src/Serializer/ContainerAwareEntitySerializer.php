@@ -1,16 +1,20 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Serializer;
 
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface;
+
 class ContainerAwareEntitySerializer implements SerializerInterface
 {
     private ContainerInterface $container;
+
     public function __construct(ContainerInterface $container)
     {
         $this->container = $container;
     }
+
     public function serialize(object $entity, ?SerializerInterface $serializer = null): array
     {
         $className = get_class($entity);
@@ -20,6 +24,7 @@ class ContainerAwareEntitySerializer implements SerializerInterface
         if ($this->container->has($className)) {
             $concreteSerializer = $this->container->get($className);
             assert($concreteSerializer instanceof SerializerInterface);
+
             return $concreteSerializer->serialize($entity, $this);
         }
         /**
@@ -27,13 +32,22 @@ class ContainerAwareEntitySerializer implements SerializerInterface
          * Since there can be multiple interfaces, we will merge all of them into one array lol
          */
         $interfaces = class_implements($className);
-        return array_merge(...array_values(array_map(function (string $interface) use ($entity): array {
-            if (!$this->container->has($interface)) {
-                return [];
-            }
-            $interfaceSerializer = $this->container->get($interface);
-            assert($interfaceSerializer instanceof SerializerInterface);
-            return $interfaceSerializer->serialize($entity, $this);
-        }, $interfaces)));
+
+        return array_merge(
+            ...array_values(
+                array_map(
+                    function (string $interface) use ($entity): array {
+                        if (!$this->container->has($interface)) {
+                            return [];
+                        }
+                        $interfaceSerializer = $this->container->get($interface);
+                        assert($interfaceSerializer instanceof SerializerInterface);
+
+                        return $interfaceSerializer->serialize($entity, $this);
+                    },
+                    $interfaces
+                )
+            )
+        );
     }
 }

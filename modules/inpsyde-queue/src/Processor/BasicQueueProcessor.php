@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Processor;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Exception\InvalidJobException;
@@ -15,6 +16,7 @@ use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\QueueWalker;
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use Syde\Vendor\Zettle\Psr\Log\LogLevel;
 use Throwable;
+
 /**
  * Class NetworkQueueProcessor
  *
@@ -26,16 +28,29 @@ use Throwable;
 class BasicQueueProcessor implements QueueProcessor, LoggerProviderInterface
 {
     private JobRepository $jobRepository;
+
     private QueueWalker $walker;
+
     private LoggerInterface $logger;
+
     private JobRecordFactoryInterface $recordFactory;
+
     /**
      * @var callable
      */
     private $exceptionHandler;
+
     private int $maxRetriesCount;
-    public function __construct(JobRepository $jobRepository, JobRecordFactoryInterface $recordFactory, QueueWalker $walker, LoggerInterface $logger, int $maxRetriesCount, ?callable $exceptionHandler = null)
-    {
+
+    public function __construct(
+        JobRepository $jobRepository,
+        JobRecordFactoryInterface $recordFactory,
+        QueueWalker $walker,
+        LoggerInterface $logger,
+        int $maxRetriesCount,
+        ?callable $exceptionHandler = null
+    ) {
+
         $this->jobRepository = $jobRepository;
         $this->recordFactory = $recordFactory;
         $this->walker = $walker;
@@ -44,6 +59,7 @@ class BasicQueueProcessor implements QueueProcessor, LoggerProviderInterface
         $this->exceptionHandler = $exceptionHandler ?? static function (): void {
         };
     }
+
     /**
      * @inheritDoc
      */
@@ -51,6 +67,7 @@ class BasicQueueProcessor implements QueueProcessor, LoggerProviderInterface
     {
         $this->logger = $logger;
     }
+
     /**
      * @inheritDoc
      */
@@ -58,6 +75,7 @@ class BasicQueueProcessor implements QueueProcessor, LoggerProviderInterface
     {
         return $this->logger;
     }
+
     /**
      * @inheritDoc
      */
@@ -65,6 +83,7 @@ class BasicQueueProcessor implements QueueProcessor, LoggerProviderInterface
     {
         return $this->jobRepository;
     }
+
     /**
      * Lock the queue, walk over all available jobs, unlock again
      *
@@ -75,6 +94,7 @@ class BasicQueueProcessor implements QueueProcessor, LoggerProviderInterface
     {
         return $this->walker->walk([$this, 'processSingleJob']);
     }
+
     /**
      * @param JobRecord $jobRecord
      *
@@ -83,28 +103,62 @@ class BasicQueueProcessor implements QueueProcessor, LoggerProviderInterface
      */
     public function processSingleJob(JobRecord $jobRecord): bool
     {
-        $executed = \false;
+        $executed = false;
+
         $job = $jobRecord->job();
         $context = $jobRecord->context();
+
         try {
             $executed = $job->execute($context, $this->jobRepository, $this->logger);
-            $this->logger->debug(sprintf("Executed Job '%s' with ID %d.", $job->type(), $context->id()), (array) $context->args());
+            $this->logger->debug(
+                sprintf(
+                    "Executed Job '%s' with ID %d.",
+                    $job->type(),
+                    $context->id()
+                ),
+                (array) $context->args()
+            );
         } catch (QueueRuntimeException $exception) {
-            ($this->exceptionHandler)(new QueueRuntimeException(sprintf("Failed to execute Job '%s' with ID %d", $job->type(), $context->id()), $exception->getCode(), $exception));
+            ($this->exceptionHandler)(
+                new QueueRuntimeException(
+                    sprintf(
+                        "Failed to execute Job '%s' with ID %d",
+                        $job->type(),
+                        $context->id()
+                    ),
+                    $exception->getCode(),
+                    $exception
+                )
+            );
         } catch (Throwable $exception) {
             /**
              * @psalm-suppress PossiblyInvalidArgument
              * getCode type
              */
-            ($this->exceptionHandler)(new QueueRuntimeException(sprintf("Unexpected error in %s. The job will now be deleted without retrying", $job->type()), $exception->getCode(), $exception), $this->logger, LogLevel::ERROR);
-            $executed = \true;
+            ($this->exceptionHandler)(
+                new QueueRuntimeException(
+                    sprintf(
+                        "Unexpected error in %s. The job will now be deleted without retrying",
+                        $job->type()
+                    ),
+                    $exception->getCode(),
+                    $exception
+                ),
+                $this->logger,
+                LogLevel::ERROR
+            );
+            $executed = true;
         }
+
         $this->jobRepository->delete($jobRecord);
+
         if (!$executed) {
             $this->maybeRetry($jobRecord);
         }
+
         return $executed;
     }
+
     /**
      * @param JobRecord $record
      *
@@ -113,24 +167,45 @@ class BasicQueueProcessor implements QueueProcessor, LoggerProviderInterface
      */
     private function createRetry(JobRecord $record): JobRecord
     {
-        return $this->recordFactory->fromData($record->job()->type(), Context::fromArray((array) $record->context()->args(), $record->context()->forSite(), $record->context()->retryCount() + 1));
+        return $this->recordFactory->fromData(
+            $record->job()->type(),
+            Context::fromArray(
+                (array) $record->context()->args(),
+                $record->context()->forSite(),
+                $record->context()->retryCount() + 1
+            )
+        );
     }
+
     private function maybeRetry(JobRecord $record): bool
     {
         $maxRetries = $this->maxRetriesCount;
+
         if ($record->context()->retryCount() < $maxRetries) {
             try {
                 $newRecord = $this->createRetry($record);
                 $this->jobRepository->add($newRecord);
             } catch (InvalidJobException $exception) {
                 ($this->exceptionHandler)($exception);
-                return \false;
+
+                return false;
             }
+
             $fails = $record->context()->retryCount() + 1;
-            $this->logger->notice("Job '{$record->job()->type()}' with ID {$record->context()->id()}\n                failed {$fails}/{$maxRetries} times and will run again");
-            return \true;
+
+            $this->logger->notice(
+                "Job '{$record->job()->type()}' with ID {$record->context()->id()}
+                failed {$fails}/{$maxRetries} times and will run again"
+            );
+
+            return true;
         }
-        $this->logger->notice("Job '{$record->job()->type()}' with ID {$record->context()->id()}\n             has failed {$maxRetries} times and will NOT run again");
-        return \false;
+
+        $this->logger->notice(
+            "Job '{$record->job()->type()}' with ID {$record->context()->id()}
+             has failed {$maxRetries} times and will NOT run again"
+        );
+
+        return false;
     }
 }

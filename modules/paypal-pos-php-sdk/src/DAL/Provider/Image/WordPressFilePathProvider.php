@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Provider\Image;
 
 /**
@@ -15,6 +16,8 @@ class WordPressFilePathProvider implements UrlProviderInterface
      */
     public function provide(string $imageId): string
     {
-        return utf8_uri_encode((string) get_attached_file((int) $imageId));
+        return utf8_uri_encode(
+            (string) get_attached_file((int) $imageId)
+        );
     }
 }

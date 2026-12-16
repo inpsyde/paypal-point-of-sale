@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Image;
 
 /**
@@ -11,11 +12,16 @@ namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Image;
 class ConcreteImage implements ImageInterface
 {
     public const BASE_URL = 'https://image.izettle.com/productimage/';
+
     private string $identifier;
-    public function __construct(string $imageLookupKey)
-    {
+
+    public function __construct(
+        string $imageLookupKey
+    ) {
+
         $this->identifier = $imageLookupKey;
     }
+
     /**
      * @return string
      */
@@ -23,6 +29,7 @@ class ConcreteImage implements ImageInterface
     {
         return $this->identifier();
     }
+
     /**
      * Image Dimensions: 560*560px
      *
@@ -32,6 +39,7 @@ class ConcreteImage implements ImageInterface
     {
         return self::BASE_URL . 'L/' . $this->imageLookupKey();
     }
+
     /**
      * Image Dimensions: 2000*2000px
      *
@@ -41,6 +49,7 @@ class ConcreteImage implements ImageInterface
     {
         return self::BASE_URL . 'o/' . $this->imageLookupKey();
     }
+
     public function identifier(): string
     {
         return $this->identifier;

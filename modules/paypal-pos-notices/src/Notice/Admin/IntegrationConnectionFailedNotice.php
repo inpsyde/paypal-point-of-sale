@@ -30,21 +30,21 @@ class IntegrationConnectionFailedNotice implements NoticeInterface
     public function accepts(string $currentState): bool
     {
         if ($currentState !== OnboardingState::ONBOARDING_COMPLETED) {
-            return \false;
+            return false;
         }
         if (!($this->isIntegrationPageCallback)()) {
-            return \false;
+            return false;
         }
         // admin_notices fires before WC settings save handling
         // and WC also does not redirect to GET after saving settings.
         // So if we check auth in this request, we may use old API key.
         if ($this->isSavingSettings) {
-            return \false;
+            return false;
         }
         if (($this->authCheckCallback)()) {
-            return \false;
+            return false;
         }
-        return \true;
+        return true;
     }
     /**
      * @inheritDoc

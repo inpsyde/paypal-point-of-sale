@@ -1,15 +1,18 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Processor;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Logger\LoggerProviderInterface;
 use Syde\Vendor\Zettle\Psr\Log\LoggerAwareInterface;
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use Syde\Vendor\Zettle\Psr\Log\NullLogger;
+
 trait DecoratingLoggingProviderTrait
 {
     abstract protected function inner(): QueueProcessor;
+
     /**
      * @inheritDoc
      */
@@ -21,6 +24,7 @@ trait DecoratingLoggingProviderTrait
         }
         $inner->setLogger($logger);
     }
+
     /**
      * @inheritDoc
      */
@@ -30,6 +34,7 @@ trait DecoratingLoggingProviderTrait
         if (!$inner instanceof LoggerProviderInterface) {
             return new NullLogger();
         }
+
         return $inner->logger();
     }
 }
