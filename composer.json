@@ -74,7 +74,7 @@
         "oomphinc\/composer-installers-extender": "^2.0",
         "psr\/container": "^1.1 || ^2.0",
         "psr\/event-dispatcher": "^1.0",
-        "sniccowp\/php-scoper-wordpress-excludes": "^6.8",
+        "sniccowp\/php-scoper-wordpress-excludes": "^7.1",
         "unleash\/client": "^2.5"
     },
     "require-dev": {
@@ -148,5 +148,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+pos-623-order-sync-including-tap-to-pay.3c78314"
+    "version": "2.0.1+pos-623-order-sync-including-tap-to-pay.8656eb5"
 }

@@ -2629,12 +2629,12 @@
         },
         {
             "name": "sniccowp\/php-scoper-wordpress-excludes",
-            "version": "6.9.1",
-            "version_normalized": "6.9.1.0",
+            "version": "7.1.5",
+            "version_normalized": "7.1.5.0",
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/snicco\/php-scoper-wordpress-excludes\/zipball\/94867711087d0efc3d361dbe068044e0124f4c0b",
-                "reference": "94867711087d0efc3d361dbe068044e0124f4c0b",
+                "url": "https:\/\/api.github.com\/repos\/snicco\/php-scoper-wordpress-excludes\/zipball\/a9d3ab5bff2fbcdd3f2721539a93de286eeea7bf",
+                "reference": "a9d3ab5bff2fbcdd3f2721539a93de286eeea7bf",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -2646,10 +2646,10 @@
             "require-dev": {
                 "php": "^7.4",
                 "php-stubs\/wordpress-globals": "0.2.0",
-                "php-stubs\/wordpress-stubs": "6.9.1",
+                "php-stubs\/wordpress-stubs": "7.1.2",
                 "sniccowp\/php-scoper-excludes": "dev-master"
             },
-            "time": "2026-02-04T00:34:47+00:00",
+            "time": "2026-11-29T00:16:41+00:00",
             "type": "library",
             "installation-source": "dist",
             "notification-url": "https:\/\/repo.packagist.com\/inpsyde\/downloads\/",
@@ -2674,7 +2674,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/snicco\/php-scoper-wordpress-excludes\/issues",
-                "source": "https:\/\/github.com\/snicco\/php-scoper-wordpress-excludes\/tree\/6.9.1"
+                "source": "https:\/\/github.com\/snicco\/php-scoper-wordpress-excludes\/tree\/7.1.5"
             },
             "install-path": "..\/sniccowp\/php-scoper-wordpress-excludes"
         },
