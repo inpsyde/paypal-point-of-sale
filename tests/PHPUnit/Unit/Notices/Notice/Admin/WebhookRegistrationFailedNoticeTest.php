@@ -11,42 +11,67 @@ use Syde\PayPal\PointOfSale\Test\MonkeryTestCase;
 
 class WebhookRegistrationFailedNoticeTest extends MonkeryTestCase
 {
+    private int $pendingCheckCalls = 0;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->pendingCheckCalls = 0;
+    }
+
     /**
-     * GIVEN onboarding is completed but the webhooks are not registered
+     * GIVEN onboarding is completed, the webhooks are not registered and no registration is queued
      * WHEN the notice is asked whether it applies
      * THEN it accepts the state
      */
     public function testAcceptsCompletedOnboardingWithoutRegisteredWebhooks(): void
     {
-        $testee = new WebhookRegistrationFailedNotice(false);
+        $testee = new WebhookRegistrationFailedNotice(false, $this->pendingCheck(false));
 
         $this->assertTrue($testee->accepts(OnboardingState::ONBOARDING_COMPLETED));
+    }
+
+    /**
+     * GIVEN onboarding is completed, the webhooks are not registered, but a registration is still queued
+     * WHEN the notice is asked whether it applies
+     * THEN it does not accept the state, because the registration may still succeed
+     */
+    public function testRejectsWhileRegistrationIsPending(): void
+    {
+        $testee = new WebhookRegistrationFailedNotice(false, $this->pendingCheck(true));
+
+        $this->assertFalse($testee->accepts(OnboardingState::ONBOARDING_COMPLETED));
     }
 
     /**
      * GIVEN onboarding is completed and the webhooks are registered
      * WHEN the notice is asked whether it applies
      * THEN it does not accept the state
+     * AND the queue is not asked about a pending registration
      */
     public function testRejectsCompletedOnboardingWithRegisteredWebhooks(): void
     {
-        $testee = new WebhookRegistrationFailedNotice(true);
+        $testee = new WebhookRegistrationFailedNotice(true, $this->pendingCheck(false));
 
         $this->assertFalse($testee->accepts(OnboardingState::ONBOARDING_COMPLETED));
+        $this->assertSame(0, $this->pendingCheckCalls);
     }
 
     /**
-     * GIVEN the webhooks are not registered
+     * GIVEN the webhooks are not registered and no registration is queued
      * WHEN the notice is asked about a state in which onboarding is not completed
      * THEN it does not accept the state
+     * AND the queue is not asked about a pending registration
      *
      * @dataProvider unfinishedStates
      */
     public function testRejectsUnfinishedOnboardingWithoutRegisteredWebhooks(string $state): void
     {
-        $testee = new WebhookRegistrationFailedNotice(false);
+        $testee = new WebhookRegistrationFailedNotice(false, $this->pendingCheck(false));
 
         $this->assertFalse($testee->accepts($state));
+        $this->assertSame(0, $this->pendingCheckCalls);
     }
 
     public function unfinishedStates(): array
@@ -70,9 +95,18 @@ class WebhookRegistrationFailedNoticeTest extends MonkeryTestCase
     {
         Functions\when('esc_html_e')->echoArg();
 
-        $html = (new WebhookRegistrationFailedNotice(false))->render();
+        $html = (new WebhookRegistrationFailedNotice(false, $this->pendingCheck(false)))->render();
 
         $this->assertStringContainsString('notice notice-error', $html);
         $this->assertStringContainsString('Webhook registration failed', $html);
+    }
+
+    private function pendingCheck(bool $isPending): callable
+    {
+        return function () use ($isPending): bool {
+            $this->pendingCheckCalls++;
+
+            return $isPending;
+        };
     }
 }
