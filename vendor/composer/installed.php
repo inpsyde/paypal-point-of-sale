@@ -5,7 +5,7 @@ return array(
         'name' => 'inpsyde/paypal-point-of-sale',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => '960b78dea262dad939cfe2df726f0c8abdd58fbf',
+        'reference' => '9c945b05a5faae7f73215c0c025a54a97fb25251',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -123,7 +123,7 @@ return array(
         'inpsyde/paypal-point-of-sale' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => '960b78dea262dad939cfe2df726f0c8abdd58fbf',
+            'reference' => '9c945b05a5faae7f73215c0c025a54a97fb25251',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

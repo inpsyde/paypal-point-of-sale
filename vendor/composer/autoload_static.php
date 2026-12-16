@@ -865,6 +865,7 @@ class ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\GlobalConnectionFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/GlobalConnectionFailedNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\IntegrationConnectionFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/IntegrationConnectionFailedNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\SharedLinksRepairedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/SharedLinksRepairedNotice.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\WebhookRegistrationFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/WebhookRegistrationFailedNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\NoticeDelegator' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/NoticeDelegator.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\NoticeInterface' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/NoticeInterface.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\NoticesModule' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/NoticesModule.php',

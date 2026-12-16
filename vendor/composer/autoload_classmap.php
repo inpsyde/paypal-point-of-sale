@@ -596,6 +596,7 @@ return array(
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\GlobalConnectionFailedNotice' => $baseDir . '/modules/paypal-pos-notices/src/Notice/Admin/GlobalConnectionFailedNotice.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\IntegrationConnectionFailedNotice' => $baseDir . '/modules/paypal-pos-notices/src/Notice/Admin/IntegrationConnectionFailedNotice.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\SharedLinksRepairedNotice' => $baseDir . '/modules/paypal-pos-notices/src/Notice/Admin/SharedLinksRepairedNotice.php',
+    'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\WebhookRegistrationFailedNotice' => $baseDir . '/modules/paypal-pos-notices/src/Notice/Admin/WebhookRegistrationFailedNotice.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\NoticeDelegator' => $baseDir . '/modules/paypal-pos-notices/src/Notice/NoticeDelegator.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\NoticeInterface' => $baseDir . '/modules/paypal-pos-notices/src/Notice/NoticeInterface.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\NoticesModule' => $baseDir . '/modules/paypal-pos-notices/src/NoticesModule.php',
