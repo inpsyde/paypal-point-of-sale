@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Http\Client;
 
 use Syde\Vendor\Zettle\Psr\Http\Client\ClientExceptionInterface as PsrClientException;
+
 /**
  * Every HTTP Client related Exception must implement this interface.
  *

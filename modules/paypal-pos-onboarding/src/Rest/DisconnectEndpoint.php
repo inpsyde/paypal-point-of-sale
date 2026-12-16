@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\Rest;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Context;
@@ -11,15 +12,19 @@ use Throwable;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+
 class DisconnectEndpoint implements EndpointInterface
 {
     protected Job $onboardingResetJob;
+
     protected LoggerInterface $logger;
+
     public function __construct(Job $onboardingResetJob, LoggerInterface $logger)
     {
         $this->onboardingResetJob = $onboardingResetJob;
         $this->logger = $logger;
     }
+
     /**
      * @inheritDoc
      */
@@ -27,6 +32,7 @@ class DisconnectEndpoint implements EndpointInterface
     {
         return WP_REST_Server::CREATABLE;
     }
+
     /**
      * @inheritDoc
      */
@@ -34,6 +40,7 @@ class DisconnectEndpoint implements EndpointInterface
     {
         return 'v1';
     }
+
     /**
      * @inheritDoc
      */
@@ -41,6 +48,7 @@ class DisconnectEndpoint implements EndpointInterface
     {
         return '/disconnect';
     }
+
     /**
      * @inheritDoc
      */
@@ -48,6 +56,7 @@ class DisconnectEndpoint implements EndpointInterface
     {
         return current_user_can('manage_woocommerce');
     }
+
     /**
      * @inheritDoc
      */
@@ -55,17 +64,32 @@ class DisconnectEndpoint implements EndpointInterface
     {
         return [];
     }
+
     /**
      * @inheritDoc
      */
     public function handleRequest(WP_REST_Request $request): WP_REST_Response
     {
         try {
-            $this->onboardingResetJob->execute(Context::fromArray([]), new EphemeralJobRepository(), $this->logger);
+            $this->onboardingResetJob->execute(
+                Context::fromArray([]),
+                new EphemeralJobRepository(),
+                $this->logger
+            );
         } catch (Throwable $exception) {
-            $this->logger->error(sprintf('Error during reset job. %1$s', $exception->getMessage()));
-            return new WP_REST_Response(['result' => ['success' => \false, 'error' => $exception->getMessage()]], 500);
+            $this->logger->error(sprintf(
+                'Error during reset job. %1$s',
+                $exception->getMessage()
+            ));
+
+            return new WP_REST_Response(['result' =>
+                [
+                    'success' => false,
+                    'error' => $exception->getMessage(),
+                ],
+            ], 500);
         }
-        return new WP_REST_Response(['result' => ['success' => \true]], 200);
+
+        return new WP_REST_Response(['result' => ['success' => true]], 200);
     }
 }

@@ -5,7 +5,10 @@ namespace Composer\Installers;
 class PlentymarketsInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('plugin' => '{$name}/');
+    protected $locations = array(
+        'plugin'   => '{$name}/'
+    );
+
     /**
      * Remove hyphen, "plugin" and format to camelcase
      */
@@ -19,6 +22,7 @@ class PlentymarketsInstaller extends \Composer\Installers\BaseInstaller
             }
         }
         $vars['name'] = implode('', $nameBits);
+
         return $vars;
     }
 }

@@ -139,11 +139,11 @@ class SyncProgressView implements OnboardingView
     }
     public function renderProceedButton(): string
     {
-        return $this->renderActionButton(ButtonAction::PROCEED, null, ['disabled' => \true, 'hidden' => \true]);
+        return $this->renderActionButton(ButtonAction::PROCEED, null, ['disabled' => true, 'hidden' => true]);
     }
     public function renderBackButton(): string
     {
-        return $this->renderActionButton(ButtonAction::BACK, null, ['disabled' => \true]);
+        return $this->renderActionButton(ButtonAction::BACK, null, ['disabled' => true]);
     }
     /**
      * Returns the text describing what happens here.

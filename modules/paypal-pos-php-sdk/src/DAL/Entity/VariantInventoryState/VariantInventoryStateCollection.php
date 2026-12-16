@@ -1,15 +1,18 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantInventoryState;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
+
 class VariantInventoryStateCollection
 {
     /**
      * @var VariantInventoryState[]
      */
     private array $collection = [];
+
     /**
      * VariantChangeHistoryCollection constructor.
      *
@@ -23,16 +26,21 @@ class VariantInventoryStateCollection
             }
         }
     }
+
     public function add(VariantInventoryState $variantInventoryState): self
     {
         $this->collection[(string) $variantInventoryState->variantUuid()] = $variantInventoryState;
+
         return $this;
     }
+
     public function remove(VariantInventoryState $variantInventoryState): self
     {
         unset($this->collection[(string) $variantInventoryState->variantUuid()]);
+
         return $this;
     }
+
     /**
      * @param string $uuid
      *
@@ -44,8 +52,10 @@ class VariantInventoryStateCollection
         if (!array_key_exists($uuid, $this->collection)) {
             throw new IdNotFoundException("Variant-UUID " . esc_html($uuid) . " not found in Inventory");
         }
+
         return $this->collection[(string) $uuid];
     }
+
     /**
      * @return VariantInventoryState[]
      */
@@ -53,9 +63,11 @@ class VariantInventoryStateCollection
     {
         return $this->collection;
     }
+
     public function reset(): self
     {
         $this->collection = [];
+
         return $this;
     }
 }

@@ -1,13 +1,17 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Balance;
 
 class Balance
 {
     private string $productUuid;
+
     private string $variantUuid;
+
     private int $balance;
+
     /**
      * Balance constructor.
      *
@@ -15,12 +19,17 @@ class Balance
      * @param string $variantUuid
      * @param int $balance
      */
-    public function __construct(string $productUuid, string $variantUuid, int $balance)
-    {
+    public function __construct(
+        string $productUuid,
+        string $variantUuid,
+        int $balance
+    ) {
+
         $this->productUuid = $productUuid;
         $this->variantUuid = $variantUuid;
         $this->balance = $balance;
     }
+
     /**
      * @return string
      */
@@ -28,6 +37,7 @@ class Balance
     {
         return $this->productUuid;
     }
+
     /**
      * @return string
      */
@@ -35,6 +45,7 @@ class Balance
     {
         return $this->variantUuid;
     }
+
     /**
      * @return int
      */

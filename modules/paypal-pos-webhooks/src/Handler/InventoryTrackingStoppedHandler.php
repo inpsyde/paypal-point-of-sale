@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Handler;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
+
 class InventoryTrackingStoppedHandler implements WebhookHandler
 {
     /**
@@ -13,6 +15,7 @@ class InventoryTrackingStoppedHandler implements WebhookHandler
     {
         return $payload->eventName() === 'InventoryTrackingStopped';
     }
+
     /**
      * @inheritDoc
      */

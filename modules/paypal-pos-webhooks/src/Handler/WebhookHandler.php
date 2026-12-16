@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Handler;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
+
 interface WebhookHandler
 {
     /**
@@ -12,6 +14,7 @@ interface WebhookHandler
      * @return bool
      */
     public function accepts(Payload $payload): bool;
+
     /**
      * @param Payload $payload
      */
