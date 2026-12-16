@@ -17,7 +17,7 @@ test.describe( 'Product Sync (WC → POS) - Simple product', () => {
 		await posUtils.ensurePosTestReady();
 	} );
 
-	test( 'POS-579 | Sync status column appears in product list @regression', async ( {
+	test( 'POS-579 | Product sync - Product list - Sync status column appears @regression', async ( {
 		wcProducts,
 		wooCommerceApi,
 		posUtils,
@@ -34,7 +34,7 @@ test.describe( 'Product Sync (WC → POS) - Simple product', () => {
 		}
 	} );
 
-	test( 'POS-581 | Simple product created syncs to POS @critical', async ( {
+	test( 'POS-581 | Product sync - Simple product - Create syncs to PayPal POS @critical', async ( {
 		wooCommerceApi,
 		posUtils,
 	} ) => {
@@ -63,7 +63,7 @@ test.describe( 'Product Sync (WC → POS) - Simple product', () => {
 		}
 	} );
 
-	test( 'POS-582 | Simple product deleted is removed from POS @regression', async ( {
+	test( 'POS-582 | Product sync - Simple product - Delete removes it from PayPal POS @regression', async ( {
 		wooCommerceApi,
 		posUtils,
 	} ) => {
@@ -92,7 +92,7 @@ test.describe( 'Product Sync (WC → POS) - Simple product', () => {
 		}
 	} );
 
-	test( 'POS-583 | Simple product name and price update syncs to POS @regression', async ( {
+	test( 'POS-583 | Product sync - Simple product - Name and price update syncs to PayPal POS @regression', async ( {
 		wooCommerceApi,
 		posUtils,
 	} ) => {
@@ -145,7 +145,7 @@ test.describe( 'Product Sync (WC → POS) - Simple product', () => {
 		}
 	} );
 
-	test( 'POS-664 | Product SKU syncs to POS and stays in sync after an update @regression', async ( {
+	test( 'POS-664 | Product sync - Simple product - SKU syncs and stays in sync after an update @regression', async ( {
 		wooCommerceApi,
 		posUtils,
 		zettleApi,
@@ -199,7 +199,7 @@ test.describe( 'Product Sync (WC → POS) - Simple product', () => {
 		}
 	} );
 
-	test( 'POS-580 | Product type changed simple to variable re-syncs to POS @regression', async ( {
+	test( 'POS-580 | Product sync - Simple product - Type change to variable re-syncs to PayPal POS @regression', async ( {
 		wooCommerceApi,
 		posUtils,
 	} ) => {

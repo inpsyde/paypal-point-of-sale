@@ -11,7 +11,7 @@ test.describe( 'Product Sync (WC → POS) - Sync rules', () => {
 		await posUtils.ensurePosTestReady();
 	} );
 
-	test( 'POS-578 | Excluded product is removed from POS and shows Excluded status @regression', async ( {
+	test( 'POS-578 | Product sync - Sync rules - Excluded product is removed from PayPal POS @regression', async ( {
 		wcProducts,
 		wcProductEdit,
 		wooCommerceApi,

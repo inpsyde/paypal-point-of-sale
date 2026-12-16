@@ -14,7 +14,7 @@ test.describe( 'Product Sync (WC → POS) - Price sync', () => {
 		await posUtils.ensurePosTestReady();
 	} );
 
-	test( 'POS-590 | Price Sync After Currency Change @regression', async ( {
+	test( 'POS-590 | Price sync - Store currency - Prices sync after a currency change @regression', async ( {
 		wcProductEdit,
 		posSettings,
 		wooCommerceApi,
