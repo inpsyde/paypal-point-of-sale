@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Provider\Image;
 
 /**
@@ -9,10 +10,12 @@ namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Provider\Image;
 class PlaceholderUrlProvider implements UrlProviderInterface
 {
     private string $url;
+
     public function __construct(string $url)
     {
         $this->url = $url;
     }
+
     /**
      * @inheritDoc
      */

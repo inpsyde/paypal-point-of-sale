@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\ExceptionLoggingTrait;
@@ -12,50 +13,73 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\RemoteIdProvider;
+
 class DeleteProductJob implements Job
 {
     use ExceptionLoggingTrait;
+
     public const TYPE = 'delete-product';
+
     private Products $productsClient;
+
     private RemoteIdProvider $remoteIdProvider;
+
     /**
      * @var callable
      */
     private $createJobRecord;
+
     /**
      * DeleteProductJob constructor.
      *
      * @param Products $productsClient
      */
-    public function __construct(RemoteIdProvider $remoteIdProvider, Products $productsClient, callable $createJobRecord)
-    {
+    public function __construct(
+        RemoteIdProvider $remoteIdProvider,
+        Products $productsClient,
+        callable $createJobRecord
+    ) {
+
         $this->remoteIdProvider = $remoteIdProvider;
         $this->productsClient = $productsClient;
         $this->createJobRecord = $createJobRecord;
     }
+
     /**
      * @inheritDoc
      */
-    public function execute(ContextInterface $context, JobRepository $repository, LoggerInterface $logger): bool
-    {
+    public function execute(
+        ContextInterface $context,
+        JobRepository $repository,
+        LoggerInterface $logger
+    ): bool {
+
         $args = $context->args();
         $productId = (int) $args->productId;
-        $remoteOnly = property_exists($args, 'remoteOnly') ? (bool) $args->remoteOnly : \false;
+        $remoteOnly = property_exists($args, 'remoteOnly')
+            ? (bool) $args->remoteOnly
+            : false;
+
         if (!$productId) {
             $logger->warning("Cannot delete product: Invalid local ID");
-            return \true;
+
+            return true;
         }
+
         try {
             $uuid = $this->remoteIdProvider->remoteId($productId);
         } catch (IdNotFoundException $exception) {
             $logger->info("Remote UUID of product with ID {$productId} not found");
-            return \true;
+
+            return true;
         }
+
         try {
             $this->productsClient->delete($uuid, !$remoteOnly);
         } catch (ZettleRestException $exception) {
             $this->logException($exception, $logger);
-            return \false;
+
+            return false;
         }
         if (!$remoteOnly) {
             /**
@@ -63,18 +87,35 @@ class DeleteProductJob implements Job
              * This is technically redundant since we expect the REST client to trigger
              * the appropriate listeners to perform this sort of cleanup but better safe than sorry
              */
-            $repository->add(($this->createJobRecord)(UnlinkProductJob::TYPE, ['localId' => $productId]));
+            $repository->add(
+                ($this->createJobRecord)(
+                    UnlinkProductJob::TYPE,
+                    [
+                        'localId' => $productId,
+                    ]
+                )
+            );
         }
-        $logger->info(sprintf("The Product %s|%s was successfully deleted from PayPal Point of Sale Backoffice.", $productId, $uuid));
-        return \true;
+
+        $logger->info(
+            sprintf(
+                "The Product %s|%s was successfully deleted from PayPal Point of Sale Backoffice.",
+                $productId,
+                $uuid
+            )
+        );
+
+        return true;
     }
+
     /**
      * @inheritDoc
      */
     public function isUnique(): bool
     {
-        return \true;
+        return true;
     }
+
     /**
      * @inheritDoc
      */

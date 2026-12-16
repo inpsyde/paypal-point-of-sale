@@ -1,13 +1,16 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Builder\User;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\User\User;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\User\UserFactory;
+
 class UserBuilder implements UserBuilderInterface
 {
     private UserFactory $userFactory;
+
     /**
      * UserBuilder constructor.
      * @param UserFactory $userFactory
@@ -16,6 +19,7 @@ class UserBuilder implements UserBuilderInterface
     {
         $this->userFactory = $userFactory;
     }
+
     /**
      * @param array $data
      *
@@ -25,6 +29,7 @@ class UserBuilder implements UserBuilderInterface
     {
         return $this->build($data);
     }
+
     /**
      * @param User $user
      *
@@ -32,8 +37,12 @@ class UserBuilder implements UserBuilderInterface
      */
     public function createDataArray(User $user): array
     {
-        return ['userId' => $user->id(), 'userDisplayName' => $user->displayName()];
+        return [
+            'userId' => $user->id(),
+            'userDisplayName' => $user->displayName(),
+        ];
     }
+
     /**
      * @param array $data
      *
@@ -41,6 +50,9 @@ class UserBuilder implements UserBuilderInterface
      */
     private function build(array $data): User
     {
-        return $this->userFactory->create($data['userId'], $data['userDisplayName']);
+        return $this->userFactory->create(
+            $data['userId'],
+            $data['userDisplayName']
+        );
     }
 }

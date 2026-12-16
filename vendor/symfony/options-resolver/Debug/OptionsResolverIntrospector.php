@@ -8,11 +8,13 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
+
 namespace Syde\Vendor\Zettle\Symfony\Component\OptionsResolver\Debug;
 
 use Syde\Vendor\Zettle\Symfony\Component\OptionsResolver\Exception\NoConfigurationException;
 use Syde\Vendor\Zettle\Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 use Syde\Vendor\Zettle\Symfony\Component\OptionsResolver\OptionsResolver;
+
 /**
  * @author Maxime Steinhausser <maxime.steinhausser@gmail.com>
  *
@@ -21,6 +23,7 @@ use Syde\Vendor\Zettle\Symfony\Component\OptionsResolver\OptionsResolver;
 class OptionsResolverIntrospector
 {
     private \Closure $get;
+
     public function __construct(OptionsResolver $optionsResolver)
     {
         $this->get = \Closure::bind(function ($property, $option, $message) {
@@ -28,12 +31,15 @@ class OptionsResolverIntrospector
             if (!$this->isDefined($option)) {
                 throw new UndefinedOptionsException(\sprintf('The option "%s" does not exist.', $option));
             }
+
             if (!\array_key_exists($option, $this->{$property})) {
                 throw new NoConfigurationException($message);
             }
+
             return $this->{$property}[$option];
         }, $optionsResolver, $optionsResolver);
     }
+
     /**
      * @throws NoConfigurationException on no configured value
      */
@@ -41,6 +47,7 @@ class OptionsResolverIntrospector
     {
         return ($this->get)('defaults', $option, \sprintf('No default value was set for the "%s" option.', $option));
     }
+
     /**
      * @return \Closure[]
      *
@@ -50,6 +57,7 @@ class OptionsResolverIntrospector
     {
         return ($this->get)('lazy', $option, \sprintf('No lazy closures were set for the "%s" option.', $option));
     }
+
     /**
      * @return string[]
      *
@@ -59,6 +67,7 @@ class OptionsResolverIntrospector
     {
         return ($this->get)('allowedTypes', $option, \sprintf('No allowed types were set for the "%s" option.', $option));
     }
+
     /**
      * @return mixed[]
      *
@@ -68,6 +77,7 @@ class OptionsResolverIntrospector
     {
         return ($this->get)('allowedValues', $option, \sprintf('No allowed values were set for the "%s" option.', $option));
     }
+
     /**
      * @throws NoConfigurationException on no configured normalizer
      */
@@ -75,6 +85,7 @@ class OptionsResolverIntrospector
     {
         return current($this->getNormalizers($option));
     }
+
     /**
      * @throws NoConfigurationException when no normalizer is configured
      */
@@ -82,6 +93,7 @@ class OptionsResolverIntrospector
     {
         return ($this->get)('normalizers', $option, \sprintf('No normalizer was set for the "%s" option.', $option));
     }
+
     /**
      * @throws NoConfigurationException on no configured deprecation
      */
@@ -89,6 +101,7 @@ class OptionsResolverIntrospector
     {
         return ($this->get)('deprecated', $option, \sprintf('No deprecation was set for the "%s" option.', $option));
     }
+
     /**
      * @return \Closure[]
      *

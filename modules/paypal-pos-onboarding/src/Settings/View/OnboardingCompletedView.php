@@ -59,7 +59,7 @@ class OnboardingCompletedView implements OnboardingView
         ?></a>
 
             <?php 
-        if (!filter_input(\INPUT_GET, 'review', \FILTER_VALIDATE_BOOL)) {
+        if (!filter_input(INPUT_GET, 'review', FILTER_VALIDATE_BOOL)) {
             ?>
             <span class="separator">|</span>
                 <a class="link"

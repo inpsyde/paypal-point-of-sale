@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Runner;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Processor\QueueProcessor;
+
 /**
  * Class DelegatingRunner
  *
@@ -17,6 +19,7 @@ class AggregateRunner implements Runner
      * @var Runner[]
      */
     private array $runners;
+
     /**
      * AggregateRunner constructor.
      *
@@ -26,6 +29,7 @@ class AggregateRunner implements Runner
     {
         $this->runners = $runners;
     }
+
     /**
      * Initializes all child runners
      * @param QueueProcessor $queueProcessor

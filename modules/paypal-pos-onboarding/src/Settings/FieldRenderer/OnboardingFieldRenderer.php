@@ -46,7 +46,7 @@ class OnboardingFieldRenderer implements FieldRendererInterface
     {
         do_action('inpsyde.zettle.onboarding.rendering-started');
         $fieldKey = $settingsApi->get_field_key($fieldId);
-        $fieldConfig = array_merge(['title' => '', 'disabled' => \false, 'class' => '', 'css' => '', 'placeholder' => '', 'type' => 'text', 'desc_tip' => \false, 'description' => '', 'custom_attributes' => []], $fieldConfig);
+        $fieldConfig = array_merge(['title' => '', 'disabled' => false, 'class' => '', 'css' => '', 'placeholder' => '', 'type' => 'text', 'desc_tip' => false, 'description' => '', 'custom_attributes' => []], $fieldConfig);
         ob_start();
         ?>
 

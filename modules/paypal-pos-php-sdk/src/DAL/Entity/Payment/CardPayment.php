@@ -1,20 +1,31 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Payment;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Payment\Type\PaymentType;
+
 final class CardPayment extends AbstractPaymentMethod
 {
     private string $referenceNumber;
+
     private string $maskedPan;
+
     private string $cardType;
+
     private string $cardPaymentEntryMode;
+
     private ?string $applicationName = null;
+
     private ?string $applicationIdentifier = null;
+
     private ?string $terminalVerificationResults = null;
+
     private ?int $numberOfInstallments = null;
+
     private ?int $installmentAmount = null;
+
     /**
      * CardPayment constructor.
      *
@@ -30,9 +41,22 @@ final class CardPayment extends AbstractPaymentMethod
      * @param int|null $numberOfInstallments
      * @param int|null $installmentAmount
      */
-    public function __construct(string $uuid, float $amount, string $referenceNumber, string $maskedPan, string $cardType, string $cardPaymentEntryMode, ?string $applicationName = null, ?string $applicationIdentifier = null, ?string $terminalVerificationResults = null, ?int $numberOfInstallments = null, ?int $installmentAmount = null)
-    {
+    public function __construct(
+        string $uuid,
+        float $amount,
+        string $referenceNumber,
+        string $maskedPan,
+        string $cardType,
+        string $cardPaymentEntryMode,
+        ?string $applicationName = null,
+        ?string $applicationIdentifier = null,
+        ?string $terminalVerificationResults = null,
+        ?int $numberOfInstallments = null,
+        ?int $installmentAmount = null
+    ) {
+
         parent::__construct($uuid, $amount, PaymentType::cardPayment());
+
         $this->referenceNumber = $referenceNumber;
         $this->maskedPan = $maskedPan;
         $this->cardType = $cardType;
@@ -43,6 +67,7 @@ final class CardPayment extends AbstractPaymentMethod
         $this->numberOfInstallments = $numberOfInstallments;
         $this->installmentAmount = $installmentAmount;
     }
+
     /**
      * @return string
      */
@@ -50,6 +75,7 @@ final class CardPayment extends AbstractPaymentMethod
     {
         return $this->referenceNumber;
     }
+
     /**
      * @return string
      */
@@ -57,6 +83,7 @@ final class CardPayment extends AbstractPaymentMethod
     {
         return $this->maskedPan;
     }
+
     /**
      * @return string
      */
@@ -64,6 +91,7 @@ final class CardPayment extends AbstractPaymentMethod
     {
         return $this->cardType;
     }
+
     /**
      * @return string
      */
@@ -71,22 +99,27 @@ final class CardPayment extends AbstractPaymentMethod
     {
         return $this->cardPaymentEntryMode;
     }
+
     public function applicationName(): ?string
     {
         return $this->applicationName;
     }
+
     public function applicationIdentifier(): ?string
     {
         return $this->applicationIdentifier;
     }
+
     public function terminalVerificationResults(): ?string
     {
         return $this->terminalVerificationResults;
     }
+
     public function numberOfInstallments(): ?int
     {
         return $this->numberOfInstallments;
     }
+
     /**
      * @return int|null
      */

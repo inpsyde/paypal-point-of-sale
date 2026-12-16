@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption;
 
 class VariantOptionDefinitions
@@ -9,9 +10,11 @@ class VariantOptionDefinitions
      * @var VariantOptionCollection[]
      */
     private array $definitions = [];
+
     public function __construct()
     {
     }
+
     /**
      * Add new Definition
      *
@@ -23,8 +26,10 @@ class VariantOptionDefinitions
     public function addDefinition(string $name, VariantOptionCollection $definition): self
     {
         $this->definitions[$name] = $definition;
+
         return $this;
     }
+
     /**
      * Append new VariantOptions to Definition
      *
@@ -33,14 +38,23 @@ class VariantOptionDefinitions
      *
      * @return $this
      */
-    public function addCollectionToDefinition(string $name, VariantOptionCollection $collection): self
-    {
+    public function addCollectionToDefinition(
+        string $name,
+        VariantOptionCollection $collection
+    ): self {
+
         if (!array_key_exists($name, $this->definitions())) {
             return $this->addDefinition($name, $collection);
         }
-        $this->definitions[$name] = new VariantOptionCollection(...$this->definitions[$name]->all(), ...$collection->all());
+
+        $this->definitions[$name] = new VariantOptionCollection(
+            ...$this->definitions[$name]->all(),
+            ...$collection->all()
+        );
+
         return $this;
     }
+
     /**
      * @return VariantOptionCollection[]
      */

@@ -31,12 +31,12 @@
     },
     "autoload": {
         "psr-4": {
-            "OomphInc\\ComposerInstallersExtender\\": "src\/"
+            "Syde\\Vendor\\Zettle\\OomphInc\\ComposerInstallersExtender\\": "src\/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "OomphInc\\ComposerInstallerExtender\\Tests\\": "tests\/src\/"
+            "Syde\\Vendor\\Zettle\\OomphInc\\ComposerInstallerExtender\\Tests\\": "tests\/src\/"
         }
     },
     "scripts": {

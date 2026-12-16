@@ -4,6 +4,7 @@ namespace Syde\Vendor\Zettle\Psr\Http\Client;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\ResponseInterface;
+
 interface ClientInterface
 {
     /**

@@ -1,15 +1,18 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Validator;
 
 // phpcs:disable SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint
+
 class CompoundValidator implements ValidatorInterface
 {
     /**
      * @var ValidatorInterface[]
      */
     private array $validators;
+
     /**
      * CompoundValidator constructor.
      *
@@ -19,15 +22,18 @@ class CompoundValidator implements ValidatorInterface
     {
         $this->validators = $validatorInterfaces;
     }
+
     public function accepts(mixed $entity): bool
     {
         foreach ($this->validators as $validator) {
             if ($validator->accepts($entity)) {
-                return \true;
+                return true;
             }
         }
-        return \false;
+
+        return false;
     }
+
     public function validate(mixed $entity): bool
     {
         foreach ($this->validators as $validator) {
@@ -35,6 +41,7 @@ class CompoundValidator implements ValidatorInterface
                 $validator->validate($entity);
             }
         }
-        return \true;
+
+        return true;
     }
 }

@@ -1,7 +1,9 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 // phpcs:disable Syde.Functions.ReturnTypeDeclaration
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth;
 
 use Exception;
@@ -9,11 +11,15 @@ use Syde\Vendor\Zettle\Psr\Container\ContainerInterface;
 use Syde\Vendor\Zettle\Psr\Container\NotFoundExceptionInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\Jwt\ParserInterface;
 use Throwable;
+
 class CredentialsContainer implements ContainerInterface
 {
     private ParserInterface $tokenDecoder;
+
     private array $data;
+
     private ?ContainerInterface $inner = null;
+
     /**
      * CredentialsContainer constructor.
      *
@@ -21,12 +27,17 @@ class CredentialsContainer implements ContainerInterface
      * @param array $data
      * @param ContainerInterface|null $inner
      */
-    public function __construct(ParserInterface $tokenDecoder, array $data, ?ContainerInterface $inner = null)
-    {
+    public function __construct(
+        ParserInterface $tokenDecoder,
+        array $data,
+        ?ContainerInterface $inner = null
+    ) {
+
         $this->tokenDecoder = $tokenDecoder;
         $this->data = $data;
         $this->inner = $inner;
     }
+
     /**
      * get key (id) otherwise throw execption
      *
@@ -41,16 +52,21 @@ class CredentialsContainer implements ContainerInterface
         if (array_key_exists($id, $this->data)) {
             return $this->data[$id];
         }
+
         if ($this->inner && $this->inner->has($id)) {
             return $this->inner->get($id);
         }
+
         if ($id === 'client_id' && $this->has('client_id')) {
             return $this->data[$id];
         }
-        throw new class(sprintf('%s not found in credentials container', esc_html($id))) extends Exception implements NotFoundExceptionInterface
-        {
+
+        throw new class (
+            sprintf('%s not found in credentials container', esc_html($id))
+        ) extends Exception implements NotFoundExceptionInterface {
         };
     }
+
     /**
      * Check if id (key) exists
      *
@@ -61,17 +77,22 @@ class CredentialsContainer implements ContainerInterface
     public function has(string $id): bool
     {
         if (array_key_exists($id, $this->data)) {
-            return \true;
+            return true;
         }
+
         if ($this->inner && $this->inner->has($id)) {
-            return \true;
+            return true;
         }
+
         if ($id === 'client_id') {
             $this->decodeFromToken($id);
+
             return array_key_exists($id, $this->data);
         }
-        return \false;
+
+        return false;
     }
+
     /**
      * Decode the Token and the result into the container
      *
@@ -81,14 +102,18 @@ class CredentialsContainer implements ContainerInterface
     {
         try {
             $apiKey = $this->get('api_key');
+
             $token = $this->tokenDecoder->parse($apiKey);
+
             $result = $token->getClaims()[$key] ?? '';
         } catch (Throwable $exception) {
             return;
         }
+
         if (empty($result)) {
             return;
         }
+
         $this->data[$key] = $result;
     }
 }

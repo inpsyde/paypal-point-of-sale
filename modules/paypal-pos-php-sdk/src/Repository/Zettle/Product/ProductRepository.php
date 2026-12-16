@@ -1,19 +1,23 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Repository\Zettle\Product;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToManyMapInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
+
 class ProductRepository implements ProductRepositoryInterface
 {
     private OneToOneMapInterface&OneToManyMapInterface&MapRecordCreator $productMap;
+
     public function __construct(OneToManyMapInterface&OneToOneMapInterface&MapRecordCreator $productMap)
     {
         $this->productMap = $productMap;
     }
+
     /**
      * @inheritDoc
      */
@@ -24,8 +28,10 @@ class ProductRepository implements ProductRepositoryInterface
         } catch (IdNotFoundException $exception) {
             return null;
         }
+
         return $productId;
     }
+
     /**
      * @inheritDoc
      */
@@ -36,6 +42,7 @@ class ProductRepository implements ProductRepositoryInterface
         } catch (IdNotFoundException $exception) {
             return null;
         }
+
         return $uuid;
     }
 }
