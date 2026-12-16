@@ -18,7 +18,8 @@ if (!$envPhpUnitExists && getenv('GITHUB_ACTIONS') === false) {
 }
 
 if ($envPhpUnitExists) {
-    $dotenv = Dotenv\Dotenv::createImmutable($root, '.env.phpunit');
+    // The tests read their settings with getenv(), so the variables must go through putenv().
+    $dotenv = Dotenv\Dotenv::createUnsafeImmutable($root, '.env.phpunit');
     $dotenv->load();
 }
 
