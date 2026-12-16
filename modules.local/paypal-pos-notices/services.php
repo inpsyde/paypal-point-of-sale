@@ -9,6 +9,7 @@ use Syde\PayPal\PointOfSale\Notices\Notice\Admin\CompleteOnboardingNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\GlobalConnectionFailedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\IntegrationConnectionFailedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\Admin\SharedLinksRepairedNotice;
+use Syde\PayPal\PointOfSale\Notices\Notice\Admin\WebhookRegistrationFailedNotice;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeDelegator;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeInterface;
 use WP_Screen;
@@ -45,6 +46,13 @@ return [
             $container->get('paypal-pos.onboarding.api-auth-check'),
             $container->get('paypal-pos.settings.is-settings-save-request'),
             $container->get('paypal-pos.settings.account.link.api-key-creation-url')
+        );
+    },
+    'paypal-pos.notices.notification.notice.error.webhook-registration-failed' => static function (
+        C $container
+    ): NoticeInterface {
+        return new WebhookRegistrationFailedNotice(
+            $container->get('paypal-pos.webhook.signing-key') !== ''
         );
     },
     'paypal-pos.notices.shared-link-repairs.acknowledged-count' => static function (C $container): int {
@@ -88,6 +96,7 @@ return [
             $container->get('paypal-pos.notices.notification.notice.info.complete-onboarding'),
             $container->get('paypal-pos.notices.notification.notice.error.global.auth-failed'),
             $container->get('paypal-pos.notices.notification.notice.error.integration.auth-failed'),
+            $container->get('paypal-pos.notices.notification.notice.error.webhook-registration-failed'),
             $container->get('paypal-pos.notices.notification.notice.warning.shared-links-repaired'),
         ];
     },
