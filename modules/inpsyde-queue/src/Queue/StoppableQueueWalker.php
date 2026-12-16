@@ -8,10 +8,13 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-declare (strict_types=1);
+
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue;
 
 use Iterator;
+
 /**
  * Class TimeoutQueueWalker
  *
@@ -22,7 +25,9 @@ use Iterator;
 class StoppableQueueWalker implements QueueWalker
 {
     private Iterator $iterator;
+
     private Stopper $stopper;
+
     /**
      * TimeoutQueueWalker constructor.
      *
@@ -34,21 +39,28 @@ class StoppableQueueWalker implements QueueWalker
         $this->iterator = $iterator;
         $this->stopper = $stopper;
     }
+
     /**
      * @inheritdoc
      */
     public function walk(callable $callback): int
     {
         $this->stopper->start();
+
         $count = 0;
+
         foreach ($this->iterator as $current) {
             $callback($current);
+
             $count++;
+
             if ($this->stopper->isStopped()) {
                 break;
             }
         }
+
         $this->iterator->rewind();
+
         return $count;
     }
 }

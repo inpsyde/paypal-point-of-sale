@@ -6,6 +6,14 @@ $loader = (static function () {
     // Backup the autoloaded Composer files
     $existingComposerAutoloadFiles = isset($GLOBALS['__composer_autoload_files']) ? $GLOBALS['__composer_autoload_files'] : [];
 
+    // Composer identifies an autoloaded file by its package name and path, so a scoped file
+    // has the same identifier as the original file. Keep only the excluded files, which are
+    // not scoped, so that the scoped files are loaded even if the original files were loaded.
+    $GLOBALS['__composer_autoload_files'] = \array_intersect_key(
+        $existingComposerAutoloadFiles,
+        \array_fill_keys(['7bdb062931f6e7102434c3ad28423eb6', 'ecbd807f4f8310e9d7f9fa9cb55b281c', '09f6b20656683369174dd6fa83b7e5fb'], true)
+    );
+
     $loader = require_once __DIR__.'/autoload.php';
     // Ensure InstalledVersions is available
     $installedVersionsPath = __DIR__.'/composer/InstalledVersions.php';
@@ -21,7 +29,7 @@ $loader = (static function () {
 })();
 
 // Class aliases. For more information see:
-// https://github.com/humbug/php-scoper/blob/master/docs/further-reading.md#class-aliases
+// https://github.com/humbug/php-scoper/blob/main/docs/further-reading.md#class-aliases
 if (!function_exists('humbug_phpscoper_expose_class')) {
     function humbug_phpscoper_expose_class($exposed, $prefixed) {
         if (!class_exists($exposed, false) && !interface_exists($exposed, false) && !trait_exists($exposed, false)) {
@@ -29,34 +37,55 @@ if (!function_exists('humbug_phpscoper_expose_class')) {
         }
     }
 }
-humbug_phpscoper_expose_class('WP_CLI', 'Syde\Vendor\Zettle\WP_CLI');
-humbug_phpscoper_expose_class('ValueError', 'Syde\Vendor\Zettle\ValueError');
-humbug_phpscoper_expose_class('Stringable', 'Syde\Vendor\Zettle\Stringable');
-humbug_phpscoper_expose_class('Attribute', 'Syde\Vendor\Zettle\Attribute');
-humbug_phpscoper_expose_class('UnhandledMatchError', 'Syde\Vendor\Zettle\UnhandledMatchError');
-humbug_phpscoper_expose_class('PhpToken', 'Syde\Vendor\Zettle\PhpToken');
+(static function () {
+    $exposedClasses = [
+        'WP_CLI' => 'Syde\Vendor\Zettle\WP_CLI',
+        'WP_CLI\ExitException' => 'Syde\Vendor\Zettle\WP_CLI\ExitException',
+        'ValueError' => 'Syde\Vendor\Zettle\ValueError',
+        'UnhandledMatchError' => 'Syde\Vendor\Zettle\UnhandledMatchError',
+        'Stringable' => 'Syde\Vendor\Zettle\Stringable',
+        'PhpToken' => 'Syde\Vendor\Zettle\PhpToken',
+        'Attribute' => 'Syde\Vendor\Zettle\Attribute',
+    ];
+
+    $autoload = static function ($class) use ($exposedClasses) {
+        if (isset($exposedClasses[$class])) {
+            spl_autoload_call($exposedClasses[$class]);
+        }
+    };
+
+    spl_autoload_register($autoload);
+
+    try {
+        foreach ($exposedClasses as $exposed => $prefixed) {
+            humbug_phpscoper_expose_class($exposed, $prefixed);
+        }
+    } finally {
+        spl_autoload_unregister($autoload);
+    }
+})();
 
 // Function aliases. For more information see:
-// https://github.com/humbug/php-scoper/blob/master/docs/further-reading.md#function-aliases
-if (!function_exists('fdiv')) { function fdiv() { return \Syde\Vendor\Zettle\fdiv(...func_get_args()); } }
-if (!function_exists('get_debug_type')) { function get_debug_type() { return \Syde\Vendor\Zettle\get_debug_type(...func_get_args()); } }
-if (!function_exists('get_resource_id')) { function get_resource_id() { return \Syde\Vendor\Zettle\get_resource_id(...func_get_args()); } }
-if (!function_exists('preg_last_error_msg')) { function preg_last_error_msg() { return \Syde\Vendor\Zettle\preg_last_error_msg(...func_get_args()); } }
-if (!function_exists('str_contains')) { function str_contains() { return \Syde\Vendor\Zettle\str_contains(...func_get_args()); } }
-if (!function_exists('str_ends_with')) { function str_ends_with() { return \Syde\Vendor\Zettle\str_ends_with(...func_get_args()); } }
-if (!function_exists('str_starts_with')) { function str_starts_with() { return \Syde\Vendor\Zettle\str_starts_with(...func_get_args()); } }
-if (!function_exists('uuid_compare')) { function uuid_compare() { return \Syde\Vendor\Zettle\uuid_compare(...func_get_args()); } }
-if (!function_exists('uuid_create')) { function uuid_create() { return \Syde\Vendor\Zettle\uuid_create(...func_get_args()); } }
-if (!function_exists('uuid_generate_md5')) { function uuid_generate_md5() { return \Syde\Vendor\Zettle\uuid_generate_md5(...func_get_args()); } }
-if (!function_exists('uuid_generate_sha1')) { function uuid_generate_sha1() { return \Syde\Vendor\Zettle\uuid_generate_sha1(...func_get_args()); } }
-if (!function_exists('uuid_is_null')) { function uuid_is_null() { return \Syde\Vendor\Zettle\uuid_is_null(...func_get_args()); } }
-if (!function_exists('uuid_is_valid')) { function uuid_is_valid() { return \Syde\Vendor\Zettle\uuid_is_valid(...func_get_args()); } }
-if (!function_exists('uuid_mac')) { function uuid_mac() { return \Syde\Vendor\Zettle\uuid_mac(...func_get_args()); } }
-if (!function_exists('uuid_parse')) { function uuid_parse() { return \Syde\Vendor\Zettle\uuid_parse(...func_get_args()); } }
-if (!function_exists('uuid_time')) { function uuid_time() { return \Syde\Vendor\Zettle\uuid_time(...func_get_args()); } }
-if (!function_exists('uuid_type')) { function uuid_type() { return \Syde\Vendor\Zettle\uuid_type(...func_get_args()); } }
-if (!function_exists('uuid_unparse')) { function uuid_unparse() { return \Syde\Vendor\Zettle\uuid_unparse(...func_get_args()); } }
-if (!function_exists('uuid_variant')) { function uuid_variant() { return \Syde\Vendor\Zettle\uuid_variant(...func_get_args()); } }
-if (!function_exists('wp_cache_flush_runtime')) { function wp_cache_flush_runtime() { return \Syde\Vendor\Zettle\wp_cache_flush_runtime(...func_get_args()); } }
+// https://github.com/humbug/php-scoper/blob/main/docs/further-reading.md#function-aliases
+if (!function_exists('fdiv')) { function fdiv(...$args) { return \Syde\Vendor\Zettle\fdiv(...$args); } }
+if (!function_exists('get_debug_type')) { function get_debug_type(...$args) { return \Syde\Vendor\Zettle\get_debug_type(...$args); } }
+if (!function_exists('get_resource_id')) { function get_resource_id(...$args) { return \Syde\Vendor\Zettle\get_resource_id(...$args); } }
+if (!function_exists('preg_last_error_msg')) { function preg_last_error_msg(...$args) { return \Syde\Vendor\Zettle\preg_last_error_msg(...$args); } }
+if (!function_exists('str_contains')) { function str_contains(...$args) { return \Syde\Vendor\Zettle\str_contains(...$args); } }
+if (!function_exists('str_ends_with')) { function str_ends_with(...$args) { return \Syde\Vendor\Zettle\str_ends_with(...$args); } }
+if (!function_exists('str_starts_with')) { function str_starts_with(...$args) { return \Syde\Vendor\Zettle\str_starts_with(...$args); } }
+if (!function_exists('uuid_compare')) { function uuid_compare(...$args) { return \Syde\Vendor\Zettle\uuid_compare(...$args); } }
+if (!function_exists('uuid_create')) { function uuid_create(...$args) { return \Syde\Vendor\Zettle\uuid_create(...$args); } }
+if (!function_exists('uuid_generate_md5')) { function uuid_generate_md5(...$args) { return \Syde\Vendor\Zettle\uuid_generate_md5(...$args); } }
+if (!function_exists('uuid_generate_sha1')) { function uuid_generate_sha1(...$args) { return \Syde\Vendor\Zettle\uuid_generate_sha1(...$args); } }
+if (!function_exists('uuid_is_null')) { function uuid_is_null(...$args) { return \Syde\Vendor\Zettle\uuid_is_null(...$args); } }
+if (!function_exists('uuid_is_valid')) { function uuid_is_valid(...$args) { return \Syde\Vendor\Zettle\uuid_is_valid(...$args); } }
+if (!function_exists('uuid_mac')) { function uuid_mac(...$args) { return \Syde\Vendor\Zettle\uuid_mac(...$args); } }
+if (!function_exists('uuid_parse')) { function uuid_parse(...$args) { return \Syde\Vendor\Zettle\uuid_parse(...$args); } }
+if (!function_exists('uuid_time')) { function uuid_time(...$args) { return \Syde\Vendor\Zettle\uuid_time(...$args); } }
+if (!function_exists('uuid_type')) { function uuid_type(...$args) { return \Syde\Vendor\Zettle\uuid_type(...$args); } }
+if (!function_exists('uuid_unparse')) { function uuid_unparse(...$args) { return \Syde\Vendor\Zettle\uuid_unparse(...$args); } }
+if (!function_exists('uuid_variant')) { function uuid_variant(...$args) { return \Syde\Vendor\Zettle\uuid_variant(...$args); } }
+if (!function_exists('wp_cache_flush_runtime')) { function wp_cache_flush_runtime(...$args) { return \Syde\Vendor\Zettle\wp_cache_flush_runtime(...$args); } }
 
 return $loader;

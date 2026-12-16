@@ -1,12 +1,15 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\StateMachine\Event;
 
 use Syde\Vendor\Zettle\Psr\EventDispatcher\ListenerProviderInterface;
+
 class AggregateProvider implements ListenerProviderInterface
 {
     protected array $providers = [];
+
     public function getListenersForEvent(object $event): iterable
     {
         /** @var ListenerProviderInterface $provider */
@@ -15,6 +18,7 @@ class AggregateProvider implements ListenerProviderInterface
         }
         return yield from [];
     }
+
     /**
      * Enqueues a listener provider to this set.
      *
@@ -27,6 +31,7 @@ class AggregateProvider implements ListenerProviderInterface
     public function addProvider(ListenerProviderInterface $provider): self
     {
         $this->providers[] = $provider;
+
         return $this;
     }
 }

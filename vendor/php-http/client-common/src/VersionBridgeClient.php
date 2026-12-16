@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Http\Client\Common;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\ResponseInterface;
+
 /**
  * A client that helps you migrate from php-http/httplug 1.x to 2.x. This
  * will also help you to support PHP5 at the same time you support 2.x.
@@ -14,6 +16,7 @@ use Syde\Vendor\Zettle\Psr\Http\Message\ResponseInterface;
 trait VersionBridgeClient
 {
     abstract protected function doSendRequest(RequestInterface $request);
+
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
         return $this->doSendRequest($request);

@@ -1,13 +1,17 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\OAuth\Token;
 
 class Token implements TokenInterface
 {
     private string $accessToken;
+
     private int $expiresIn;
+
     private string $refreshToken;
+
     /**
      * JwtToken constructor.
      *
@@ -21,6 +25,7 @@ class Token implements TokenInterface
         $this->expiresIn = $expiresIn;
         $this->refreshToken = $refreshToken;
     }
+
     /**
      * @return string
      */
@@ -28,6 +33,7 @@ class Token implements TokenInterface
     {
         return $this->accessToken;
     }
+
     /**
      * @return int
      */
@@ -35,16 +41,23 @@ class Token implements TokenInterface
     {
         return $this->expiresIn;
     }
+
     public function refresh(): string
     {
         return $this->refreshToken;
     }
+
     public function toArray(): array
     {
-        $data = ['access_token' => $this->access(), 'expires_in' => $this->expires()];
+        $data = [
+            'access_token' => $this->access(),
+            'expires_in' => $this->expires(),
+        ];
+
         if (!empty($this->refresh())) {
             $data['refresh_token'] = $this->refresh();
         }
+
         return $data;
     }
 }

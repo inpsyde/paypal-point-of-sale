@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\WcEvents\Event;
 
 use Syde\Vendor\Zettle\Inpsyde\WcEvents\ParameterDeriver;
 use InvalidArgumentException;
 use WC_Product;
+
 /**
  * This is pretty much a PSR-14 ListenerProvider with some advanced event registration methods.
  * It does not implement PSR-14 currently since we're tied to php7.2
@@ -16,11 +18,14 @@ class ProductEventListenerRegistry
      * Used internally to mark a product as deleted.
      */
     public const DELETE_FLAG = '__mark_deleted';
+
     /**
      * @var array<callable(WC_Product,WC_Product):void> The full list of listeners
      */
     private array $listeners = [];
+
     private ParameterDeriver $parameterDeriver;
+
     /**
      * ProductEventListenerRegistry constructor.
      *
@@ -30,6 +35,7 @@ class ProductEventListenerRegistry
     {
         $this->parameterDeriver = $parameterDeriver;
     }
+
     /**
      * Inspects the event and returns appropriate listeners.
      *
@@ -45,11 +51,13 @@ class ProductEventListenerRegistry
                 continue;
             }
             $result[] = function (ProductChangeEvent $event) use ($listener): void {
-                $this->createTypeMatchingGuard($listener)($event->new(), $event->old());
+                ($this->createTypeMatchingGuard($listener))($event->new(), $event->old());
             };
         }
+
         return $result;
     }
+
     /**
      * Registers a list of listeners that fire whenever any change happens to a product.
      *
@@ -61,6 +69,7 @@ class ProductEventListenerRegistry
             $this->listeners[] = $callable;
         }
     }
+
     /**
      * Inspects the change event and fires listeners only if the specified property has changed
      *
@@ -70,9 +79,13 @@ class ProductEventListenerRegistry
     public function onPropertyChange(string $property, callable ...$callables): void
     {
         foreach ($callables as $callable) {
-            $this->listeners[] = $this->createPropertyGuard($property, $this->createTypeMatchingGuard($callable));
+            $this->listeners[] = $this->createPropertyGuard(
+                $property,
+                $this->createTypeMatchingGuard($callable)
+            );
         }
     }
+
     /**
      * Inspects the change event and fires listeners only if a product has been
      * transitioned to the specified status.
@@ -86,6 +99,7 @@ class ProductEventListenerRegistry
             $this->listeners[] = $this->createStatusGuard($status, $this->createTypeMatchingGuard($callable));
         }
     }
+
     /**
      * Sugar for onStatusChange
      *
@@ -97,6 +111,7 @@ class ProductEventListenerRegistry
     {
         $this->onStatusChange('publish', ...$callables);
     }
+
     /**
      * Sugar for onStatusChange
      *
@@ -108,6 +123,7 @@ class ProductEventListenerRegistry
     {
         $this->onStatusChange('trash', ...$callables);
     }
+
     /**
      * Sugar for onStatusChange
      *
@@ -119,6 +135,7 @@ class ProductEventListenerRegistry
     {
         $this->onStatusChange('draft', ...$callables);
     }
+
     /**
      * Sugar for onStatusChange
      *
@@ -130,6 +147,7 @@ class ProductEventListenerRegistry
     {
         $this->onStatusChange('pending', ...$callables);
     }
+
     /**
      * Sugar for onStatusChange
      *
@@ -141,6 +159,7 @@ class ProductEventListenerRegistry
     {
         $this->onStatusChange('private', ...$callables);
     }
+
     /**
      * Inspects the change event and fires listeners only if
      * catalog_visibility changed to the specified value.
@@ -151,9 +170,13 @@ class ProductEventListenerRegistry
     public function onCatalogVisibilityChange(string $visibility, callable ...$callables): void
     {
         foreach ($callables as $callable) {
-            $this->listeners[] = $this->createCatalogVisibilityGuard($visibility, $this->createTypeMatchingGuard($callable));
+            $this->listeners[] = $this->createCatalogVisibilityGuard(
+                $visibility,
+                $this->createTypeMatchingGuard($callable)
+            );
         }
     }
+
     /**
      * Sugar for onCatalogVisibilityChange
      *
@@ -165,6 +188,7 @@ class ProductEventListenerRegistry
     {
         $this->onCatalogVisibilityChange('hidden', ...$callables);
     }
+
     /**
      * Sugar for onCatalogVisibilityChange
      *
@@ -176,6 +200,7 @@ class ProductEventListenerRegistry
     {
         $this->onCatalogVisibilityChange('visible', ...$callables);
     }
+
     /**
      * Sugar for onCatalogVisibilityChange
      *
@@ -187,6 +212,7 @@ class ProductEventListenerRegistry
     {
         $this->onCatalogVisibilityChange('search', ...$callables);
     }
+
     /**
      * Sugar for onCatalogVisibilityChange
      *
@@ -198,6 +224,7 @@ class ProductEventListenerRegistry
     {
         $this->onCatalogVisibilityChange('catalog', ...$callables);
     }
+
     /**
      * @param callable(WC_Product, WC_Product): void ...$callables
      * phpcs:disable Generic.Metrics.NestingLevel.TooHigh
@@ -214,6 +241,7 @@ class ProductEventListenerRegistry
             };
         }
     }
+
     /**
      * Inspects the change event and fires listeners only if a product has been
      * turned into a different type of product.
@@ -231,6 +259,7 @@ class ProductEventListenerRegistry
             };
         }
     }
+
     /**
      * Wrap the given callback in a callable that inspects the callback and only
      * executes it if its parameters match the wrapper function's parameter types
@@ -260,11 +289,11 @@ class ProductEventListenerRegistry
                 $callable($new, $old);
             } catch (InvalidArgumentException $exception) {
                 /** @psalm-suppress TooFewArguments */
-                $callable($new);
-                // @phpstan-ignore arguments.count
+                $callable($new); // @phpstan-ignore arguments.count
             }
         };
     }
+
     /**
      * Fires the $listener only if the specified property has changed.
      *
@@ -285,14 +314,16 @@ class ProductEventListenerRegistry
                  * Method just became accessible due to a type transition.
                  */
                 $callable($new, $old);
+
                 return;
             }
-            if ($old->{$method}() === $new->{$method}()) {
+            if ($old->$method() === $new->$method()) {
                 return;
             }
             $callable($new, $old);
         };
     }
+
     /**
      * Fires the $listener only if the WC_Product has transitioned to the specified status.
      *
@@ -322,6 +353,7 @@ class ProductEventListenerRegistry
             $callable($new, $old);
         };
     }
+
     /**
      * Fires the $listener only if catalog_visibility changed to the specified value.
      * Similar to createStatusGuard
@@ -337,12 +369,14 @@ class ProductEventListenerRegistry
             if ($new->get_catalog_visibility() !== $visibility) {
                 return;
             }
+
             if ($old->get_id() && $old->get_catalog_visibility() === $visibility) {
                 return;
             }
             $callable($new, $old);
         };
     }
+
     /**
      * Inspects the callback signature to determine if the callback can safely be called with the
      * WC_Product instances passed
@@ -356,20 +390,21 @@ class ProductEventListenerRegistry
     private function shouldReturnListener(WC_Product $new, WC_Product $old, callable $listener): bool
     {
         $param1 = $this->parameterDeriver->parameterType($listener, 0);
-        if (!$new instanceof $param1) {
-            return \false;
+        if (!($new instanceof $param1)) {
+            return false;
         }
         try {
             /**
              * This makes the second parameter ( WC_Product $old ) optional
              */
             $param2 = $this->parameterDeriver->parameterType($listener, 1);
-            if (!$old instanceof $param2) {
-                return \false;
+            if (!($old instanceof $param2)) {
+                return false;
             }
         } catch (InvalidArgumentException $exception) {
-            return \true;
+            return true;
         }
-        return \true;
+
+        return true;
     }
 }

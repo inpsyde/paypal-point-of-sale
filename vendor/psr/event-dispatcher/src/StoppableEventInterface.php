@@ -1,6 +1,6 @@
 <?php
+declare(strict_types=1);
 
-declare (strict_types=1);
 namespace Syde\Vendor\Zettle\Psr\EventDispatcher;
 
 /**
@@ -22,5 +22,5 @@ interface StoppableEventInterface
      *   True if the Event is complete and no further listeners should be called.
      *   False to continue calling listeners.
      */
-    public function isPropagationStopped(): bool;
+    public function isPropagationStopped() : bool;
 }

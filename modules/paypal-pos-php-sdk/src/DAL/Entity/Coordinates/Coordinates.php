@@ -1,13 +1,17 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Coordinates;
 
 final class Coordinates
 {
     private float $latitude;
+
     private float $longitude;
+
     private float $accuracyMeters;
+
     /**
      * Coordinates constructor.
      *
@@ -21,6 +25,7 @@ final class Coordinates
         $this->latitude = $latitude;
         $this->accuracyMeters = $accuracyMeters;
     }
+
     /**
      * @return float
      */
@@ -28,6 +33,7 @@ final class Coordinates
     {
         return $this->latitude;
     }
+
     /**
      * @return float
      */
@@ -35,6 +41,7 @@ final class Coordinates
     {
         return $this->longitude;
     }
+
     /**
      * @return float
      */

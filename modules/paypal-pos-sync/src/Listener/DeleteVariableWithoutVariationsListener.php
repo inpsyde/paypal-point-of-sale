@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Listener;
 
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
@@ -12,6 +13,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestExcept
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
 use WC_Product_Variable;
+
 /**
  * Detects a Variable Product without Variations and deletes the Product on Update
  *
@@ -20,16 +22,26 @@ use WC_Product_Variable;
 class DeleteVariableWithoutVariationsListener
 {
     private OneToOneMapInterface&MapRecordCreator $productMap;
+
     private OneToOneMapInterface&MapRecordCreator $variantMap;
+
     private Products $productsClient;
+
     private LoggerInterface $logger;
-    public function __construct(OneToOneMapInterface&MapRecordCreator $productMap, OneToOneMapInterface&MapRecordCreator $variantMap, Products $productsClient, LoggerInterface $logger)
-    {
+
+    public function __construct(
+        OneToOneMapInterface&MapRecordCreator $productMap,
+        OneToOneMapInterface&MapRecordCreator $variantMap,
+        Products $productsClient,
+        LoggerInterface $logger
+    ) {
+
         $this->productMap = $productMap;
         $this->variantMap = $variantMap;
         $this->productsClient = $productsClient;
         $this->logger = $logger;
     }
+
     public function __invoke(WC_Product_Variable $new, WC_Product_Variable $old): void
     {
         /**
@@ -44,14 +56,19 @@ class DeleteVariableWithoutVariationsListener
         if (!empty((array) $new->get_available_variations())) {
             return;
         }
+
         if (!$this->productExistsRemotely($new)) {
             return;
         }
+
         $productId = (int) $new->get_id();
+
         $uuid = $this->uuidFromId($productId);
+
         if ($uuid === null) {
             return;
         }
+
         /**
          * We now know that a remote products exists AND we just got rid of all Variations.
          * This means that we can no longer use our LOCAL data to clean up the id-map since
@@ -65,11 +82,13 @@ class DeleteVariableWithoutVariationsListener
          * both new and old states will be devoid of the deleted variations
          */
         $variantUuids = $this->fetchVariantsFromZettle($uuid);
+
         try {
             // Delete the product at Zettle
             $this->productsClient->delete($uuid);
             // Unmap Product locally
             $this->dissolveProductMapping($uuid, $productId);
+
             if (!empty($variantUuids)) {
                 $this->dissolveVariantsMapping($variantUuids);
             }
@@ -77,6 +96,7 @@ class DeleteVariableWithoutVariationsListener
             $this->logger->warning($exception->getMessage());
         }
     }
+
     /**
      * @param WC_Product_Variable $product
      *
@@ -85,12 +105,16 @@ class DeleteVariableWithoutVariationsListener
     protected function productExistsRemotely(WC_Product_Variable $product): bool
     {
         $uuid = $this->uuidFromId((int) $product->get_id());
+
         if ($uuid === null) {
-            return \false;
+            return false;
         }
+
         $existingProduct = $this->fetchProductWithUuid($uuid);
+
         return $existingProduct !== null;
     }
+
     /**
      * @param string $uuid
      *
@@ -103,10 +127,12 @@ class DeleteVariableWithoutVariationsListener
         try {
             $this->productMap->deleteRecord($productId, $uuid);
         } catch (IdNotFoundException $exception) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * @param string[] $uuids
      *
@@ -115,25 +141,36 @@ class DeleteVariableWithoutVariationsListener
     protected function dissolveVariantsMapping(array $uuids): bool
     {
         $unresolvedVariants = [];
+
         foreach ($uuids as $uuid) {
             $variantId = $this->variantIdFromUuid($uuid);
+
             if ($variantId === null) {
                 $unresolvedVariants[] = $uuid;
+
                 continue;
             }
+
             $success = $this->deleteVariant($uuid, $variantId);
+
             if (!$success) {
                 $unresolvedVariants[] = $uuid;
+
                 continue;
             }
         }
+
         if (!empty($unresolvedVariants)) {
             $variantIdStrings = implode(', ', $unresolvedVariants);
+
             $this->logger->error("Couldn't unresolved the following Variants: {$variantIdStrings}");
-            return \false;
+
+            return false;
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * @param int $productId
      *
@@ -146,8 +183,10 @@ class DeleteVariableWithoutVariationsListener
         } catch (IdNotFoundException $exception) {
             return null;
         }
+
         return $uuid;
     }
+
     /**
      * @param string $uuid
      *
@@ -160,8 +199,10 @@ class DeleteVariableWithoutVariationsListener
         } catch (IdNotFoundException $exception) {
             return null;
         }
+
         return $variantId;
     }
+
     /**
      * @param string $uuid
      * @param int $variantId
@@ -173,10 +214,12 @@ class DeleteVariableWithoutVariationsListener
         try {
             $this->variantMap->deleteRecord($variantId, $uuid);
         } catch (IdNotFoundException $exception) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * @param string $uuid
      *
@@ -189,8 +232,10 @@ class DeleteVariableWithoutVariationsListener
         } catch (ZettleRestException $exception) {
             return null;
         }
+
         return $existingProduct;
     }
+
     /**
      * Fetch Variations from Zettle Api
      *
@@ -201,19 +246,25 @@ class DeleteVariableWithoutVariationsListener
     private function fetchVariantsFromZettle(string $uuid): array
     {
         $variantUuids = [];
+
         $product = $this->fetchProductWithUuid($uuid);
+
         if ($product === null) {
             return $variantUuids;
         }
+
         if (empty($product->variants()->all())) {
             return $variantUuids;
         }
+
         foreach ($product->variants()->all() as $variant) {
             if (!$variant instanceof VariantTransferInterface) {
                 continue;
             }
+
             $variantUuids[] = (string) $variant->uuid();
         }
+
         return $variantUuids;
     }
 }

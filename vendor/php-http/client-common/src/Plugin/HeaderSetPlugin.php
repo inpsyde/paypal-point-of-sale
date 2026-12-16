@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Http\Client\Common\Plugin;
 
 use Syde\Vendor\Zettle\Http\Client\Common\Plugin;
 use Syde\Vendor\Zettle\Http\Promise\Promise;
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
+
 /**
  * Set headers on the request.
  *
@@ -19,6 +21,7 @@ final class HeaderSetPlugin implements Plugin
      * @var array
      */
     private $headers;
+
     /**
      * @param array $headers Hashmap of header name to header value
      */
@@ -26,11 +29,13 @@ final class HeaderSetPlugin implements Plugin
     {
         $this->headers = $headers;
     }
+
     public function handleRequest(RequestInterface $request, callable $next, callable $first): Promise
     {
         foreach ($this->headers as $header => $headerValue) {
             $request = $request->withHeader($header, $headerValue);
         }
+
         return $next($request);
     }
 }

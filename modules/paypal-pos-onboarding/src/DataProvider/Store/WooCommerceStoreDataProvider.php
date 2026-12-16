@@ -1,15 +1,19 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\DataProvider\Store;
 
 use Exception;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
 use WC_Tax;
+
 class WooCommerceStoreDataProvider implements StoreDataProvider
 {
     private array $location;
+
     private array $standardTaxRates;
+
     /**
      * @param array $location An array with keys country, state, etc., used for looking up taxes.
      * @param array $standardTaxRates An array with rates for the standard tax class,
@@ -20,6 +24,7 @@ class WooCommerceStoreDataProvider implements StoreDataProvider
         $this->location = $location;
         $this->standardTaxRates = $standardTaxRates;
     }
+
     /**
      * @inheritDoc
      */
@@ -27,28 +32,35 @@ class WooCommerceStoreDataProvider implements StoreDataProvider
     {
         return new Vat($this->vatPercentage());
     }
+
     /**
      * @inheritDoc
      */
     public function vatPercentage(): float
     {
         if (!$this->taxesEnabled()) {
-            return 0.0;
+            return 0.00;
         }
+
         $baseTaxRates = WC_Tax::get_base_tax_rates();
+
         if (empty($baseTaxRates)) {
-            return 0.0;
+            return 0.00;
         }
+
         foreach ($baseTaxRates as $baseTaxRate) {
             if (!isset($baseTaxRate['rate'])) {
                 continue;
             }
+
             if ($baseTaxRate['rate']) {
                 return $baseTaxRate['rate'];
             }
         }
-        return 0.0;
+
+        return 0.00;
     }
+
     /**
      * @inheritDoc
      */
@@ -56,6 +68,7 @@ class WooCommerceStoreDataProvider implements StoreDataProvider
     {
         return get_woocommerce_currency();
     }
+
     /**
      * @return bool
      */
@@ -63,6 +76,7 @@ class WooCommerceStoreDataProvider implements StoreDataProvider
     {
         return (bool) wc_prices_include_tax();
     }
+
     /**
      * @inheritDoc
      */
@@ -70,6 +84,7 @@ class WooCommerceStoreDataProvider implements StoreDataProvider
     {
         return (bool) wc_tax_enabled();
     }
+
     /**
      * @inheritDoc
      */
@@ -77,6 +92,7 @@ class WooCommerceStoreDataProvider implements StoreDataProvider
     {
         throw new Exception('Not implemented');
     }
+
     /**
      * @inheritDoc
      */
@@ -84,6 +100,7 @@ class WooCommerceStoreDataProvider implements StoreDataProvider
     {
         return $this->location['country'];
     }
+
     /**
      * @return array
      */

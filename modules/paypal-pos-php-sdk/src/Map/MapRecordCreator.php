@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
+
 interface MapRecordCreator
 {
     /**
@@ -14,6 +16,7 @@ interface MapRecordCreator
      * @return bool
      */
     public function createRecord(int $localId, string $remoteId, array $arguments = []): bool;
+
     /**
      * @param int $localId
      * @param string $remoteId

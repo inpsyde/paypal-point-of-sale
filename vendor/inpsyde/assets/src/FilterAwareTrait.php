@@ -1,23 +1,27 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\OutputFilter\AssetOutputFilter;
 use Syde\Vendor\Zettle\Inpsyde\Assets\OutputFilter\AttributesOutputFilter;
 use Syde\Vendor\Zettle\Inpsyde\Assets\OutputFilter\InlineAssetOutputFilter;
+
 trait FilterAwareTrait
 {
     /**
      * @var callable[]|AssetOutputFilter[]|class-string<AssetOutputFilter>[]
      */
     protected array $filters = [];
+
     /**
      * Additional attributes to "link"- or "script"-tag.
      *
      * @var array<string, mixed>
      */
     protected array $attributes = [];
+
     /**
      * @return callable[]|AssetOutputFilter[]|class-string<AssetOutputFilter>[]
      */
@@ -25,6 +29,7 @@ trait FilterAwareTrait
     {
         return $this->filters;
     }
+
     /**
      * @param callable|class-string<AssetOutputFilter> ...$filters
      *
@@ -35,9 +40,12 @@ trait FilterAwareTrait
     public function withFilters(...$filters): Asset
     {
         // phpcs:enable Syde.Functions.ArgumentTypeDeclaration.NoArgumentType
+
         $this->filters = array_merge($this->filters, $filters);
+
         return $this;
     }
+
     /**
      * Shortcut to use the InlineFilter.
      *
@@ -46,8 +54,10 @@ trait FilterAwareTrait
     public function useInlineFilter(): Asset
     {
         $this->withFilters(InlineAssetOutputFilter::class);
+
         return $this;
     }
+
     /**
      * @return array<string, mixed>
      */
@@ -55,6 +65,7 @@ trait FilterAwareTrait
     {
         return $this->attributes;
     }
+
     /**
      * Allows you to set additional attributes to your "link"- or "script"-tag.
      * Existing attributes like "src" or "id" will not be overwrite.
@@ -67,6 +78,7 @@ trait FilterAwareTrait
     {
         $this->attributes = array_merge($this->attributes, $attributes);
         $this->withFilters(AttributesOutputFilter::class);
+
         return $this;
     }
 }
