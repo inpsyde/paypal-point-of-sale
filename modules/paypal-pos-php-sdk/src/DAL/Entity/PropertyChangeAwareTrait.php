@@ -1,18 +1,21 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity;
 
 trait PropertyChangeAwareTrait
 {
     protected array $changedProperties = [];
+
     /**
      * @inheritdoc
      */
     public function hasChangedProperties(): bool
     {
-        return !empty($this->changedProperties);
+        return (!empty($this->changedProperties));
     }
+
     /**
      * @inheritdoc
      */
@@ -20,6 +23,7 @@ trait PropertyChangeAwareTrait
     {
         return $this->changedProperties;
     }
+
     /**
      * @param string ...$properties
      */

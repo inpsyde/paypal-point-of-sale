@@ -1,16 +1,22 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance;
 
 use DateTime;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance\Type\TransactionType;
+
 final class AccountTransaction
 {
     private DateTime $timestamp;
+
     private int $amount;
+
     private TransactionType $originatorTransactionType;
+
     private string $originatingTransactionUuid;
+
     /**
      * AccountTransaction constructor.
      *
@@ -19,13 +25,19 @@ final class AccountTransaction
      * @param TransactionType $originatorTransactionType
      * @param string $originatingTransactionUuid
      */
-    public function __construct(DateTime $timestamp, int $amount, TransactionType $originatorTransactionType, string $originatingTransactionUuid)
-    {
+    public function __construct(
+        DateTime $timestamp,
+        int $amount,
+        TransactionType $originatorTransactionType,
+        string $originatingTransactionUuid
+    ) {
+
         $this->timestamp = $timestamp;
         $this->amount = $amount;
         $this->originatorTransactionType = $originatorTransactionType;
         $this->originatingTransactionUuid = $originatingTransactionUuid;
     }
+
     /**
      * @return DateTime
      */
@@ -33,6 +45,7 @@ final class AccountTransaction
     {
         return $this->timestamp;
     }
+
     /**
      * @return int
      */
@@ -40,6 +53,7 @@ final class AccountTransaction
     {
         return $this->amount;
     }
+
     /**
      * @return TransactionType
      */
@@ -47,6 +61,7 @@ final class AccountTransaction
     {
         return $this->originatorTransactionType;
     }
+
     /**
      * @return string
      */

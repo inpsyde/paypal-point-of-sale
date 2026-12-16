@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\Jwt;
 
 /**
@@ -14,6 +15,7 @@ interface TokenInterface
      * @return array<string, mixed>
      */
     public function getHeaders(): array;
+
     /**
      * Retrieves the token claims.
      *

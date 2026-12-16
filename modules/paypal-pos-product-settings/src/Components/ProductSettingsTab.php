@@ -110,7 +110,7 @@ class ProductSettingsTab
             <div class="options_group">
                 <?php 
         wp_nonce_field($this->nonceField(), $this->nonceKey());
-        woocommerce_wp_checkbox(['id' => $this->syncExclusionId(), 'label' => esc_html__('Exclude from Sync?', 'paypal-point-of-sale'), 'value' => $this->getValue($this->termManager->hasTerm((int) $post->ID)), 'wrapper_class' => 'form-field-checkbox', 'desc_tip' => \true, 'description' => __(
+        woocommerce_wp_checkbox(['id' => $this->syncExclusionId(), 'label' => esc_html__('Exclude from Sync?', 'paypal-point-of-sale'), 'value' => $this->getValue($this->termManager->hasTerm((int) $post->ID)), 'wrapper_class' => 'form-field-checkbox', 'desc_tip' => true, 'description' => __(
             /** @lang text */
             'Select this option to exclude this Product from the PayPal Point of Sale Product Sync.',
             'paypal-point-of-sale'
@@ -182,9 +182,9 @@ class ProductSettingsTab
     }
     private function parseRequest(): array
     {
-        $nonce = filter_input(\INPUT_POST, $this->nonceKey(), \FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $barcode = filter_input(\INPUT_POST, $this->barcodeId(), \FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $syncExclusion = filter_input(\INPUT_POST, $this->syncExclusionId(), \FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $nonce = filter_input(INPUT_POST, $this->nonceKey(), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $barcode = filter_input(INPUT_POST, $this->barcodeId(), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $syncExclusion = filter_input(INPUT_POST, $this->syncExclusionId(), FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         return [$this->nonceKey() => $this->sanitizeText((string) $nonce), $this->syncExclusionId() => $syncExclusion === null ? null : $this->sanitizeText((string) $syncExclusion), $this->barcodeId() => $barcode === null ? null : $this->sanitizeText((string) $barcode)];
     }
     private function sanitizeText(string $text): string

@@ -8,11 +8,14 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-declare (strict_types=1);
+
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job;
 
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use stdClass;
+
 /**
  * Class NullJob
  *
@@ -23,17 +26,23 @@ class NullJob implements Job
     /**
      * @return bool
      */
-    public function execute(ContextInterface $context, JobRepository $repository, LoggerInterface $logger): bool
-    {
-        return \true;
+    public function execute(
+        ContextInterface $context,
+        JobRepository $repository,
+        LoggerInterface $logger
+    ): bool {
+
+        return true;
     }
+
     /**
      * @return bool
      */
     public function isUnique(): bool
     {
-        return \false;
+        return false;
     }
+
     /**
      * @return stdClass
      */
@@ -41,6 +50,7 @@ class NullJob implements Job
     {
         return new stdClass();
     }
+
     /**
      * @return string
      */

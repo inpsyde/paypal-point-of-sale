@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Presentation\Presentation;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Price\Price;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption\VariantOptionCollection;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
+
 /**
  * Class Variant
  *
@@ -15,17 +17,29 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
 class Variant implements VariantTransferInterface, StockQuantityAwareInterface, PriceAwareInterface
 {
     private string $uuid;
+
     private string $name;
+
     private string $description;
+
     private string $sku;
+
     private ?Price $price = null;
+
     private ?Vat $vat = null;
+
     private int $defaultQuantity;
+
     private ?Presentation $presentation;
+
     private ?VariantOptionCollection $options;
+
     private ?string $unitName = null;
+
     private ?Price $costPrice = null;
+
     private ?string $barcode = null;
+
     /**
      * Variant constructor.
      *
@@ -42,8 +56,21 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
      * @param Price|null $costPrice
      * @param string|null $barcode
      */
-    public function __construct(string $uuid, string $name, string $description, string $sku, int $defaultQuantity, ?Price $price = null, ?Vat $vat = null, ?Presentation $presentation = null, ?VariantOptionCollection $options = null, ?string $unitName = null, ?Price $costPrice = null, ?string $barcode = null)
-    {
+    public function __construct(
+        string $uuid,
+        string $name,
+        string $description,
+        string $sku,
+        int $defaultQuantity,
+        ?Price $price = null,
+        ?Vat $vat = null,
+        ?Presentation $presentation = null,
+        ?VariantOptionCollection $options = null,
+        ?string $unitName = null,
+        ?Price $costPrice = null,
+        ?string $barcode = null
+    ) {
+
         $this->uuid = $uuid;
         $this->name = $name;
         $this->description = $description;
@@ -57,6 +84,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
         $this->costPrice = $costPrice;
         $this->barcode = $barcode;
     }
+
     /**
      * @return string
      */
@@ -64,6 +92,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->uuid;
     }
+
     /**
      * @param string $uuid
      */
@@ -71,6 +100,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->uuid = $uuid;
     }
+
     /**
      * @return string
      */
@@ -78,6 +108,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->name;
     }
+
     /**
      * @param string $name
      */
@@ -85,6 +116,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->name = $name;
     }
+
     /**
      * @return string
      */
@@ -92,6 +124,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->description;
     }
+
     /**
      * @param string $description
      */
@@ -99,6 +132,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->description = $description;
     }
+
     /**
      * @return string
      */
@@ -106,6 +140,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->sku;
     }
+
     /**
      * @param string $sku
      */
@@ -113,6 +148,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->sku = $sku;
     }
+
     /**
      * @return Price|null
      */
@@ -120,6 +156,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->price;
     }
+
     /**
      * @param Price|null $price
      */
@@ -127,6 +164,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->price = $price;
     }
+
     /**
      * @return Vat
      */
@@ -134,6 +172,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->vat;
     }
+
     /**
      * @param Vat $vat
      */
@@ -141,6 +180,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->vat = $vat;
     }
+
     /**
      * @return int
      */
@@ -148,6 +188,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->defaultQuantity;
     }
+
     /**
      * @param int $defaultQuantity
      *
@@ -157,6 +198,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->defaultQuantity = $defaultQuantity;
     }
+
     /**
      * @return Presentation|null
      */
@@ -164,6 +206,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->presentation;
     }
+
     /**
      * @param Presentation $presentation
      */
@@ -171,6 +214,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->presentation = $presentation;
     }
+
     /**
      * @return VariantOptionCollection|null
      */
@@ -178,6 +222,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->options;
     }
+
     /**
      * @param VariantOptionCollection $options
      */
@@ -185,6 +230,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         $this->options = $options;
     }
+
     /**
      * @return string|null
      */
@@ -192,10 +238,12 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->unitName;
     }
+
     public function setUnitName(?string $unitName): void
     {
         $this->unitName = $unitName;
     }
+
     /**
      * @return Price|null
      */
@@ -203,10 +251,12 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->costPrice;
     }
+
     public function setCostPrice(?Price $costPrice): void
     {
         $this->costPrice = $costPrice;
     }
+
     /**
      * @return string|null
      */
@@ -214,6 +264,7 @@ class Variant implements VariantTransferInterface, StockQuantityAwareInterface, 
     {
         return $this->barcode;
     }
+
     public function setBarcode(?string $barcode): void
     {
         $this->barcode = $barcode;

@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Builder\Balance;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Balance\ProductBalance;
+
 interface ProductBalanceBuilderInterface
 {
     /**
@@ -12,6 +14,7 @@ interface ProductBalanceBuilderInterface
      * @return ProductBalance
      */
     public function buildFromArray(array $data): ProductBalance;
+
     /**
      * @param ProductBalance $productBalance
      *

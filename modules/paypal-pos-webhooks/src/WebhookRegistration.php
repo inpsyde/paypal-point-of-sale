@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks;
 
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
@@ -8,22 +9,33 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Webhoo
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Subscriptions;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\WebhookException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
+
 /**
  * Subscribes the given webhook to zettle.
  */
 class WebhookRegistration
 {
     private Webhook $local;
+
     private Subscriptions $subscriptions;
+
     private WebhookDeletion $webhookDeletion;
+
     private LoggerInterface $logger;
-    public function __construct(Webhook $local, Subscriptions $subscriptions, WebhookDeletion $webhookDeletion, LoggerInterface $logger)
-    {
+
+    public function __construct(
+        Webhook $local,
+        Subscriptions $subscriptions,
+        WebhookDeletion $webhookDeletion,
+        LoggerInterface $logger
+    ) {
+
         $this->subscriptions = $subscriptions;
         $this->local = $local;
         $this->webhookDeletion = $webhookDeletion;
         $this->logger = $logger;
     }
+
     /**
      * Execute Registration of Webhooks, also Delete outdated Webhooks and create new ones
      *
@@ -40,13 +52,15 @@ class WebhookRegistration
          * we therefore delete every remote webhook...
          */
         $this->webhookDeletion->execute();
+
         /**
          * ...and finally register our new one
          */
         try {
             return $this->subscriptions->create($this->local);
-        } catch (ZettleRestException|WebhookException $exception) {
+        } catch (ZettleRestException | WebhookException $exception) {
             $this->logger->warning($exception->getMessage());
+
             throw $exception;
         }
     }

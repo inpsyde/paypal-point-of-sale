@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Validator;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Image\LazyImage;
@@ -8,6 +9,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Provider\Image\UrlProv
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\Image\InvalidImageSizeException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\Image\UnsupportedImageFileSizeException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\Image\UnsupportedImageFileTypeException;
+
 /**
  * Technically, Validators are supposed to inspect just the entity itself,
  * but since the ImageInterface is currently all about web-URLs, the transition
@@ -19,22 +21,39 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\Image\
 class LocalImageValidator implements ValidatorInterface
 {
     private UrlProviderInterface $filePathProvider;
+
     /**
      * @var array<int, string>
      */
     protected array $supportedImageTypes;
+
     protected int $minFileSize;
+
     protected int $maxFileSize;
+
     protected int $minWidth;
+
     protected int $minHeight;
+
     protected int $maxWidth;
+
     protected int $maxHeight;
+
     /**
      * @param array<int, string> $supportedImageTypes Key - type of exif_imagetype such as IMAGETYPE_JPEG,
      * value - human-readable name.
      */
-    public function __construct(UrlProviderInterface $filePathProvider, array $supportedImageTypes, int $minFileSize, int $maxFileSize, int $minWidth, int $minHeight, int $maxWidth, int $maxHeight)
-    {
+    public function __construct(
+        UrlProviderInterface $filePathProvider,
+        array $supportedImageTypes,
+        int $minFileSize,
+        int $maxFileSize,
+        int $minWidth,
+        int $minHeight,
+        int $maxWidth,
+        int $maxHeight
+    ) {
+
         $this->filePathProvider = $filePathProvider;
         $this->supportedImageTypes = $supportedImageTypes;
         $this->minFileSize = $minFileSize;
@@ -44,10 +63,12 @@ class LocalImageValidator implements ValidatorInterface
         $this->maxWidth = $maxWidth;
         $this->maxHeight = $maxHeight;
     }
+
     public function accepts(mixed $entity): bool
     {
         return $entity instanceof LazyImage;
     }
+
     public function validate(mixed $entity): bool
     {
         assert($entity instanceof LazyImage);
@@ -55,8 +76,10 @@ class LocalImageValidator implements ValidatorInterface
         $this->validateImageFileSize($filePath);
         $this->validatedImageType($filePath);
         $this->validateImageSize($filePath);
-        return \true;
+
+        return true;
     }
+
     /**
      * @param string $filePath
      *
@@ -65,13 +88,28 @@ class LocalImageValidator implements ValidatorInterface
     private function validateImageFileSize(string $filePath): void
     {
         $imageFileSize = filesize($filePath);
+
         if ($imageFileSize >= $this->maxFileSize) {
-            throw new UnsupportedImageFileSizeException(sprintf('Maximum image file size is %d bytes. [%s]', (int) $this->maxFileSize, esc_html($filePath)));
+            throw new UnsupportedImageFileSizeException(
+                sprintf(
+                    'Maximum image file size is %d bytes. [%s]',
+                    (int) $this->maxFileSize,
+                    esc_html($filePath)
+                )
+            );
         }
+
         if ($imageFileSize <= $this->minFileSize) {
-            throw new UnsupportedImageFileSizeException(sprintf('Minimum image file size is %d bytes. [%s]', (int) $this->minFileSize, esc_html($filePath)));
+            throw new UnsupportedImageFileSizeException(
+                sprintf(
+                    'Minimum image file size is %d bytes. [%s]',
+                    (int) $this->minFileSize,
+                    esc_html($filePath)
+                )
+            );
         }
     }
+
     /**
      * @param string $filePath
      *
@@ -80,10 +118,19 @@ class LocalImageValidator implements ValidatorInterface
     private function validatedImageType(string $filePath): void
     {
         $type = exif_imagetype($filePath);
-        if ($type === \false || !array_key_exists($type, $this->supportedImageTypes)) {
-            throw new UnsupportedImageFileTypeException(sprintf('Filetype %d is not supported. Must be one of %s. [%s]', (int) $type, esc_html(implode(', ', array_unique($this->supportedImageTypes))), esc_html($filePath)));
+
+        if ($type === false || !array_key_exists($type, $this->supportedImageTypes)) {
+            throw new UnsupportedImageFileTypeException(
+                sprintf(
+                    'Filetype %d is not supported. Must be one of %s. [%s]',
+                    (int) $type,
+                    esc_html(implode(', ', array_unique($this->supportedImageTypes))),
+                    esc_html($filePath)
+                )
+            );
         }
     }
+
     /**
      * @param string $filePath
      *
@@ -92,15 +139,31 @@ class LocalImageValidator implements ValidatorInterface
     private function validateImageSize(string $filePath): void
     {
         $size = getimagesize($filePath);
-        if ($size === \false) {
+        if ($size === false) {
             return;
         }
         [$width, $height] = $size;
+
         if ($width < $this->minWidth || $height < $this->minHeight) {
-            throw new InvalidImageSizeException(sprintf('Image too small. Must be at least: \'%dx%d\'. [%s]', (int) $this->minWidth, (int) $this->minHeight, esc_html($filePath)));
+            throw new InvalidImageSizeException(
+                sprintf(
+                    'Image too small. Must be at least: \'%dx%d\'. [%s]',
+                    (int) $this->minWidth,
+                    (int) $this->minHeight,
+                    esc_html($filePath)
+                )
+            );
         }
+
         if ($width > $this->maxWidth || $height > $this->maxHeight) {
-            throw new InvalidImageSizeException(sprintf('Image too large. Must be at most: \'%dx%d\'. [%s]', (int) $this->maxWidth, (int) $this->maxHeight, esc_html($filePath)));
+            throw new InvalidImageSizeException(
+                sprintf(
+                    'Image too large. Must be at most: \'%dx%d\'. [%s]',
+                    (int) $this->maxWidth,
+                    (int) $this->maxHeight,
+                    esc_html($filePath)
+                )
+            );
         }
     }
 }

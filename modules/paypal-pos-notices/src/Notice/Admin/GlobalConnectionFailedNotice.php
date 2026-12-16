@@ -25,10 +25,10 @@ class GlobalConnectionFailedNotice implements NoticeInterface
     public function accepts(string $currentState): bool
     {
         if ($currentState !== OnboardingState::ONBOARDING_COMPLETED) {
-            return \false;
+            return false;
         }
         if (($this->isIntegrationPageCallback)()) {
-            return \false;
+            return false;
         }
         return $this->authFailed;
     }

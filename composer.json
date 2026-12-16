@@ -141,5 +141,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+qa-move-playwright-to-root.9f845ec"
+    "version": "2.0.1+qa-move-playwright-to-root.b3be6ee"
 }

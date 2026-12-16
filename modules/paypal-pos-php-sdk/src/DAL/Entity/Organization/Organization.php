@@ -1,42 +1,99 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization;
 
 use DateTime;
 use DateTimeZone;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
+
 final class Organization
 {
     private string $uuid;
+
     private ?Vat $vat = null;
+
     private string $currency;
+
     private ?string $name = null;
+
     private ?string $city = null;
+
     private ?string $zipCode = null;
+
     private ?string $address = null;
+
     private ?string $phoneNumber = null;
+
     private ?string $contactEmail = null;
+
     private ?string $receiptEmail = null;
+
     private ?string $legalEntityType = null;
+
     private ?string $legalEntityNr = null;
+
     private ?string $country = null;
+
     private ?string $language = null;
+
     private ?DateTime $created = null;
+
     private ?string $ownerUuid = null;
+
     private ?int $organizationId = null;
+
     private ?string $customerStatus = null;
+
     private string $taxationMode;
+
     private string $taxationType;
+
     private ?string $customerType = null;
+
     private ?DateTimeZone $timeZone;
+
     private ?string $addressLine2 = null;
+
     private ?string $legalName = null;
+
     private ?string $legalZipCode = null;
+
     private ?string $legalCity = null;
+
     private ?string $legalState = null;
-    public function __construct(string $uuid, ?Vat $vat, string $currency, ?string $name = null, ?string $city = null, ?string $zipCode = null, ?string $address = null, ?string $phoneNumber = null, ?string $contactEmail = null, ?string $receiptEmail = null, ?string $legalEntityType = null, ?string $legalEntityNr = null, ?string $country = null, ?string $language = null, ?DateTime $created = null, ?string $ownerUuid = null, ?int $organizationId = null, ?string $customerStatus = null, string $taxationMode = TaxationMode::INCLUSIVE, string $taxationType = TaxationType::VAT, ?string $customerType = null, ?DateTimeZone $timeZone = null, ?string $addressLine2 = null, ?string $legalName = null, ?string $legalZipCode = null, ?string $legalCity = null, ?string $legalState = null)
-    {
+
+    public function __construct(
+        string $uuid,
+        ?Vat $vat,
+        string $currency,
+        ?string $name = null,
+        ?string $city = null,
+        ?string $zipCode = null,
+        ?string $address = null,
+        ?string $phoneNumber = null,
+        ?string $contactEmail = null,
+        ?string $receiptEmail = null,
+        ?string $legalEntityType = null,
+        ?string $legalEntityNr = null,
+        ?string $country = null,
+        ?string $language = null,
+        ?DateTime $created = null,
+        ?string $ownerUuid = null,
+        ?int $organizationId = null,
+        ?string $customerStatus = null,
+        string $taxationMode = TaxationMode::INCLUSIVE,
+        string $taxationType = TaxationType::VAT,
+        ?string $customerType = null,
+        ?DateTimeZone $timeZone = null,
+        ?string $addressLine2 = null,
+        ?string $legalName = null,
+        ?string $legalZipCode = null,
+        ?string $legalCity = null,
+        ?string $legalState = null
+    ) {
+
         $this->uuid = $uuid;
         $this->vat = $vat;
         $this->currency = $currency;
@@ -65,6 +122,7 @@ final class Organization
         $this->legalCity = $legalCity;
         $this->legalState = $legalState;
     }
+
     /**
      * @return string
      */
@@ -72,6 +130,7 @@ final class Organization
     {
         return $this->uuid;
     }
+
     /**
      * @param string $uuid
      *
@@ -80,17 +139,22 @@ final class Organization
     public function setUuid(string $uuid): Organization
     {
         $this->uuid = $uuid;
+
         return $this;
     }
+
     public function vat(): ?Vat
     {
         return $this->vat;
     }
+
     public function setVat(?Vat $vat): Organization
     {
         $this->vat = $vat;
+
         return $this;
     }
+
     /**
      * @return string
      */
@@ -98,6 +162,7 @@ final class Organization
     {
         return $this->currency;
     }
+
     /**
      * @param string $currency
      *
@@ -106,8 +171,10 @@ final class Organization
     public function setCurrency(string $currency): Organization
     {
         $this->currency = $currency;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -115,6 +182,7 @@ final class Organization
     {
         return $this->name;
     }
+
     /**
      * @param string $name
      *
@@ -123,8 +191,10 @@ final class Organization
     public function setName(string $name): Organization
     {
         $this->name = $name;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -132,6 +202,7 @@ final class Organization
     {
         return $this->city;
     }
+
     /**
      * @param string $city
      *
@@ -140,8 +211,10 @@ final class Organization
     public function setCity(string $city): Organization
     {
         $this->city = $city;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -149,6 +222,7 @@ final class Organization
     {
         return $this->zipCode;
     }
+
     /**
      * @param string $zipCode
      *
@@ -157,8 +231,10 @@ final class Organization
     public function setZipCode(string $zipCode): Organization
     {
         $this->zipCode = $zipCode;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -166,6 +242,7 @@ final class Organization
     {
         return $this->address;
     }
+
     /**
      * @param string $address
      *
@@ -174,8 +251,10 @@ final class Organization
     public function setAddress(string $address): Organization
     {
         $this->address = $address;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -183,6 +262,7 @@ final class Organization
     {
         return $this->phoneNumber;
     }
+
     /**
      * @param string $phoneNumber
      *
@@ -191,8 +271,10 @@ final class Organization
     public function setPhoneNumber(string $phoneNumber): Organization
     {
         $this->phoneNumber = $phoneNumber;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -200,6 +282,7 @@ final class Organization
     {
         return $this->contactEmail;
     }
+
     /**
      * @param string $contactEmail
      *
@@ -208,8 +291,10 @@ final class Organization
     public function setContactEmail(string $contactEmail): Organization
     {
         $this->contactEmail = $contactEmail;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -217,6 +302,7 @@ final class Organization
     {
         return $this->receiptEmail;
     }
+
     /**
      * @param string $receiptEmail
      *
@@ -225,8 +311,10 @@ final class Organization
     public function setReceiptEmail(string $receiptEmail): Organization
     {
         $this->receiptEmail = $receiptEmail;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -234,6 +322,7 @@ final class Organization
     {
         return $this->legalEntityType;
     }
+
     /**
      * @param string $legalEntityType
      *
@@ -242,8 +331,10 @@ final class Organization
     public function setLegalEntityType(string $legalEntityType): Organization
     {
         $this->legalEntityType = $legalEntityType;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -251,6 +342,7 @@ final class Organization
     {
         return $this->legalEntityNr;
     }
+
     /**
      * @param string $legalEntityNr
      *
@@ -259,8 +351,10 @@ final class Organization
     public function setLegalEntityNr(string $legalEntityNr): Organization
     {
         $this->legalEntityNr = $legalEntityNr;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -268,6 +362,7 @@ final class Organization
     {
         return $this->country;
     }
+
     /**
      * @param string $country
      *
@@ -276,8 +371,10 @@ final class Organization
     public function setCountry(string $country): Organization
     {
         $this->country = $country;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -285,6 +382,7 @@ final class Organization
     {
         return $this->language;
     }
+
     /**
      * @param string $language
      *
@@ -293,8 +391,10 @@ final class Organization
     public function setLanguage(string $language): Organization
     {
         $this->language = $language;
+
         return $this;
     }
+
     /**
      * @return DateTime|null
      */
@@ -302,6 +402,7 @@ final class Organization
     {
         return $this->created;
     }
+
     /**
      * @param DateTime $created
      *
@@ -310,8 +411,10 @@ final class Organization
     public function setCreated(DateTime $created): Organization
     {
         $this->created = $created;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -319,6 +422,7 @@ final class Organization
     {
         return $this->ownerUuid;
     }
+
     /**
      * @param string $ownerUuid
      *
@@ -327,8 +431,10 @@ final class Organization
     public function setOwnerUuid(string $ownerUuid): Organization
     {
         $this->ownerUuid = $ownerUuid;
+
         return $this;
     }
+
     /**
      * @return int|null
      */
@@ -336,6 +442,7 @@ final class Organization
     {
         return $this->organizationId;
     }
+
     /**
      * @param int $organizationId
      *
@@ -344,8 +451,10 @@ final class Organization
     public function setOrganizationId(int $organizationId): Organization
     {
         $this->organizationId = $organizationId;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -353,6 +462,7 @@ final class Organization
     {
         return $this->customerStatus;
     }
+
     /**
      * @param string $customerStatus
      *
@@ -361,8 +471,10 @@ final class Organization
     public function setCustomerStatus(string $customerStatus): Organization
     {
         $this->customerStatus = $customerStatus;
+
         return $this;
     }
+
     /**
      * One of the TaxationMode values.
      * @return string
@@ -371,6 +483,7 @@ final class Organization
     {
         return $this->taxationMode;
     }
+
     /**
      * One of the TaxationType values.
      * @return string
@@ -379,6 +492,7 @@ final class Organization
     {
         return $this->taxationType;
     }
+
     /**
      * @return string|null
      */
@@ -386,6 +500,7 @@ final class Organization
     {
         return $this->customerType;
     }
+
     /**
      * @param string $customerType
      *
@@ -394,8 +509,10 @@ final class Organization
     public function setCustomerType(string $customerType): Organization
     {
         $this->customerType = $customerType;
+
         return $this;
     }
+
     /**
      * @return DateTimeZone
      */
@@ -403,6 +520,7 @@ final class Organization
     {
         return $this->timeZone;
     }
+
     /**
      * @param DateTimeZone $timeZone
      *
@@ -411,8 +529,10 @@ final class Organization
     public function setTimeZone(DateTimeZone $timeZone): Organization
     {
         $this->timeZone = $timeZone;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -420,6 +540,7 @@ final class Organization
     {
         return $this->addressLine2;
     }
+
     /**
      * @param string|null $addressLine2
      *
@@ -428,8 +549,10 @@ final class Organization
     public function setAddressLine2(?string $addressLine2): Organization
     {
         $this->addressLine2 = $addressLine2;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -437,6 +560,7 @@ final class Organization
     {
         return $this->legalName;
     }
+
     /**
      * @param string|null $legalName
      *
@@ -445,8 +569,10 @@ final class Organization
     public function setLegalName(?string $legalName): Organization
     {
         $this->legalName = $legalName;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -454,6 +580,7 @@ final class Organization
     {
         return $this->legalZipCode;
     }
+
     /**
      * @param string|null $legalZipCode
      *
@@ -462,8 +589,10 @@ final class Organization
     public function setLegalZipCode(?string $legalZipCode): Organization
     {
         $this->legalZipCode = $legalZipCode;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -471,6 +600,7 @@ final class Organization
     {
         return $this->legalCity;
     }
+
     /**
      * @param string|null $legalCity
      *
@@ -479,8 +609,10 @@ final class Organization
     public function setLegalCity(?string $legalCity): Organization
     {
         $this->legalCity = $legalCity;
+
         return $this;
     }
+
     /**
      * @return string|null
      */
@@ -488,6 +620,7 @@ final class Organization
     {
         return $this->legalState;
     }
+
     /**
      * @param string|null $legalState
      *
@@ -496,6 +629,7 @@ final class Organization
     public function setLegalState(?string $legalState): Organization
     {
         $this->legalState = $legalState;
+
         return $this;
     }
 }
