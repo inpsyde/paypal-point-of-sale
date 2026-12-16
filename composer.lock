@@ -447,16 +447,16 @@
         },
         {
             "name": "inpsyde/feature-flags",
-            "version": "2.2.0",
+            "version": "2.2.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:inpsyde/feature-flags.git",
-                "reference": "d517697b82d146a9c6dc5eca0037a725a11ec2bb"
+                "reference": "22f1f3f090e559aab1177337656ce8eef8ed6114"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inpsyde/feature-flags/zipball/d517697b82d146a9c6dc5eca0037a725a11ec2bb",
-                "reference": "d517697b82d146a9c6dc5eca0037a725a11ec2bb",
+                "url": "https://api.github.com/repos/inpsyde/feature-flags/zipball/22f1f3f090e559aab1177337656ce8eef8ed6114",
+                "reference": "22f1f3f090e559aab1177337656ce8eef8ed6114",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -565,10 +565,10 @@
             ],
             "description": "Hooks-based high-level API for gating features behind flags.",
             "support": {
-                "source": "https://github.com/inpsyde/feature-flags/tree/2.2.0",
+                "source": "https://github.com/inpsyde/feature-flags/tree/2.2.1",
                 "issues": "https://github.com/inpsyde/feature-flags/issues"
             },
-            "time": "2026-12-03T15:49:46+00:00"
+            "time": "2026-12-15T11:07:36+00:00"
         },
         {
             "name": "inpsyde/inpsyde-debug",
