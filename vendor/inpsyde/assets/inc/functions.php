@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 // Exit early in case multiple Composer autoloaders try to include this file.
-if (function_exists(__NAMESPACE__ . '\assetSuffix')) {
+if (function_exists(__NAMESPACE__ . '\\assetSuffix')) {
     return;
 }
+
 /**
  * Returns ".min" if SCRIPT_DEBUG is false.
  *
@@ -14,8 +16,11 @@ if (function_exists(__NAMESPACE__ . '\assetSuffix')) {
  */
 function assetSuffix(): string
 {
-    return defined('SCRIPT_DEBUG') && \SCRIPT_DEBUG ? '' : '.min';
+    return defined('SCRIPT_DEBUG') && SCRIPT_DEBUG
+        ? ''
+        : '.min';
 }
+
 /**
  * Adding the assetSuffix() before file extension to the given file.
  *
@@ -28,9 +33,15 @@ function assetSuffix(): string
 function withAssetSuffix(string $file): string
 {
     $suffix = assetSuffix();
-    $extension = '.' . pathinfo($file, \PATHINFO_EXTENSION);
-    return str_replace($extension, $suffix . $extension, $file);
+    $extension = '.' . pathinfo($file, PATHINFO_EXTENSION);
+
+    return str_replace(
+        $extension,
+        $suffix . $extension,
+        $file
+    );
 }
+
 /**
  * Symlinks a folder inside the web-root for Assets, which are outside of the web-root
  * and returns a link to that folder.
@@ -45,25 +56,31 @@ function symlinkedAssetFolder(string $originDir, string $name): ?string
     // we're using realpath here, otherwise the comparison with
     // readlink will not work.
     $originDir = realpath($originDir);
+
     $folderName = '/~inpsyde-assets/';
-    $rootPath = \WP_CONTENT_DIR . $folderName;
-    $rootUrl = \WP_CONTENT_URL . $folderName;
+    $rootPath = WP_CONTENT_DIR . $folderName;
+    $rootUrl = WP_CONTENT_URL . $folderName;
     if (!is_dir($rootPath) && !wp_mkdir_p($rootPath)) {
         return null;
     }
+
     $targetDir = $rootPath . $name;
     $targetUrl = trailingslashit($rootUrl . $name);
+
     if (is_link($targetDir)) {
         if (readlink($targetDir) === $originDir) {
             return $targetUrl;
         }
         unlink($targetDir);
     }
-    if (!function_exists('symlink')) {
+
+    if(!function_exists('symlink')) {
         return null;
     }
+
     if (!symlink($originDir, $targetDir)) {
         return null;
     }
+
     return $targetUrl;
 }

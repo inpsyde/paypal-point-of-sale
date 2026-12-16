@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Http\Message;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\UriInterface;
+
 /**
  * Factory for PSR-7 URI.
  *

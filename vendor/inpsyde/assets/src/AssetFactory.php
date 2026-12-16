@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Exception\InvalidArgumentException;
 use Syde\Vendor\Zettle\Inpsyde\Assets\Loader\ArrayLoader;
 use Syde\Vendor\Zettle\Inpsyde\Assets\Loader\PhpFileLoader;
+
 /**
  * Class AssetFactory
  *
@@ -37,7 +39,16 @@ use Syde\Vendor\Zettle\Inpsyde\Assets\Loader\PhpFileLoader;
  */
 final class AssetFactory
 {
-    public const PROPERTIES_TO_METHOD = ['filePath' => 'withFilePath', 'version' => 'withVersion', 'location' => 'forLocation', 'enqueue' => 'canEnqueue', 'handler' => 'useHandler', 'condition' => 'withCondition', 'attributes' => 'withAttributes'];
+    public const PROPERTIES_TO_METHOD = [
+        'filePath' => 'withFilePath',
+        'version' => 'withVersion',
+        'location' => 'forLocation',
+        'enqueue' => 'canEnqueue',
+        'handler' => 'useHandler',
+        'condition' => 'withCondition',
+        'attributes' => 'withAttributes',
+    ];
+
     /**
      * @param AssetConfig&AssetExtensionConfig $config
      *
@@ -51,19 +62,35 @@ final class AssetFactory
     public static function create(array $config): Asset
     {
         $config = self::validateConfig($config);
+
         $location = $config['location'] ?? Asset::FRONTEND;
         $handle = $config['handle'];
         $url = $config['url'];
+
         $class = (string) $config['type'];
         if (!class_exists($class)) {
-            throw new Exception\InvalidArgumentException(sprintf('The given class "%s" does not exists.', esc_html($class)));
+            throw new Exception\InvalidArgumentException(
+                sprintf(
+                    'The given class "%s" does not exists.',
+                    esc_html($class)
+                )
+            );
         }
+
         $asset = new $class($handle, $url, $location);
         if (!$asset instanceof Asset) {
-            throw new Exception\InvalidArgumentException(sprintf('The given class "%s" is not implementing %s', esc_html($class), Asset::class));
+            throw new Exception\InvalidArgumentException(
+                sprintf(
+                    'The given class "%s" is not implementing %s',
+                    esc_html($class),
+                    Asset::class
+                )
+            );
         }
+
         return self::configureAsset($asset, $config);
     }
+
     /**
      * @param Asset $asset
      * @param AssetExtensionConfig $config
@@ -77,29 +104,41 @@ final class AssetFactory
             foreach ($localize as $objectName => $data) {
                 $asset->withLocalize((string) $objectName, $data);
             }
+
             if (isset($config['translation']) && isset($config['translation']['domain'])) {
                 /** @var array{domain:string, path:?string} $translations */
                 $translations = $config['translation'];
-                $asset->withTranslation((string) $translations['domain'], $translations['path'] ?? null);
+                $asset->withTranslation(
+                    (string) $translations['domain'],
+                    $translations['path'] ?? null
+                );
             }
-            $inFooter = $config['inFooter'] ?? \true;
-            $inFooter ? $asset->isInFooter() : $asset->isInHeader();
+
+            $inFooter = $config['inFooter'] ?? true;
+            $inFooter
+                ? $asset->isInFooter()
+                : $asset->isInHeader();
+
             if (!empty($config['inline']['before']) && is_array($config['inline']['before'])) {
                 foreach ($config['inline']['before'] as $script) {
                     $asset->prependInlineScript((string) $script);
                 }
             }
+
             if (!empty($config['inline']['after']) && is_array($config['inline']['after'])) {
                 foreach ($config['inline']['after'] as $script) {
                     $asset->appendInlineScript((string) $script);
                 }
             }
         }
+
         $propertiesToMethod = self::PROPERTIES_TO_METHOD;
+
         if ($asset instanceof Style) {
             $propertiesToMethod['media'] = 'forMedia';
             $propertiesToMethod['inlineStyles'] = 'withInlineStyles';
         }
+
         foreach ($propertiesToMethod as $key => $methodName) {
             if (!isset($config[$key])) {
                 continue;
@@ -109,14 +148,17 @@ final class AssetFactory
             }
             $asset->{$methodName}($config[$key]);
         }
+
         $dependencies = $config['dependencies'] ?? null;
         if (is_array($dependencies)) {
             $asset->withDependencies(...$dependencies);
         } elseif (is_scalar($dependencies)) {
             $asset->withDependencies((string) $dependencies);
         }
+
         return $asset;
     }
+
     /**
      * @param AssetConfig $config
      *
@@ -130,20 +172,33 @@ final class AssetFactory
         $config = self::normalizeVersionConfig($config);
         $config = self::normalizeTranslationConfig($config);
         $config = self::normalizeLocalizeConfig($config);
+
         return $config;
     }
+
     /**
      * @param AssetConfig $config
      */
     private static function ensureRequiredConfigFields(array $config): void
     {
-        $requiredFields = ['type', 'url', 'handle'];
+        $requiredFields = [
+            'type',
+            'url',
+            'handle',
+        ];
+
         foreach ($requiredFields as $key) {
             if (!isset($config[$key])) {
-                throw new Exception\MissingArgumentException(sprintf('The given config <code>%s</code> is missing.', esc_html($key)));
+                throw new Exception\MissingArgumentException(
+                    sprintf(
+                        'The given config <code>%s</code> is missing.',
+                        esc_html($key)
+                    )
+                );
             }
         }
     }
+
     /**
      * @param AssetConfig $config
      *
@@ -156,8 +211,10 @@ final class AssetFactory
         if (isset($config['version'])) {
             $config['version'] = (string) $config['version'];
         }
+
         return $config;
     }
+
     /**
      * @param AssetConfig $config
      *
@@ -168,22 +225,36 @@ final class AssetFactory
         if (!isset($config['translation'])) {
             return $config;
         }
+
         if (is_string($config['translation'])) {
             // backward compatibility
-            $config['translation'] = ['domain' => $config['translation'], 'path' => null];
+            $config['translation'] = [
+                'domain' => $config['translation'],
+                'path' => null,
+            ];
+
             return $config;
         }
+
         if (!is_array($config['translation'])) {
-            throw new InvalidArgumentException("Config key <code>translation</code> must be of type string or array");
+            throw new InvalidArgumentException(
+                "Config key <code>translation</code> must be of type string or array"
+            );
         }
+
         if (!isset($config['translation']['domain'])) {
-            throw new Exception\MissingArgumentException('Config key <code>translation[domain]</code> is missing.');
+            throw new Exception\MissingArgumentException(
+                'Config key <code>translation[domain]</code> is missing.'
+            );
         }
+
         if (!isset($config['translation']['path'])) {
             $config['translation']['path'] = null;
         }
+
         return $config;
     }
+
     /**
      * @param AssetConfig $config
      *
@@ -193,16 +264,21 @@ final class AssetFactory
     {
         if (!isset($config['localize'])) {
             $config['localize'] = [];
+
             return $config;
         }
         if (is_callable($config['localize'])) {
             $config['localize'] = $config['localize']();
         }
         if (!is_array($config['localize'])) {
-            throw new InvalidArgumentException('Config key <code>localize</code> must evaluate as an array');
+            throw new InvalidArgumentException(
+                'Config key <code>localize</code> must evaluate as an array'
+            );
         }
+
         return $config;
     }
+
     /**
      * @param string $file
      *
@@ -215,8 +291,10 @@ final class AssetFactory
     public static function createFromFile(string $file): array
     {
         $loader = new PhpFileLoader();
+
         return $loader->load($file);
     }
+
     /**
      * @param array<mixed> $data
      *
@@ -228,6 +306,7 @@ final class AssetFactory
     public static function createFromArray(array $data): array
     {
         $loader = new ArrayLoader();
+
         return $loader->load($data);
     }
 }

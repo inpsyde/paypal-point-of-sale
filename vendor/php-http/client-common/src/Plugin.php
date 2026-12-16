@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Http\Client\Common;
 
 use Syde\Vendor\Zettle\Http\Promise\Promise;
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
+
 /**
  * A plugin is a middleware to transform the request and/or the response.
  *

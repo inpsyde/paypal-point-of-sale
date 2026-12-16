@@ -36,7 +36,7 @@ class SharedLinksRepairedNotice implements NoticeInterface
     public function accepts(string $currentState): bool
     {
         if ($currentState !== OnboardingState::ONBOARDING_COMPLETED || !$this->canManage) {
-            return \false;
+            return false;
         }
         return $this->pendingRelinkedCount() > 0;
     }

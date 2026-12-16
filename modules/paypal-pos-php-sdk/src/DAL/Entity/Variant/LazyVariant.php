@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Price\Price;
@@ -9,19 +10,30 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\LocalIdProvider;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\RemoteIdProvider;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Uuid\Uuid;
+
 class LazyVariant implements VariantInterface, StockQuantityAwareInterface, PriceAwareInterface
 {
     use VariantGetterDecoratorTrait;
+
     private int $localId;
+
     private VariantTransferInterface&StockQuantityAwareInterface $base;
+
     private MapRecordCreator&RemoteIdProvider&LocalIdProvider $recordCreator;
-    private bool $persisted = \false;
-    public function __construct(int $localId, VariantTransferInterface&StockQuantityAwareInterface $base, MapRecordCreator&RemoteIdProvider&LocalIdProvider $recordCreator)
-    {
+
+    private bool $persisted = false;
+
+    public function __construct(
+        int $localId,
+        VariantTransferInterface&StockQuantityAwareInterface $base,
+        MapRecordCreator&RemoteIdProvider&LocalIdProvider $recordCreator
+    ) {
+
         $this->localId = $localId;
         $this->base = $base;
         $this->recordCreator = $recordCreator;
     }
+
     public function uuid(): string
     {
         if ($this->persisted) {
@@ -41,9 +53,12 @@ class LazyVariant implements VariantInterface, StockQuantityAwareInterface, Pric
             }
             $this->recordCreator->createRecord($this->localId, $this->base->uuid());
         }
-        $this->persisted = \true;
+
+        $this->persisted = true;
+
         return $this->base->uuid();
     }
+
     /**
      * Links this variant to a variant of an existing PayPal POS product that is reused: the UUID
      * from the post ID first, else the base UUID, skipping a UUID that another local ID is linked to.
@@ -56,38 +71,47 @@ class LazyVariant implements VariantInterface, StockQuantityAwareInterface, Pric
         if ($this->persisted || $this->hasRemoteId()) {
             return;
         }
+
         foreach ([(string) Uuid::fromPostId($this->localId), $this->base->uuid()] as $uuid) {
-            $isRemoteVariant = in_array($uuid, $remoteVariantUuids, \true);
+            $isRemoteVariant = in_array($uuid, $remoteVariantUuids, true);
             if (!$isRemoteVariant || $this->recordCreator->isLinkedToAnotherLocalId($uuid, $this->localId)) {
                 continue;
             }
+
             $this->base->setUuid($uuid);
             $this->recordCreator->createRecord($this->localId, $uuid);
-            $this->persisted = \true;
+            $this->persisted = true;
+
             return;
         }
     }
+
     public function defaultQuantity(): int
     {
         return $this->base->defaultQuantity();
     }
+
     public function setDefaultQuantity(int $defaultQuantity): void
     {
         $this->base->setDefaultQuantity($defaultQuantity);
     }
+
     public function setPrice(?Price $price): void
     {
         $this->base->setPrice($price);
     }
+
     private function hasRemoteId(): bool
     {
         try {
             $this->recordCreator->remoteId($this->localId);
-            return \true;
+
+            return true;
         } catch (IdNotFoundException $exception) {
-            return \false;
+            return false;
         }
     }
+
     protected function baseVariant(): VariantInterface
     {
         return $this->base;

@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase;
 
 final class PurchaseCollection
@@ -9,6 +10,7 @@ final class PurchaseCollection
      * @var Purchase[]
      */
     private array $collection = [];
+
     /**
      * PurchaseCollection constructor.
      *
@@ -22,6 +24,7 @@ final class PurchaseCollection
             }
         }
     }
+
     /**
      * @param Purchase $purchase
      *
@@ -30,8 +33,10 @@ final class PurchaseCollection
     public function add(Purchase $purchase): self
     {
         $this->collection[(string) $purchase->uuid()] = $purchase;
+
         return $this;
     }
+
     /**
      * @param Purchase $purchase
      *
@@ -40,8 +45,10 @@ final class PurchaseCollection
     public function remove(Purchase $purchase): self
     {
         unset($this->collection[(string) $purchase->uuid()]);
+
         return $this;
     }
+
     /**
      * @param string $uuid
      *
@@ -51,6 +58,7 @@ final class PurchaseCollection
     {
         return $this->collection[(string) $uuid];
     }
+
     /**
      * @return Purchase[]
      */
@@ -58,12 +66,14 @@ final class PurchaseCollection
     {
         return $this->collection;
     }
+
     /**
      * @return PurchaseCollection
      */
     public function reset(): self
     {
         $this->collection = [];
+
         return $this;
     }
 }
