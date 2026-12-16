@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Inventory;
 
 /**
@@ -11,18 +12,30 @@ namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Inventory
 class Transaction
 {
     private string $productUuid;
+
     private string $variantUuid;
+
     private string $fromLocationUuid;
+
     private string $toLocationUuid;
+
     private int $change;
-    public function __construct(string $productUuid, string $variantUuid, string $fromLocationUuid, string $toLocationUuid, int $change)
-    {
+
+    public function __construct(
+        string $productUuid,
+        string $variantUuid,
+        string $fromLocationUuid,
+        string $toLocationUuid,
+        int $change
+    ) {
+
         $this->productUuid = $productUuid;
         $this->variantUuid = $variantUuid;
         $this->fromLocationUuid = $fromLocationUuid;
         $this->toLocationUuid = $toLocationUuid;
         $this->change = $change;
     }
+
     /**
      * @return string
      */
@@ -30,6 +43,7 @@ class Transaction
     {
         return $this->productUuid;
     }
+
     /**
      * @param string $productUuid
      */
@@ -37,6 +51,7 @@ class Transaction
     {
         $this->productUuid = $productUuid;
     }
+
     /**
      * @return string
      */
@@ -44,6 +59,7 @@ class Transaction
     {
         return $this->variantUuid;
     }
+
     /**
      * @param string $variantUuid
      */
@@ -51,6 +67,7 @@ class Transaction
     {
         $this->variantUuid = $variantUuid;
     }
+
     /**
      * @return string
      */
@@ -58,6 +75,7 @@ class Transaction
     {
         return $this->fromLocationUuid;
     }
+
     /**
      * @param string $fromLocationUuid
      */
@@ -65,6 +83,7 @@ class Transaction
     {
         $this->fromLocationUuid = $fromLocationUuid;
     }
+
     /**
      * @return string
      */
@@ -72,6 +91,7 @@ class Transaction
     {
         return $this->toLocationUuid;
     }
+
     /**
      * @param string $toLocationUuid
      */
@@ -79,6 +99,7 @@ class Transaction
     {
         $this->toLocationUuid = $toLocationUuid;
     }
+
     /**
      * @return int
      */
@@ -86,6 +107,7 @@ class Transaction
     {
         return $this->change;
     }
+
     /**
      * @param int $change
      */

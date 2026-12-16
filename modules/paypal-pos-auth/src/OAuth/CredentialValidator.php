@@ -1,26 +1,37 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\OAuth;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestFactoryInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\AuthenticatedClientFactory;
 use Throwable;
+
 class CredentialValidator
 {
     public const ENDPOINT = 'https://oauth.izettle.com/users/me';
+
     private AuthenticatedClientFactory $clientFactory;
+
     private RequestFactoryInterface $requestFactory;
-    public function __construct(AuthenticatedClientFactory $clientFactory, RequestFactoryInterface $requestFactory)
-    {
+
+    public function __construct(
+        AuthenticatedClientFactory $clientFactory,
+        RequestFactoryInterface $requestFactory
+    ) {
+
         $this->clientFactory = $clientFactory;
         $this->requestFactory = $requestFactory;
     }
+
     public function validateApiToken(string $token): bool
     {
         try {
-            $this->clientFactory->withApiToken($token)->sendRequest($this->requestFactory->createRequest('GET', self::ENDPOINT));
-            return \true;
+            $this->clientFactory->withApiToken($token)
+                ->sendRequest($this->requestFactory->createRequest('GET', self::ENDPOINT));
+
+            return true;
         } catch (Throwable $exception) {
             /**
              * Any kind of error here means the request did not succeed.
@@ -28,7 +39,7 @@ class CredentialValidator
              * it also means we have _some_ problem with creating authenticated requests, so
              * it would be unwise to signal success here for other error scenarios.
              */
-            return \false;
+            return false;
         }
     }
 }

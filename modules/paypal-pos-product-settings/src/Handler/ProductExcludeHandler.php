@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings\Handler;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\JobRepository;
@@ -11,15 +12,20 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\DeleteProductJob;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\ExportProductJob;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\SetInventoryTrackingJob;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\UnlinkProductJob;
+
 class ProductExcludeHandler
 {
     private ProductRepositoryInterface $repository;
+
     private TermManager $termManager;
+
     /**
      * @var callable
      */
     private $createJob;
+
     private JobRepository $jobRepository;
+
     /**
      * ProductExcludeHandler constructor.
      *
@@ -28,13 +34,19 @@ class ProductExcludeHandler
      * @param JobRepository $jobRepository
      * @param callable $createJob
      */
-    public function __construct(ProductRepositoryInterface $repository, TermManager $termManager, JobRepository $jobRepository, callable $createJob)
-    {
+    public function __construct(
+        ProductRepositoryInterface $repository,
+        TermManager $termManager,
+        JobRepository $jobRepository,
+        callable $createJob
+    ) {
+
         $this->repository = $repository;
         $this->termManager = $termManager;
         $this->jobRepository = $jobRepository;
         $this->createJob = $createJob;
     }
+
     /**
      * Check if a Product is valid and doesn't have the zettle_exclude term related
      *
@@ -47,13 +59,16 @@ class ProductExcludeHandler
     public function isIncludable(int $objectId, string $taxonomy, int ...$termIds): bool
     {
         if (!$this->acceptsProduct($objectId)) {
-            return \false;
+            return false;
         }
+
         if (!$this->hasTerm($taxonomy, ...$termIds)) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * Check if the Product is valid and has the zettle_excluded term related
      *
@@ -66,13 +81,16 @@ class ProductExcludeHandler
     public function isExcludable(int $objectId, string $taxonomy, int ...$termIds): bool
     {
         if (!$this->acceptsProduct($objectId)) {
-            return \false;
+            return false;
         }
+
         if ($this->hasTerm($taxonomy, ...$termIds)) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * @param int $objectId
      *
@@ -81,14 +99,18 @@ class ProductExcludeHandler
     public function acceptsProduct(int $objectId): bool
     {
         $product = $this->repository->findById($objectId);
+
         if ($product === null) {
-            return \false;
+            return false;
         }
+
         if ($product->is_type(ProductType::VARIATION)) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * Handle a Product that will be excluded - term was added
      *
@@ -97,17 +119,42 @@ class ProductExcludeHandler
     public function excludeProduct(int $productId): void
     {
         $product = $this->repository->findById($productId);
+
         if ($product === null) {
             return;
         }
+
         $jobs = [];
+
         if ($product->managing_stock()) {
-            $jobs[] = ($this->createJob)(SetInventoryTrackingJob::TYPE, ['productId' => $productId, 'state' => \false]);
+            $jobs[] = ($this->createJob)(
+                SetInventoryTrackingJob::TYPE,
+                [
+                    'productId' => $productId,
+                    'state' => false,
+                ]
+            );
         }
-        $jobs[] = ($this->createJob)(DeleteProductJob::TYPE, ['productId' => $productId]);
-        $jobs[] = ($this->createJob)(UnlinkProductJob::TYPE, ['localId' => $productId]);
-        $this->jobRepository->add(...$jobs);
+
+        $jobs[] = ($this->createJob)(
+            DeleteProductJob::TYPE,
+            [
+                'productId' => $productId,
+            ]
+        );
+
+        $jobs[] = ($this->createJob)(
+            UnlinkProductJob::TYPE,
+            [
+                'localId' => $productId,
+            ]
+        );
+
+        $this->jobRepository->add(
+            ...$jobs
+        );
     }
+
     /**
      * Handle a Product that will be included - term was removed
      *
@@ -116,11 +163,21 @@ class ProductExcludeHandler
     public function includeProduct(int $productId): void
     {
         $product = $this->repository->findById($productId);
+
         if ($product === null) {
             return;
         }
-        $this->jobRepository->add(($this->createJob)(ExportProductJob::TYPE, ['productId' => $productId]));
+
+        $this->jobRepository->add(
+            ($this->createJob)(
+                ExportProductJob::TYPE,
+                [
+                    'productId' => $productId,
+                ]
+            )
+        );
     }
+
     /**
      * @param string $taxonomy
      * @param int ...$termIds
@@ -129,12 +186,14 @@ class ProductExcludeHandler
      */
     protected function hasTerm(string $taxonomy, int ...$termIds): bool
     {
-        if (!in_array($this->termManager->id(), $termIds, \true)) {
-            return \false;
+        if (!in_array($this->termManager->id(), $termIds, true)) {
+            return false;
         }
+
         if ($taxonomy !== $this->termManager->taxonomy()) {
-            return \false;
+            return false;
         }
-        return \true;
+
+        return true;
     }
 }
