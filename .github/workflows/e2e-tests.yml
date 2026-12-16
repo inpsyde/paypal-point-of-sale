@@ -6,6 +6,9 @@ name: E2E Tests
 # Push instead of pull_request: the reusable build-and-distribute workflow checks out
 # github.ref_name, which on pull_request is the merge ref (e.g. "19/merge") and fails.
 # It also keeps CI from running on pull requests from outside the organization.
+# A new push to a branch cancels that branch's older run: only the latest commit
+# is tested. Runs from different branches run in parallel, except on Kinsta
+# (see the e2e-kinsta job).
 concurrency:
   group: e2e-tests-${{ github.ref }}
   cancel-in-progress: true
@@ -61,14 +64,6 @@ jobs:
   smoke:
     name: Smoke Tests
     needs: build
-    # Every test job connects to the same PayPal POS account, and the Kinsta job
-    # resets the shared Kinsta tst site. Runs from different branches would break
-    # each other, so all test jobs share one queue across branches. GitHub keeps
-    # one running and one pending job per group and cancels the older pending job
-    # when a newer one queues.
-    concurrency:
-      group: paypal-pos-e2e
-      cancel-in-progress: false
     if: github.event_name == 'push'
     uses: inpsyde/reusable-workflows/.github/workflows/test-playwright.yml@main
     with:
@@ -99,9 +94,6 @@ jobs:
   e2e:
     name: Run Playwright E2E Tests
     needs: build
-    concurrency:  # Same PayPal POS account, see the smoke job.
-      group: paypal-pos-e2e
-      cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' && inputs.TARGET != 'kinsta'
     uses: inpsyde/reusable-workflows/.github/workflows/test-playwright.yml@main
     with:
@@ -133,8 +125,13 @@ jobs:
   e2e-kinsta:
     name: Run Playwright E2E Tests (Kinsta tst)
     needs: build
-    concurrency:  # Same PayPal POS account and Kinsta site, see the smoke job.
-      group: paypal-pos-e2e
+    # Every run reinstalls the one shared Kinsta tst site, so two runs at once
+    # would break each other. Runs from all branches go through this group one at
+    # a time: a new run waits for the running one. GitHub keeps one waiting run
+    # per group, so if a third is started meanwhile, the older waiting run is
+    # canceled. This job only runs when started by hand, so that is rare.
+    concurrency:
+      group: kinsta-tst
       cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' && inputs.TARGET == 'kinsta'
     runs-on: ubuntu-latest
