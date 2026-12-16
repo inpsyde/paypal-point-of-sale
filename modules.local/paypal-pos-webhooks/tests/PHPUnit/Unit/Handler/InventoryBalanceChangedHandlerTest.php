@@ -7,6 +7,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Location\Location;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Location\Type\LocationType;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\ZettlePayload;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToManyMapInterface;
 use Syde\PayPal\PointOfSale\Webhooks\EventName;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\InventoryBalanceChangedHandler;
@@ -193,6 +194,46 @@ class InventoryBalanceChangedHandlerTest extends BrainMonkeyWpTestCase
             ],
             $changes
         );
+    }
+
+    /**
+     * GIVEN a stock change for a PayPal POS variant that several WooCommerce products are linked to
+     * WHEN the webhook is handled
+     * THEN no WooCommerce stock is changed
+     */
+    public function testHandleSkipsVariantLinkedToSeveralProducts(): void
+    {
+        $this->variantIdMap->allows('localId')->with('shared')->andThrow(new AmbiguousIdException('shared'));
+        $this->inventoryBalanceChanged->shouldNotReceive('execute');
+
+        $this->sut->handle(
+            $this->payload([$this->balance('shared', '10')], [$this->balance('shared', '12')])
+        );
+
+        $this->addToAssertionCount(1);
+    }
+
+    /**
+     * GIVEN a webhook with one ambiguous variant and one uniquely linked variant
+     * WHEN the webhook is handled
+     * THEN only the uniquely linked variant gets its stock changed
+     */
+    public function testHandleStillUpdatesUniqueVariantNextToAmbiguousOne(): void
+    {
+        $this->variantIdMap->allows('localId')->with('shared')->andThrow(new AmbiguousIdException('shared'));
+        $this->variantIdMap->allows('localId')->with('unique')->andReturn(200);
+
+        $changes = [];
+        $this->captureExecutedChanges($changes, 1);
+
+        $this->sut->handle(
+            $this->payload(
+                [$this->balance('shared', '10'), $this->balance('unique', '5')],
+                [$this->balance('shared', '12'), $this->balance('unique', '3')]
+            )
+        );
+
+        self::assertSame([200 => -2], $changes);
     }
 
     /**
