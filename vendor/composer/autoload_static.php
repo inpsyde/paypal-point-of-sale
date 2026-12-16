@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit746f737597c5c5990e120ee82453d95b
+class ComposerStaticInit7551537f28674dbd83da74f3e19aabb4
 {
     public static $files = array (
         '9c67151ae59aff4788964ce8eb2a0f43' => __DIR__ . '/..' . '/clue/stream-filter/src/functions_include.php',
@@ -865,6 +865,7 @@ class ComposerStaticInit746f737597c5c5990e120ee82453d95b
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\GlobalConnectionFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/GlobalConnectionFailedNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\IntegrationConnectionFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/IntegrationConnectionFailedNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\SharedLinksRepairedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/SharedLinksRepairedNotice.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\WebhookRegisteredElsewhereNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/WebhookRegisteredElsewhereNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\WebhookRegistrationFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/WebhookRegistrationFailedNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\NoticeDelegator' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/NoticeDelegator.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\NoticeInterface' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/NoticeInterface.php',
@@ -1271,6 +1272,7 @@ class ComposerStaticInit746f737597c5c5990e120ee82453d95b
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\InventoryBalanceChangedJob' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Job/InventoryBalanceChangedJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\WebhookRegistrationJob' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Job/WebhookRegistrationJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\Endpoint' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/Endpoint.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\RejectedWebhookLogger' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/RejectedWebhookLogger.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\SignatureVerifier' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/SignatureVerifier.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\Verifier' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/Verifier.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\WebhookListenerEndpoint' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/WebhookListenerEndpoint.php',
@@ -1324,9 +1326,9 @@ class ComposerStaticInit746f737597c5c5990e120ee82453d95b
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit746f737597c5c5990e120ee82453d95b::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit746f737597c5c5990e120ee82453d95b::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit746f737597c5c5990e120ee82453d95b::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit7551537f28674dbd83da74f3e19aabb4::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit7551537f28674dbd83da74f3e19aabb4::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit7551537f28674dbd83da74f3e19aabb4::$classMap;
 
         }, null, ClassLoader::class);
     }

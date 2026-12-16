@@ -9,6 +9,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Notices\Notice\Admin\CompleteOnbo
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Notices\Notice\Admin\GlobalConnectionFailedNotice;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Notices\Notice\Admin\IntegrationConnectionFailedNotice;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Notices\Notice\Admin\SharedLinksRepairedNotice;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Notices\Notice\Admin\WebhookRegisteredElsewhereNotice;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Notices\Notice\Admin\WebhookRegistrationFailedNotice;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Notices\Notice\NoticeDelegator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Notices\Notice\NoticeInterface;
@@ -52,7 +53,17 @@ return [
         C $container
     ): NoticeInterface {
         return new WebhookRegistrationFailedNotice(
-            $container->get('paypal-pos.webhook.signing-key') !== ''
+            $container->get('paypal-pos.webhook.signing-key') !== '',
+            $container->get('paypal-pos.webhook.is-registration-pending')
+        );
+    },
+    'paypal-pos.notices.notification.notice.error.webhook-registered-elsewhere' => static function (
+        C $container
+    ): NoticeInterface {
+        return new WebhookRegisteredElsewhereNotice(
+            $container->get('paypal-pos.webhook.registered-elsewhere'),
+            $container->get('paypal-pos.webhook.is-registration-pending'),
+            $container->get('paypal-pos.webhook.listener.url')
         );
     },
     'paypal-pos.notices.shared-link-repairs.acknowledged-count' => static function (C $container): int {
@@ -97,6 +108,7 @@ return [
             $container->get('paypal-pos.notices.notification.notice.error.global.auth-failed'),
             $container->get('paypal-pos.notices.notification.notice.error.integration.auth-failed'),
             $container->get('paypal-pos.notices.notification.notice.error.webhook-registration-failed'),
+            $container->get('paypal-pos.notices.notification.notice.error.webhook-registered-elsewhere'),
             $container->get('paypal-pos.notices.notification.notice.warning.shared-links-repaired'),
         ];
     },

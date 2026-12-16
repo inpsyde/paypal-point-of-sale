@@ -52,7 +52,7 @@
         "inpsyde\/inpsyde-queue": "*",
         "inpsyde\/inpsyde-state-machine": "*",
         "inpsyde\/inpsyde-woocommerce-lifecycle-events": "*",
-        "inpsyde\/metabox-orchestra": "^0.4.3",
+        "inpsyde\/metabox-orchestra": "^0.5.0",
         "inpsyde\/wc-product-contracts": "*",
         "inpsyde\/wc-status-report": "*",
         "inpsyde\/paypal-pos-assets": "*",
@@ -71,7 +71,7 @@
         "oomphinc\/composer-installers-extender": "^2.0",
         "psr\/container": "^1.1 || ^2.0",
         "psr\/event-dispatcher": "^1.0",
-        "sniccowp\/php-scoper-wordpress-excludes": "^6.8"
+        "sniccowp\/php-scoper-wordpress-excludes": "^7.1"
     },
     "require-dev": {
         "brain\/monkey": "^2.0",
@@ -144,5 +144,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+composer-platform-php.2830ad2"
+    "version": "2.0.1+composer-platform-php.1ebb8de"
 }

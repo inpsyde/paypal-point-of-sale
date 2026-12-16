@@ -8,16 +8,28 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\OnboardingState;
 class WebhookRegistrationFailedNotice implements NoticeInterface
 {
     private bool $isWebhookRegistered;
-    public function __construct(bool $isWebhookRegistered)
+    /**
+     * @var callable(): bool
+     */
+    private $isRegistrationPending;
+    /**
+     * @param callable(): bool $isRegistrationPending
+     */
+    public function __construct(bool $isWebhookRegistered, callable $isRegistrationPending)
     {
         $this->isWebhookRegistered = $isWebhookRegistered;
+        $this->isRegistrationPending = $isRegistrationPending;
     }
     public function accepts(string $currentState): bool
     {
         if ($currentState !== OnboardingState::ONBOARDING_COMPLETED) {
             return false;
         }
-        return !$this->isWebhookRegistered;
+        if ($this->isWebhookRegistered) {
+            return false;
+        }
+        // A queued registration may still succeed, so show this notice only after it has run.
+        return !($this->isRegistrationPending)();
     }
     public function render(): string
     {
