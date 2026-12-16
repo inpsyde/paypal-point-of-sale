@@ -12,6 +12,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\Map\InMemoryMap;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use function Brain\Monkey\Functions\when;
 
 class AuthenticatedRestRequestTestCase extends ModuleContainerAwareTestCase
 {
@@ -93,5 +94,8 @@ class AuthenticatedRestRequestTestCase extends ModuleContainerAwareTestCase
         );
 
         parent::setUp();
+
+        when('get_transient')->justReturn(false);
+        when('set_transient')->justReturn(true);
     }
 }

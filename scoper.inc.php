@@ -63,6 +63,11 @@ return [
     ], // list<string>
     'exclude-namespaces' => [
         'Composer',
+        // vendor/composer/installed.json names the composer-installers-extender plugin class
+        // as OomphInc\ComposerInstallersExtender\Plugin. If php-scoper prefixes that namespace,
+        // Composer cannot load the plugin, and dump-autoload then drops every inpsyde-module
+        // package from the autoloader.
+        'OomphInc',
         'Automattic',
         '^WooCommerce',
         'Symfony\Polyfill\Uuid'
