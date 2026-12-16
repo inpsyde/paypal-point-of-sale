@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Validator;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Presentation\Presentation;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\Presentation\InvalidHexColorException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\Presentation\ShortHexColorException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidatorException;
+
 /**
  * Class PresentationValidator
  *
@@ -18,17 +20,23 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidatorExcepti
 class PresentationValidator implements ValidatorInterface
 {
     public const HEX_COLOR_LENGTH = 6;
+
     public function accepts(mixed $entity): bool
     {
-        return $entity instanceof Presentation && ($entity->textColor() !== null && $entity->backgroundColor() !== null);
+        return $entity instanceof Presentation
+            && ($entity->textColor() !== null && $entity->backgroundColor() !== null);
     }
+
     public function validate(mixed $entity): bool
     {
         assert($entity instanceof Presentation);
+
         $this->assertValidLongHexValue((string) $entity->backgroundColor());
         $this->assertValidLongHexValue((string) $entity->textColor());
-        return \true;
+
+        return true;
     }
+
     /**
      * @param string $string
      *
@@ -37,9 +45,11 @@ class PresentationValidator implements ValidatorInterface
     private function assertValidLongHexValue(string $string): void
     {
         $color = ltrim($string, '#');
+
         if (function_exists('ctype_xdigit') && !ctype_xdigit($color)) {
             throw new InvalidHexColorException(esc_html($color));
         }
+
         if (strlen($color) < self::HEX_COLOR_LENGTH) {
             throw new ShortHexColorException(esc_html($color), 'Presentation');
         }

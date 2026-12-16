@@ -4,6 +4,7 @@ namespace Syde\Vendor\Zettle\Http\Message\Authentication;
 
 use Syde\Vendor\Zettle\Http\Message\Authentication;
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
+
 /**
  * Authenticate a PSR-7 Request using Basic Auth based on credentials in the URI.
  *
@@ -17,23 +18,28 @@ final class AutoBasicAuth implements Authentication
      * @var bool
      */
     private $shouldRemoveUserInfo;
+
     /**
      * @param bool|true $shouldRremoveUserInfo
      */
-    public function __construct($shouldRremoveUserInfo = \true)
+    public function __construct($shouldRremoveUserInfo = true)
     {
         $this->shouldRemoveUserInfo = (bool) $shouldRremoveUserInfo;
     }
+
     public function authenticate(RequestInterface $request)
     {
         $uri = $request->getUri();
         $userInfo = $uri->getUserInfo();
+
         if (!empty($userInfo)) {
             if ($this->shouldRemoveUserInfo) {
                 $request = $request->withUri($uri->withUserInfo(''));
             }
+
             $request = $request->withHeader('Authorization', sprintf('Basic %s', base64_encode($userInfo)));
         }
+
         return $request;
     }
 }

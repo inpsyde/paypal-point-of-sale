@@ -5,7 +5,12 @@ namespace Composer\Installers;
 class WinterInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('module' => 'modules/{$name}/', 'plugin' => 'plugins/{$vendor}/{$name}/', 'theme' => 'themes/{$name}/');
+    protected $locations = array(
+        'module'    => 'modules/{$name}/',
+        'plugin'    => 'plugins/{$vendor}/{$name}/',
+        'theme'     => 'themes/{$name}/'
+    );
+
     /**
      * Format package name.
      *
@@ -18,14 +23,18 @@ class WinterInstaller extends \Composer\Installers\BaseInstaller
         if ($vars['type'] === 'winter-module') {
             return $this->inflectModuleVars($vars);
         }
+        
         if ($vars['type'] === 'winter-plugin') {
             return $this->inflectPluginVars($vars);
         }
+
         if ($vars['type'] === 'winter-theme') {
             return $this->inflectThemeVars($vars);
         }
+
         return $vars;
     }
+    
     /**
      * @param array<string, string> $vars
      * @return array<string, string>
@@ -33,8 +42,10 @@ class WinterInstaller extends \Composer\Installers\BaseInstaller
     protected function inflectModuleVars(array $vars): array
     {
         $vars['name'] = $this->pregReplace('/^wn-|-module$/', '', $vars['name']);
+
         return $vars;
     }
+
     /**
      * @param array<string, string> $vars
      * @return array<string, string>
@@ -43,8 +54,10 @@ class WinterInstaller extends \Composer\Installers\BaseInstaller
     {
         $vars['name'] = $this->pregReplace('/^wn-|-plugin$/', '', $vars['name']);
         $vars['vendor'] = $this->pregReplace('/[^a-z0-9_]/i', '', $vars['vendor']);
+
         return $vars;
     }
+
     /**
      * @param array<string, string> $vars
      * @return array<string, string>
@@ -52,6 +65,7 @@ class WinterInstaller extends \Composer\Installers\BaseInstaller
     protected function inflectThemeVars(array $vars): array
     {
         $vars['name'] = $this->pregReplace('/^wn-|-theme$/', '', $vars['name']);
+
         return $vars;
     }
 }

@@ -141,5 +141,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+qa-g7-rest-over-wpcli.b373bf9"
+    "version": "2.0.1+qa-g7-rest-over-wpcli.40eddb4"
 }

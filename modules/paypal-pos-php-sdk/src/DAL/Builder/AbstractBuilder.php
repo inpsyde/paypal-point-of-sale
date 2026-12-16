@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Builder;
 
 abstract class AbstractBuilder
@@ -17,6 +18,7 @@ abstract class AbstractBuilder
         if (!array_key_exists($key, $data)) {
             return null;
         }
+
         return $data[$key];
     }
 }

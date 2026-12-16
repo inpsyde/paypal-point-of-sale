@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Http\Discovery;
 
 use Syde\Vendor\Zettle\Http\Discovery\Exception\NotFoundException as RealNotFoundException;
+
 /**
  * Thrown when a discovery does not find any matches.
  *

@@ -1,20 +1,24 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Builder;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\BuilderException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\BuilderNotFoundException;
+
 class TypeDelegatingBuilder implements BuilderInterface
 {
     /**
      * @var TypeSpecificBuilderInterface[]
      */
     private array $builders;
+
     public function __construct(TypeSpecificBuilderInterface ...$builders)
     {
         $this->builders = $builders;
     }
+
     /**
      * @throws BuilderException
      */
@@ -24,11 +28,13 @@ class TypeDelegatingBuilder implements BuilderInterface
             if (!$typeSpecificBuilder->accepts($payload)) {
                 continue;
             }
+
             return $typeSpecificBuilder->build($className, $payload, $builder ?? $this);
         }
         $type = $this->inferType($payload);
         throw new BuilderNotFoundException("No Builder found for type '" . esc_html($type) . "'");
     }
+
     private function inferType(mixed $payload): string
     {
         if (is_null($payload)) {

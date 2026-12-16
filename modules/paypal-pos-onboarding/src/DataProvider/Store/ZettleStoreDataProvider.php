@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\DataProvider\Store;
 
 use Exception;
@@ -9,13 +10,16 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\Ta
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Provider\Organization\OrganizationProvider;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
+
 class ZettleStoreDataProvider implements StoreDataProvider
 {
     private OrganizationProvider $provider;
+
     public function __construct(OrganizationProvider $provider)
     {
         $this->provider = $provider;
     }
+
     /**
      * @inheritDoc
      */
@@ -25,8 +29,10 @@ class ZettleStoreDataProvider implements StoreDataProvider
         if ($vat === null) {
             throw new Exception('Organization VAT is not available.');
         }
+
         return $vat;
     }
+
     /**
      * @inheritDoc
      */
@@ -34,6 +40,7 @@ class ZettleStoreDataProvider implements StoreDataProvider
     {
         return $this->vat()->percentage();
     }
+
     /**
      * @inheritDoc
      */
@@ -41,6 +48,7 @@ class ZettleStoreDataProvider implements StoreDataProvider
     {
         return $this->organization()->currency();
     }
+
     /**
      * @inheritDoc
      */
@@ -48,13 +56,15 @@ class ZettleStoreDataProvider implements StoreDataProvider
     {
         return $this->organization()->taxationMode() !== TaxationMode::EXCLUSIVE;
     }
+
     /**
      * @inheritDoc
      */
     public function taxesEnabled(): bool
     {
-        return \true;
+        return true;
     }
+
     /**
      * @inheritDoc
      */
@@ -62,6 +72,7 @@ class ZettleStoreDataProvider implements StoreDataProvider
     {
         return $this->organization()->taxationType();
     }
+
     /**
      * @inheritDoc
      */
@@ -71,8 +82,10 @@ class ZettleStoreDataProvider implements StoreDataProvider
         if ($country === null) {
             throw new Exception('Organization country is not available.');
         }
+
         return $country;
     }
+
     /**
      * @return Organization
      *
@@ -82,6 +95,7 @@ class ZettleStoreDataProvider implements StoreDataProvider
     {
         return $this->provider->provide();
     }
+
     public function taxRates(): array
     {
         // TODO: if later we retrieve tax rates from Zettle, could be a good idea to check that they match
