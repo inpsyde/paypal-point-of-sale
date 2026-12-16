@@ -399,6 +399,7 @@ return [
     'paypal-pos.onboarding.resettable.transients' => static function (C $container): array {
         return [
             $container->get('paypal-pos.sdk.dal.provider.organization.transient-key'),
+            $container->get('paypal-pos.sdk.api.inventory.locations.transient-key'),
         ];
     },
     'paypal-pos.onboarding.resettable.tables' => static function (C $container): array {
