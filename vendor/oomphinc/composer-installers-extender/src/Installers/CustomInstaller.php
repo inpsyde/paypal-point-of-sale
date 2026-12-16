@@ -2,7 +2,7 @@
 
 declare(strict_types = 1);
 
-namespace Syde\Vendor\Zettle\OomphInc\ComposerInstallersExtender\Installers;
+namespace OomphInc\ComposerInstallersExtender\Installers;
 
 use Composer\Installers\BaseInstaller;
 

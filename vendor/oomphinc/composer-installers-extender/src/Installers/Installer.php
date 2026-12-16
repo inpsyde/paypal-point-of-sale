@@ -2,7 +2,7 @@
 
 declare(strict_types = 1);
 
-namespace Syde\Vendor\Zettle\OomphInc\ComposerInstallersExtender\Installers;
+namespace OomphInc\ComposerInstallersExtender\Installers;
 
 use Composer\Package\PackageInterface;
 use Composer\Installer\LibraryInstaller;
@@ -22,7 +22,7 @@ class Installer extends InstallerBase
      */
     public function getInstallPath(PackageInterface $package): string
     {
-        $installer = new CustomInstaller($package, $this->composer, $this->io);
+        $installer = new \OomphInc\ComposerInstallersExtender\Installers\CustomInstaller($package, $this->composer, $this->io);
         $path = $installer->getInstallPath($package, $package->getType());
 
         return $path ?: LibraryInstaller::getInstallPath($package);

@@ -2,12 +2,12 @@
 
 declare(strict_types = 1);
 
-namespace Syde\Vendor\Zettle\OomphInc\ComposerInstallersExtender;
+namespace OomphInc\ComposerInstallersExtender;
 
 use Composer\Composer;
 use Composer\IO\IOInterface;
 use Composer\Plugin\PluginInterface;
-use Syde\Vendor\Zettle\OomphInc\ComposerInstallersExtender\Installers\Installer;
+use OomphInc\ComposerInstallersExtender\Installers\Installer;
 
 class Plugin implements PluginInterface
 {
