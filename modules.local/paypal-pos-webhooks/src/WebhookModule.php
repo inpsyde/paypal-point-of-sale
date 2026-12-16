@@ -59,22 +59,35 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
             }
         );
 
+        $bootstrap = $container->get('paypal-pos.webhook.bootstrap');
+        assert($bootstrap instanceof Bootstrap);
+
+        $this->registerMigrations($container, $bootstrap);
+
+        add_action(
+            'paypal-point-of-sale.activate',
+            static function () use ($bootstrap) {
+                $bootstrap->activate();
+            }
+        );
+        add_action(
+            'paypal-point-of-sale.deactivate',
+            static function () use ($bootstrap) {
+                $bootstrap->deactivate();
+            }
+        );
+
+        return true;
+    }
+
+    private function registerMigrations(ContainerInterface $container, Bootstrap $bootstrap): void
+    {
         add_action(
             'paypal-point-of-sale.migrate',
             static function () use ($container): void {
                 $storage = $container->get('paypal-pos.webhook.storage');
                 assert($storage instanceof WebhookStorageInterface);
                 $storage->addMissingDestinationHash();
-            }
-        );
-
-        $bootstrap = $container->get('paypal-pos.webhook.bootstrap');
-        assert($bootstrap instanceof Bootstrap);
-
-        add_action(
-            'paypal-point-of-sale.activate',
-            static function () use ($bootstrap) {
-                $bootstrap->activate();
             }
         );
         // On update, subscribe existing installs to newly added events. Registration calls the
@@ -87,14 +100,6 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
                 }
             }
         );
-        add_action(
-            'paypal-point-of-sale.deactivate',
-            static function () use ($bootstrap) {
-                $bootstrap->deactivate();
-            }
-        );
-
-        return true;
     }
 
     /**
