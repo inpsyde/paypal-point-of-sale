@@ -31,18 +31,22 @@ class SignatureVerifier implements Verifier
             return true;
         }
 
-        $signature = $request->get_header('X-Izettle-Signature');
-
-        if (!$signature) {
+        if ($this->signingKey === '') {
             return false;
         }
 
-        $toVerify = $this->sign(
+        $receivedSignature = $request->get_header('X-Izettle-Signature');
+
+        if (!$receivedSignature) {
+            return false;
+        }
+
+        $expectedSignature = $this->sign(
             (string) $request['timestamp'],
             (string) $request['payload']
         );
 
-        return $signature === $toVerify;
+        return hash_equals($expectedSignature, $receivedSignature);
     }
 
     /**
