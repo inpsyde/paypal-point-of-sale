@@ -165,7 +165,6 @@ export class PosSettingsPage extends WpPage {
 		const queueWorker = ( async () => {
 			while ( ! syncComplete ) {
 				await posUtils.processQueue();
-				// processQueue swallows errors; the pause keeps a failing CLI from spinning.
 				await new Promise( ( resolve ) =>
 					setTimeout( resolve, 1_000 )
 				);
@@ -174,6 +173,8 @@ export class PosSettingsPage extends WpPage {
 
 		// Wait for the screen after the sync, not for Cancel to hide: right after
 		// the click, Cancel may not be shown yet, so a hidden check passes at once.
+		// A failed `queue process` ends the worker; the `finally` then throws its
+		// error, so connect() fails with the cause even if this wait timed out.
 		try {
 			await expect(
 				this.completeSetupButton(),

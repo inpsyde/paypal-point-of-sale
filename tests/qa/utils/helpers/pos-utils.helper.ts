@@ -14,9 +14,13 @@ import type { ZettleApiClient, ZettleProduct } from '../api';
 import { runWpCli, PriceSyncMode, type AnyCli } from './pos-cli.helper';
 import { ensurePluginState } from './plugin.helper';
 import { ensureWooCommerceApiKeys } from './woocommerce.helper';
+import { runCleanup } from './cleanup.helper';
 import { e2ePlugins } from '../../resources';
 
 let posReadyInWorker = false;
+
+// The queue lock expires after max_execution_time, at least 30 seconds (inpsyde.queue.locker.timeout).
+const QUEUE_LOCK_WAIT = 60_000;
 
 /**
  * PayPal POS test operations: the plugin's WP-CLI commands, its settings and ID map,
@@ -113,8 +117,29 @@ export class PosUtils {
 
 	// ── Queue and sync ────────────────────────────────────────────────────────
 
+	/**
+	 * Run the plugin's queued jobs. While another runner holds the queue lock (the
+	 * plugin's own runner, or the worker in connect()), wait and try again, so the jobs
+	 * have run when this returns. Any other error fails the test.
+	 */
 	processQueue = async (): Promise< void > => {
-		await runWpCli( this.cli, 'zettle queue process' ).catch( () => {} );
+		const deadline = Date.now() + QUEUE_LOCK_WAIT;
+		for (;;) {
+			try {
+				await runWpCli( this.cli, 'zettle queue process' );
+				return;
+			} catch ( error ) {
+				const locked = /queue is currently locked/i.test(
+					String( error )
+				);
+				if ( ! locked || Date.now() > deadline ) {
+					throw error;
+				}
+				await new Promise( ( resolve ) =>
+					setTimeout( resolve, 1_000 )
+				);
+			}
+		}
 	};
 
 	syncProduct = async ( productId: number ): Promise< void > => {
@@ -149,10 +174,14 @@ export class PosUtils {
 	 * @param productId
 	 */
 	deleteProduct = async ( productId: number ): Promise< void > => {
-		await this.wooCommerceApi
-			.wcRequest( 'delete', `products/${ productId }`, { force: true } )
-			.catch( () => {} );
-		await this.processQueue();
+		await runCleanup( `WC product ${ productId }`, async () => {
+			await this.wooCommerceApi.wcRequest(
+				'delete',
+				`products/${ productId }`,
+				{ force: true }
+			);
+			await this.processQueue();
+		} );
 	};
 
 	/**
@@ -248,15 +277,11 @@ export class PosUtils {
 	 * Read the PayPal POS webhook listener's signing key, or '' if not registered.
 	 */
 	getWebhookSigningKey = async (): Promise< string > => {
-		try {
-			const settings = await this.getZettleSettings();
-			const listener = settings[ 'paypal-pos.webhook.listener' ] as
-				| { signingKey?: string }
-				| undefined;
-			return listener?.signingKey ?? '';
-		} catch {
-			return '';
-		}
+		const settings = await this.getZettleSettings();
+		const listener = settings[ 'paypal-pos.webhook.listener' ] as
+			| { signingKey?: string }
+			| undefined;
+		return listener?.signingKey ?? '';
 	};
 
 	ensureWebhookRegistered = async (): Promise< string > => {
@@ -264,7 +289,7 @@ export class PosUtils {
 		if ( existing ) {
 			return existing;
 		}
-		await runWpCli( this.cli, 'zettle webhook register' ).catch( () => {} );
+		await runWpCli( this.cli, 'zettle webhook register' );
 		return this.getWebhookSigningKey();
 	};
 
@@ -332,23 +357,19 @@ export class PosUtils {
 		localId: number,
 		type: 'product' | 'variant'
 	): Promise< string | null > => {
-		try {
-			const prefix = ( await runWpCli( this.cli, 'db prefix' ) ).trim();
-			const raw = await runWpCli(
-				this.cli,
-				`db query 'SELECT type, remote_id FROM ${ prefix }zettle_woocommerce_id_map WHERE local_id = ${ localId }' --skip-column-names`
-			);
-			const row = raw
-				.split( '\n' )
-				.map( ( line ) => line.trim() )
-				.find( ( line ) => line.startsWith( `${ type }\t` ) );
-			if ( ! row ) {
-				return null;
-			}
-			const uuid = row.split( '\t' )[ 1 ]?.trim();
-			return uuid || null;
-		} catch {
+		const prefix = ( await runWpCli( this.cli, 'db prefix' ) ).trim();
+		const raw = await runWpCli(
+			this.cli,
+			`db query 'SELECT type, remote_id FROM ${ prefix }zettle_woocommerce_id_map WHERE local_id = ${ localId }' --skip-column-names`
+		);
+		const row = raw
+			.split( '\n' )
+			.map( ( line ) => line.trim() )
+			.find( ( line ) => line.startsWith( `${ type }\t` ) );
+		if ( ! row ) {
 			return null;
 		}
+		const uuid = row.split( '\t' )[ 1 ]?.trim();
+		return uuid || null;
 	};
 }
