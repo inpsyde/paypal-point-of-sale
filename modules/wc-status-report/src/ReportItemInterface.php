@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\WcStatusReport;
 
 /**
@@ -13,11 +14,13 @@ interface ReportItemInterface
      * @return string
      */
     public function getLabel(): string;
+
     /**
      * The label in the generated report.
      * @return string
      */
     public function getExportedLabel(): string;
+
     /**
      * @return mixed
      */

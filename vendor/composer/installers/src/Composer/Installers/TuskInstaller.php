@@ -9,5 +9,9 @@ namespace Composer\Installers;
 class TuskInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('task' => '.tusk/tasks/{$name}/', 'command' => '.tusk/commands/{$name}/', 'asset' => 'assets/tusk/{$name}/');
+    protected $locations = array(
+        'task'    => '.tusk/tasks/{$name}/',
+        'command' => '.tusk/commands/{$name}/',
+        'asset'   => 'assets/tusk/{$name}/',
+    );
 }

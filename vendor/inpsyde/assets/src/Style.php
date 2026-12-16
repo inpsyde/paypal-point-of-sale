@@ -1,27 +1,33 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Handler\StyleHandler;
 use Syde\Vendor\Zettle\Inpsyde\Assets\OutputFilter\AsyncStyleOutputFilter;
+
 class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
 {
     use DataAwareTrait;
     use FilterAwareTrait;
+
     /**
      * @link https://developer.mozilla.org/en-US/docs/Web/HTML/Element/link#attr-media
      *
      */
     protected string $media = 'all';
+
     /**
      * @var string[]|null
      */
     protected ?array $inlineStyles = null;
+
     /**
      * @var array<string, array<string, string>>
      */
     protected array $cssVars = [];
+
     /**
      * @return string
      */
@@ -29,6 +35,7 @@ class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
     {
         return $this->media;
     }
+
     /**
      * @param string $media
      *
@@ -37,8 +44,10 @@ class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
     public function forMedia(string $media): Style
     {
         $this->media = $media;
+
         return $this;
     }
+
     /**
      * @return string[]|null
      */
@@ -46,6 +55,7 @@ class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
     {
         return $this->inlineStyles;
     }
+
     /**
      * @param string $inline
      *
@@ -58,9 +68,12 @@ class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
         if (!$this->inlineStyles) {
             $this->inlineStyles = [];
         }
+
         $this->inlineStyles[] = $inline;
+
         return $this;
     }
+
     /**
      * Add custom CSS properties (CSS vars) to an element.
      * Those custom CSS vars will be enqueued with inline style
@@ -80,12 +93,18 @@ class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
         if (!isset($this->cssVars[$element])) {
             $this->cssVars[$element] = [];
         }
+
         foreach ($vars as $key => $value) {
-            $key = substr($key, 0, 2) === '--' ? $key : '--' . $key;
+            $key = substr($key, 0, 2) === '--'
+                ? $key
+                : '--' . $key;
+
             $this->cssVars[$element][$key] = $value;
         }
+
         return $this;
     }
+
     /**
      * @return array<string, array<string, string>>
      */
@@ -93,6 +112,7 @@ class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
     {
         return $this->cssVars;
     }
+
     /**
      * @return string
      */
@@ -106,8 +126,10 @@ class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
             }
             $return .= sprintf('%1$s{%2$s}', $element, $values);
         }
+
         return $return;
     }
+
     /**
      * Wrapper function to set AsyncStyleOutputFilter as filter.
      *
@@ -117,6 +139,7 @@ class Style extends BaseAsset implements Asset, DataAwareAsset, FilterAwareAsset
     {
         return $this->withFilters(AsyncStyleOutputFilter::class);
     }
+
     /**
      * {@inheritDoc}
      */

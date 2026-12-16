@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Http\Client\Common\Plugin;
 
 use Syde\Vendor\Zettle\Http\Client\Common\Plugin;
@@ -10,6 +11,7 @@ use Syde\Vendor\Zettle\Psr\Http\Client\ClientExceptionInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\ResponseInterface;
 use Syde\Vendor\Zettle\Symfony\Component\OptionsResolver\OptionsResolver;
+
 /**
  * Retry the request if an exception is thrown.
  *
@@ -25,28 +27,34 @@ final class RetryPlugin implements Plugin
      * @var int
      */
     private $retry;
+
     /**
      * @var callable
      */
     private $errorResponseDelay;
+
     /**
      * @var callable
      */
     private $errorResponseDecider;
+
     /**
      * @var callable
      */
     private $exceptionDecider;
+
     /**
      * @var callable
      */
     private $exceptionDelay;
+
     /**
      * Store the retry counter for each request.
      *
      * @var array
      */
     private $retryStorage = [];
+
     /**
      * @param array{'retries'?: int, 'error_response_decider'?: callable, 'exception_decider'?: callable, 'error_response_delay'?: callable, 'exception_delay'?: callable} $config
      *
@@ -60,61 +68,82 @@ final class RetryPlugin implements Plugin
     public function __construct(array $config = [])
     {
         $resolver = new OptionsResolver();
-        $resolver->setDefaults(['retries' => 1, 'error_response_decider' => function (RequestInterface $request, ResponseInterface $response) {
-            // do not retry client errors
-            return $response->getStatusCode() >= 500 && $response->getStatusCode() < 600;
-        }, 'exception_decider' => function (RequestInterface $request, ClientExceptionInterface $e) {
-            // do not retry client errors
-            return !$e instanceof HttpException || $e->getCode() >= 500 && $e->getCode() < 600;
-        }, 'error_response_delay' => __CLASS__ . '::defaultErrorResponseDelay', 'exception_delay' => __CLASS__ . '::defaultExceptionDelay']);
+        $resolver->setDefaults([
+            'retries' => 1,
+            'error_response_decider' => function (RequestInterface $request, ResponseInterface $response) {
+                // do not retry client errors
+                return $response->getStatusCode() >= 500 && $response->getStatusCode() < 600;
+            },
+            'exception_decider' => function (RequestInterface $request, ClientExceptionInterface $e) {
+                // do not retry client errors
+                return !$e instanceof HttpException || $e->getCode() >= 500 && $e->getCode() < 600;
+            },
+            'error_response_delay' => __CLASS__.'::defaultErrorResponseDelay',
+            'exception_delay' => __CLASS__.'::defaultExceptionDelay',
+        ]);
+
         $resolver->setAllowedTypes('retries', 'int');
         $resolver->setAllowedTypes('error_response_decider', 'callable');
         $resolver->setAllowedTypes('exception_decider', 'callable');
         $resolver->setAllowedTypes('error_response_delay', 'callable');
         $resolver->setAllowedTypes('exception_delay', 'callable');
         $options = $resolver->resolve($config);
+
         $this->retry = $options['retries'];
         $this->errorResponseDecider = $options['error_response_decider'];
         $this->errorResponseDelay = $options['error_response_delay'];
         $this->exceptionDecider = $options['exception_decider'];
         $this->exceptionDelay = $options['exception_delay'];
     }
+
     public function handleRequest(RequestInterface $request, callable $next, callable $first): Promise
     {
         $chainIdentifier = spl_object_hash((object) $first);
+
         return $next($request)->then(function (ResponseInterface $response) use ($request, $next, $first, $chainIdentifier) {
             if (!array_key_exists($chainIdentifier, $this->retryStorage)) {
                 $this->retryStorage[$chainIdentifier] = 0;
             }
+
             if ($this->retryStorage[$chainIdentifier] >= $this->retry) {
                 unset($this->retryStorage[$chainIdentifier]);
+
                 return $response;
             }
+
             if (call_user_func($this->errorResponseDecider, $request, $response)) {
                 /** @var int $time */
                 $time = call_user_func($this->errorResponseDelay, $request, $response, $this->retryStorage[$chainIdentifier]);
                 $response = $this->retry($request, $next, $first, $chainIdentifier, $time);
             }
+
             if (array_key_exists($chainIdentifier, $this->retryStorage)) {
                 unset($this->retryStorage[$chainIdentifier]);
             }
+
             return $response;
         }, function (ClientExceptionInterface $exception) use ($request, $next, $first, $chainIdentifier) {
             if (!array_key_exists($chainIdentifier, $this->retryStorage)) {
                 $this->retryStorage[$chainIdentifier] = 0;
             }
+
             if ($this->retryStorage[$chainIdentifier] >= $this->retry) {
                 unset($this->retryStorage[$chainIdentifier]);
+
                 throw $exception;
             }
+
             if (!call_user_func($this->exceptionDecider, $request, $exception)) {
                 throw $exception;
             }
+
             /** @var int $time */
             $time = call_user_func($this->exceptionDelay, $request, $exception, $this->retryStorage[$chainIdentifier]);
+
             return $this->retry($request, $next, $first, $chainIdentifier, $time);
         });
     }
+
     /**
      * @param int $retries The number of retries we made before. First time this get called it will be 0.
      */
@@ -122,6 +151,7 @@ final class RetryPlugin implements Plugin
     {
         return pow(2, $retries) * 500000;
     }
+
     /**
      * @param int $retries The number of retries we made before. First time this get called it will be 0.
      */
@@ -129,15 +159,18 @@ final class RetryPlugin implements Plugin
     {
         return pow(2, $retries) * 500000;
     }
+
     /**
      * @throws \Exception if retrying returns a failed promise
      */
     private function retry(RequestInterface $request, callable $next, callable $first, string $chainIdentifier, int $delay): ResponseInterface
     {
         usleep($delay);
+
         // Retry synchronously
         ++$this->retryStorage[$chainIdentifier];
         $promise = $this->handleRequest($request, $next, $first);
+
         return $promise->wait();
     }
 }

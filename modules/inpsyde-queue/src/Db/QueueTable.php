@@ -8,7 +8,9 @@
  * For the full copyright and license information, please view the LICENSE
  * file that was distributed with this source code.
  */
-declare (strict_types=1);
+
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Db;
 
 /**
@@ -18,10 +20,12 @@ namespace Syde\Vendor\Zettle\Inpsyde\Queue\Db;
 class QueueTable implements Table
 {
     private string $namespace;
+
     public function __construct(string $namespace)
     {
         $this->namespace = $namespace;
     }
+
     /**
      * @return string
      */
@@ -29,12 +33,14 @@ class QueueTable implements Table
     {
         return $this->namespace . '_queue';
     }
+
     /**
      * @return string
      */
     public function schema(): string
     {
-        return ' 
+        return /** @lang SQL */
+            ' 
         `ID` BIGINT(20) PRIMARY KEY NOT NULL AUTO_INCREMENT,
         `hash` VARCHAR(255) NOT NULL,
         `type` VARCHAR(255) NOT NULL,

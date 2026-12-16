@@ -1,15 +1,18 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductDebug\Listing;
 
 class CustomColumn
 {
     private string $key;
+
     public function __construct(string $key)
     {
         $this->key = $key;
     }
+
     /**
      * Add Custom Column - if it's not existing
      */
@@ -18,8 +21,10 @@ class CustomColumn
         if (!isset($columns[$this->key])) {
             $columns[$this->key] = __('PayPal Point of Sale Status', 'paypal-point-of-sale');
         }
+
         return $columns;
     }
+
     /**
      * @param string $name
      * @param int $productId
@@ -31,8 +36,14 @@ class CustomColumn
         if ($name !== $this->key) {
             return '';
         }
-        return sprintf('<div data-sync-status="true" data-sync-status-id="%d">%s</div>', $productId, $this->renderLoader());
+
+        return sprintf(
+            '<div data-sync-status="true" data-sync-status-id="%d">%s</div>',
+            $productId,
+            $this->renderLoader()
+        );
     }
+
     /**
      * Wrapper Function to return loading spinner
      *

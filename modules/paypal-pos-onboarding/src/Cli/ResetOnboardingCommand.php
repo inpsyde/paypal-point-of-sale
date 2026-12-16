@@ -1,31 +1,43 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\Cli;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Context;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\EphemeralJobRepository;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Job;
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
+
 class ResetOnboardingCommand
 {
     private Job $resetOnboardingJob;
+
     private bool $isMultisite;
+
     private int $currentSiteId;
+
     private LoggerInterface $logger;
+
     /**
      * @param Job $resetOnboardingJob
      * @param bool $isMultisite
      * @param int $currentSiteId
      * @param LoggerInterface $logger
      */
-    public function __construct(Job $resetOnboardingJob, bool $isMultisite, int $currentSiteId, LoggerInterface $logger)
-    {
+    public function __construct(
+        Job $resetOnboardingJob,
+        bool $isMultisite,
+        int $currentSiteId,
+        LoggerInterface $logger
+    ) {
+
         $this->resetOnboardingJob = $resetOnboardingJob;
         $this->isMultisite = $isMultisite;
         $this->currentSiteId = $currentSiteId;
         $this->logger = $logger;
     }
+
     /**
      * Reset the Zettle WooCommerce Configuration (Credentials & Parameters)
      * & connected Products at WooCommerce
@@ -41,8 +53,13 @@ class ResetOnboardingCommand
      */
     public function complete(array $args, array $assocArgs): void
     {
-        $this->resetOnboardingJob->execute(Context::fromArray([]), new EphemeralJobRepository(), $this->logger);
+        $this->resetOnboardingJob->execute(
+            Context::fromArray([]),
+            new EphemeralJobRepository(),
+            $this->logger
+        );
     }
+
     /**
      * Reset the Zettle WooCommerce Configuration (Credentials & Parameters)
      * & connected Products at WooCommerce
@@ -60,8 +77,14 @@ class ResetOnboardingCommand
     {
         if (!$this->isMultisite) {
             $this->logger->error("This Command is only available for Multisite Setups");
+
             return;
         }
-        $this->resetOnboardingJob->execute(Context::fromArray([], $this->currentSiteId), new EphemeralJobRepository(), $this->logger);
+
+        $this->resetOnboardingJob->execute(
+            Context::fromArray([], $this->currentSiteId),
+            new EphemeralJobRepository(),
+            $this->logger
+        );
     }
 }

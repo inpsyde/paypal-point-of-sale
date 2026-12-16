@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Http\Message;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
+
 /**
  * Add authentication information to a PSR-7 Request.
  *

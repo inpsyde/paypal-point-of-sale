@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue;
 
 /**
@@ -22,6 +23,7 @@ interface Stopper
      * @return bool
      */
     public function start(): bool;
+
     /**
      * Whether or not this stopper has finished already. Expect this to be called frequently,
      * so this method should not perform expensive calculations.

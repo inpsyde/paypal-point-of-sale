@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets\Util;
 
 class AssetPathResolver
@@ -14,8 +15,13 @@ class AssetPathResolver
     public static function resolve(string $url): ?string
     {
         $normalizedUrl = set_url_scheme($url);
-        return self::resolveForThemeUrl($normalizedUrl) ?? self::resolveForPluginUrl($normalizedUrl) ?? self::resolveForVendorUrl($normalizedUrl) ?? null;
+
+        return self::resolveForThemeUrl($normalizedUrl)
+            ?? self::resolveForPluginUrl($normalizedUrl)
+            ?? self::resolveForVendorUrl($normalizedUrl)
+            ?? null;
     }
+
     /**
      * @param string $normalizedUrl
      * @return string|null
@@ -25,28 +31,37 @@ class AssetPathResolver
     {
         // Now let's see if it's inside vendor.
         // This is problematic, this is why vendor assets should be "published".
+
         $fullVendorPath = wp_normalize_path((string) realpath(__DIR__ . '/../../../'));
-        $abspath = wp_normalize_path(\ABSPATH);
+        $abspath = wp_normalize_path(ABSPATH);
         $abspathParent = dirname($abspath);
+
         $relativeVendorPath = null;
         if (strpos($fullVendorPath, $abspath) === 0) {
             $relativeVendorPath = substr($normalizedUrl, strlen($abspath));
         } elseif (strpos($fullVendorPath, $abspathParent) === 0) {
             $relativeVendorPath = substr($normalizedUrl, strlen($abspathParent));
         }
+
         if (!$relativeVendorPath) {
             // vendor is not inside ABSPATH, nor inside its parent
             return null;
         }
+
         $relativeVendorPath = trim($relativeVendorPath, '/');
+
         // problematic, as said above: we are assuming vendor URL, but this assumption isn't safe
         $vendorUrl = network_site_url("/{$relativeVendorPath}");
+
         if (strpos($normalizedUrl, $vendorUrl) === 0) {
             $relative = trim((string) substr($normalizedUrl, strlen($vendorUrl)), '/');
+
             return trailingslashit($fullVendorPath) . $relative;
         }
+
         return null;
     }
+
     /**
      * @param string $normalizedUrl
      * @return string|null
@@ -55,6 +70,7 @@ class AssetPathResolver
     {
         $themeUrl = get_template_directory_uri();
         $childUrl = get_stylesheet_directory_uri();
+
         $base = '';
         $relativeThemeUrl = null;
         if (strpos($normalizedUrl, $childUrl) === 0) {
@@ -64,8 +80,12 @@ class AssetPathResolver
             $base = get_template_directory();
             $relativeThemeUrl = substr($normalizedUrl, strlen($themeUrl));
         }
-        return $relativeThemeUrl ? trailingslashit($base) . trim($relativeThemeUrl, '/') : null;
+
+        return $relativeThemeUrl
+            ? trailingslashit($base) . trim($relativeThemeUrl, '/')
+            : null;
     }
+
     /**
      * @param string $normalizedUrl
      * @return string|null
@@ -73,16 +93,20 @@ class AssetPathResolver
     public static function resolveForPluginUrl(string $normalizedUrl): ?string
     {
         $pluginsUrl = plugins_url('');
-        $muPluginsUrl = plugins_url('', \WPMU_PLUGIN_DIR . '/file.php');
+        $muPluginsUrl = plugins_url('', WPMU_PLUGIN_DIR . '/file.php');
+
         $basePath = '';
         $relativePluginUrl = null;
         if (strpos($normalizedUrl, $pluginsUrl) === 0) {
-            $basePath = \WP_PLUGIN_DIR;
+            $basePath = WP_PLUGIN_DIR;
             $relativePluginUrl = substr($normalizedUrl, strlen($pluginsUrl));
         } elseif (strpos($normalizedUrl, $muPluginsUrl) === 0) {
-            $basePath = \WPMU_PLUGIN_DIR;
+            $basePath = WPMU_PLUGIN_DIR;
             $relativePluginUrl = substr($normalizedUrl, strlen($muPluginsUrl));
         }
-        return $relativePluginUrl ? trailingslashit(wp_normalize_path($basePath)) . trim($relativePluginUrl, '/') : null;
+
+        return $relativePluginUrl
+            ? trailingslashit(wp_normalize_path($basePath)) . trim($relativePluginUrl, '/')
+            : null;
     }
 }

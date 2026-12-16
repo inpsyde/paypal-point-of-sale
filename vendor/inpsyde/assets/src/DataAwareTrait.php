@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 trait DataAwareTrait
@@ -13,6 +14,7 @@ trait DataAwareTrait
      * @var array<string, mixed>
      */
     protected array $data = [];
+
     /**
      * @return array<string, mixed>
      */
@@ -20,6 +22,7 @@ trait DataAwareTrait
     {
         return $this->data;
     }
+
     /**
      * Allows to set additional data via WP_Script::add_data() or WP_Style::add_data().
      *
@@ -30,8 +33,10 @@ trait DataAwareTrait
     public function withData(array $data): Asset
     {
         $this->data = array_merge($this->data, $data);
+
         return $this;
     }
+
     /**
      * Shortcut for Asset::withData(['conditional' => $condition]);
      *
@@ -42,6 +47,7 @@ trait DataAwareTrait
     public function withCondition(string $condition): Asset
     {
         $this->withData(['conditional' => $condition]);
+
         return $this;
     }
 }
