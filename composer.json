@@ -52,7 +52,7 @@
         "inpsyde/inpsyde-queue": "*",
         "inpsyde/inpsyde-state-machine": "*",
         "inpsyde/inpsyde-woocommerce-lifecycle-events": "*",
-        "inpsyde/metabox-orchestra": "^0.4.3",
+        "inpsyde/metabox-orchestra": "^0.5.0",
         "inpsyde/wc-product-contracts": "*",
         "inpsyde/wc-status-report": "*",
         "inpsyde/paypal-pos-assets": "*",

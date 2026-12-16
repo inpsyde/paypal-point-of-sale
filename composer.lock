@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4d5fbe10e55b1614dc752670ddab7abb",
+    "content-hash": "1be89cac10ec768cc2bdf4f3ce85793d",
     "packages": [
         {
             "name": "brain/nonces",
@@ -447,7 +447,7 @@
         },
         {
             "name": "inpsyde/inpsyde-debug",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-debug",
@@ -481,7 +481,7 @@
         },
         {
             "name": "inpsyde/inpsyde-http-client",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-http-client",
@@ -508,7 +508,7 @@
         },
         {
             "name": "inpsyde/inpsyde-queue",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-queue",
@@ -541,7 +541,7 @@
         },
         {
             "name": "inpsyde/inpsyde-state-machine",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-state-machine",
@@ -573,7 +573,7 @@
         },
         {
             "name": "inpsyde/inpsyde-woocommerce-lifecycle-events",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-woocommerce-lifecycle-events",
@@ -604,11 +604,11 @@
         },
         {
             "name": "inpsyde/metabox-orchestra",
-            "version": "0.4.4",
+            "version": "0.5.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inpsyde/MetaboxOrchestra/zipball/97aabb5d342e006d0e7ebeea906e06397aa50248",
-                "reference": "97aabb5d342e006d0e7ebeea906e06397aa50248",
+                "url": "https://api.github.com/repos/inpsyde/MetaboxOrchestra/zipball/b36a2e861647af02d3cf97aa89ac5d905a6c20ed",
+                "reference": "b36a2e861647af02d3cf97aa89ac5d905a6c20ed",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -662,9 +662,9 @@
             "description": "Package for OOP WordPress metabox orchestration.",
             "support": {
                 "issues": "https://github.com/inpsyde/MetaboxOrchestra/issues",
-                "source": "https://github.com/inpsyde/MetaboxOrchestra/tree/0.4.4"
+                "source": "https://github.com/inpsyde/MetaboxOrchestra/tree/0.5.0"
             },
-            "time": "2023-01-20T15:44:29+00:00"
+            "time": "2025-08-15T07:33:55+00:00"
         },
         {
             "name": "inpsyde/modularity",
@@ -730,7 +730,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-assets",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-assets",
@@ -752,7 +752,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-auth",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-auth",
@@ -779,7 +779,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-logging",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-logging",
@@ -816,7 +816,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-notices",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-notices",
@@ -837,7 +837,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-onboarding",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-onboarding",
@@ -872,7 +872,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-php-sdk",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-php-sdk",
@@ -910,7 +910,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-product-debug",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-product-debug",
@@ -931,7 +931,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-product-settings",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-product-settings",
@@ -953,7 +953,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-queue",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-queue",
@@ -975,7 +975,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-settings",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-settings",
@@ -996,7 +996,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-sync",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-sync",
@@ -1018,7 +1018,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-webhooks",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-webhooks",
@@ -1129,7 +1129,7 @@
         },
         {
             "name": "inpsyde/wc-product-contracts",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./packages.local/wc-product-contracts",
@@ -1160,7 +1160,7 @@
         },
         {
             "name": "inpsyde/wc-status-report",
-            "version": "dev-dev/bump-phpdotenv",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-wc-status-report",
@@ -2459,8 +2459,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00",
-            "published-time": "2026-04-26T14:44:45+00:00"
+            "time": "2026-04-10T16:19:22+00:00"
         },
         {
             "name": "symfony/polyfill-uuid",
@@ -3142,8 +3141,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T09:06:52+00:00",
-            "published-time": "2026-08-24T09:07:57+00:00"
+            "time": "2026-08-24T09:06:52+00:00"
         },
         {
             "name": "hamcrest/hamcrest-php",
@@ -3975,8 +3973,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T00:54:40+00:00",
-            "published-time": "2026-08-24T01:09:05+00:00"
+            "time": "2026-08-24T00:54:40+00:00"
         },
         {
             "name": "phpstan/phpdoc-parser",
@@ -6036,8 +6033,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00",
-            "published-time": "2026-04-26T14:44:50+00:00"
+            "time": "2026-04-10T16:19:22+00:00"
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -6123,8 +6119,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-27T06:59:30+00:00",
-            "published-time": "2026-06-09T06:07:20+00:00"
+            "time": "2026-05-27T06:59:30+00:00"
         },
         {
             "name": "symfony/var-dumper",
@@ -6350,8 +6345,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-23T00:53:11+00:00",
-            "published-time": "2026-11-23T00:53:39+00:00"
+            "time": "2026-11-23T00:53:11+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -6547,5 +6541,5 @@
         "ext-mbstring": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
