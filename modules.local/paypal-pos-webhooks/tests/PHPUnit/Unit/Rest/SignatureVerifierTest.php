@@ -6,72 +6,64 @@ use MonkeryTestCase\BrainMonkeyWpTestCase;
 
 class SignatureVerifierTest extends BrainMonkeyWpTestCase
 {
-
     /**
-     * @dataProvider validTestData
+     * GIVEN a signing key is stored
+     * WHEN a request without signature header arrives
+     * THEN it is rejected with a 401 error for the missing signature
      */
-    public function testMissingSignature(
-        string $signingKey,
-        string $timestamp,
-        string $payload,
-        string $signature
-    ) {
+    public function testRejectsRequestWithoutSignatureHeader(): void
+    {
         $request = Mockery::mock(WP_REST_Request::class, ArrayAccess::class);
-        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->once()->andReturn(null);
-        $request->shouldReceive('offsetGet')->with('eventName')->once()->andReturn('');
-        $request->shouldNotReceive('offsetGet')->with('timestamp');
-        $request->shouldNotReceive('offsetGet')->with('payload');
-        $testee = new SignatureVerifier('foo');
-        $result = $testee->verify($request);
-        $this->assertFalse($result);
+        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->andReturn(null);
+        $request->shouldReceive('offsetGet')->with('eventName')->andReturn('');
+
+        $result = (new SignatureVerifier('foo'))->verify($request);
+
+        $this->assertInstanceOf(WP_Error::class, $result);
+        $this->assertSame(SignatureVerifier::ERROR_SIGNATURE_MISSING, $result->get_error_code());
+        $this->assertSame(['status' => 401], $result->get_error_data());
     }
 
     /**
      * @dataProvider validTestData
+     *
+     * GIVEN a signing key is stored
+     * WHEN a request with a signature made with that key arrives
+     * THEN the request is accepted
      */
-    public function testValidSignature(
+    public function testAcceptsValidSignature(
         string $signingKey,
         string $timestamp,
         string $payload,
         string $signature
-    ) {
-        $request = Mockery::mock(WP_REST_Request::class, ArrayAccess::class);
-        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->once()->andReturn(
-            $signature
-        );
-        $request->shouldReceive('offsetGet')->with('eventName')->once()->andReturn('');
-        $request->shouldReceive('offsetGet')->with('timestamp')->once()->andReturn($timestamp);
-        $request->shouldReceive('offsetGet')->with('payload')->once()->andReturn($payload);
-        $testee = new SignatureVerifier($signingKey);
-        $result = $testee->verify($request);
-        $this->assertTrue($result);
+    ): void {
+        $request = $this->signedRequest($signature, $timestamp, $payload);
+
+        $this->assertTrue((new SignatureVerifier($signingKey))->verify($request));
     }
 
     /**
      * GIVEN no signing key is stored
      * WHEN a request signed with the empty key arrives
-     * THEN the request is rejected
+     * THEN it is rejected with a 401 error for the missing signing key
      */
     public function testRejectsRequestSignedWithEmptyKeyWhenNoSigningKeyIsStored(): void
     {
         $timestamp = (new DateTime())->format('c');
         $payload = json_encode(['foo' => 'bar']);
+        $request = $this->signedRequest($this->sign('', $timestamp, $payload), $timestamp, $payload);
 
-        $request = Mockery::mock(WP_REST_Request::class, ArrayAccess::class);
-        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->andReturn(
-            $this->sign('', $timestamp, $payload)
-        );
-        $request->shouldReceive('offsetGet')->with('eventName')->andReturn('');
-        $request->shouldReceive('offsetGet')->with('timestamp')->andReturn($timestamp);
-        $request->shouldReceive('offsetGet')->with('payload')->andReturn($payload);
+        $result = (new SignatureVerifier(''))->verify($request);
 
-        $this->assertFalse((new SignatureVerifier(''))->verify($request));
+        $this->assertInstanceOf(WP_Error::class, $result);
+        $this->assertSame(SignatureVerifier::ERROR_SIGNING_KEY_MISSING, $result->get_error_code());
+        $this->assertSame(['status' => 401], $result->get_error_data());
     }
 
     /**
      * GIVEN no signing key is stored yet, as while the subscription is being created
      * WHEN PayPal POS sends the test message
-     * THEN the request is accepted
+     * THEN the request is accepted without a signature
      */
     public function testAcceptsTestMessageWhenNoSigningKeyIsStored(): void
     {
@@ -88,42 +80,48 @@ class SignatureVerifierTest extends BrainMonkeyWpTestCase
     /**
      * GIVEN a signing key is stored
      * WHEN a request with a signature made with another key arrives
-     * THEN the request is rejected
+     * THEN it is rejected with a 401 error for the signature mismatch
      */
     public function testRejectsWrongSignature(): void
     {
         $timestamp = (new DateTime())->format('c');
         $payload = json_encode(['foo' => 'bar']);
-
-        $request = Mockery::mock(WP_REST_Request::class, ArrayAccess::class);
-        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->andReturn(
-            $this->sign('another-key', $timestamp, $payload)
+        $request = $this->signedRequest(
+            $this->sign('another-key', $timestamp, $payload),
+            $timestamp,
+            $payload
         );
-        $request->shouldReceive('offsetGet')->with('eventName')->andReturn('');
-        $request->shouldReceive('offsetGet')->with('timestamp')->andReturn($timestamp);
-        $request->shouldReceive('offsetGet')->with('payload')->andReturn($payload);
 
-        $this->assertFalse((new SignatureVerifier('stored-key'))->verify($request));
+        $result = (new SignatureVerifier('stored-key'))->verify($request);
+
+        $this->assertInstanceOf(WP_Error::class, $result);
+        $this->assertSame(SignatureVerifier::ERROR_SIGNATURE_MISMATCH, $result->get_error_code());
+        $this->assertSame(['status' => 401], $result->get_error_data());
     }
 
-    public function validTestData()
+    public function validTestData(): iterable
     {
         yield 'first' => [
-            //signingKey
             $key = uniqid(),
-            //timestamp
             $timestamp = (new DateTime())->format('c'),
-            //payload
             $payload = json_encode(['foo' => 'bar']),
-            //signature
             $this->sign($key, $timestamp, $payload),
         ];
     }
 
-    private function sign(string $key, string $timestamp, string $payload)
+    private function signedRequest(string $signature, string $timestamp, string $payload): WP_REST_Request
     {
-        $payload = sprintf('%s.%s', $timestamp, $payload);
+        $request = Mockery::mock(WP_REST_Request::class, ArrayAccess::class);
+        $request->shouldReceive('get_header')->with('X-Izettle-Signature')->andReturn($signature);
+        $request->shouldReceive('offsetGet')->with('eventName')->andReturn('');
+        $request->shouldReceive('offsetGet')->with('timestamp')->andReturn($timestamp);
+        $request->shouldReceive('offsetGet')->with('payload')->andReturn($payload);
 
-        return hash_hmac('sha256', $payload, $key);
+        return $request;
+    }
+
+    private function sign(string $key, string $timestamp, string $payload): string
+    {
+        return hash_hmac('sha256', sprintf('%s.%s', $timestamp, $payload), $key);
     }
 }
