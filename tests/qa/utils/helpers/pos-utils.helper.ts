@@ -77,7 +77,8 @@ export class PosUtils {
 		await expect(
 			this.posSettings
 				.productsCountText()
-				.or( this.posSettings.welcomeHeading() )
+				.or( this.posSettings.welcomeHeading() ),
+			'Assert the settings page shows the connected state or the welcome screen'
 		).toBeVisible();
 		if ( await this.posSettings.productsCountText().isVisible() ) {
 			return;
