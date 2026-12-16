@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Exception\QueueLockedException;
@@ -28,6 +29,7 @@ use WC_Product;
 use WC_Product_Simple;
 use WC_Product_Variable;
 use WC_Product_Variation;
+
 /**
  * This Job is a central piece of infrastructure that synchronizes the current state of a WC_Product
  * over to Zettle. It fetches the WC_Product from the database and passes it into the Builder.
@@ -41,10 +43,15 @@ class ExportProductJob implements Job
 {
     use ExceptionLoggingTrait;
     use VariableInventoryChecker;
+
     public const TYPE = 'sync-product';
+
     private ProductRepositoryInterface $repository;
+
     private BuilderInterface $builder;
+
     private Products $productsClient;
+
     /**
      * We are using a custom QueueProcessor for executing follow-up jobs directly
      * instead of adding them to the repository that we get passed in execute()
@@ -56,19 +63,24 @@ class ExportProductJob implements Job
      *
      */
     private QueueProcessor $processor;
+
     /**
      * @var callable
      */
     private $createJobRecord;
+
     private RemoteIdProvider $remoteIdProvider;
+
     /**
      * @var callable(int):bool
      */
     private $isSyncable;
+
     /**
      * @var callable
      */
     private $productStatus;
+
     /**
      * UpdateProductJob constructor.
      *
@@ -81,8 +93,17 @@ class ExportProductJob implements Job
      * @param callable(int):bool $isSyncable
      * @param callable(int):bool $productStatus
      */
-    public function __construct(ProductRepositoryInterface $repository, BuilderInterface $builder, Products $productsClient, RemoteIdProvider $remoteIdProvider, QueueProcessor $processor, callable $createJobRecord, callable $isSyncable, callable $productStatus)
-    {
+    public function __construct(
+        ProductRepositoryInterface $repository,
+        BuilderInterface $builder,
+        Products $productsClient,
+        RemoteIdProvider $remoteIdProvider,
+        QueueProcessor $processor,
+        callable $createJobRecord,
+        callable $isSyncable,
+        callable $productStatus
+    ) {
+
         $this->repository = $repository;
         $this->builder = $builder;
         $this->productsClient = $productsClient;
@@ -92,13 +113,17 @@ class ExportProductJob implements Job
         $this->isSyncable = $isSyncable;
         $this->productStatus = $productStatus;
     }
+
     /**
      * @inheritDoc
      *
      * phpcs:disable Syde.Functions.FunctionLength.TooLong
      */
-    public function execute(ContextInterface $context, JobRepository $repository, LoggerInterface $logger): bool
-    {
+    public function execute(
+        ContextInterface $context,
+        JobRepository $repository,
+        LoggerInterface $logger
+    ): bool {
         /**
          * Reuse the logger we got passed in any follow-up jobs
          */
@@ -107,37 +132,68 @@ class ExportProductJob implements Job
         }
         $productId = (int) $context->args()->productId;
         $wcProduct = $this->repository->findById($productId);
+
         if ($wcProduct === null) {
             $logger->warning("Could not find WC Product with ID {$productId}");
-            return \true;
+
+            return true;
         }
+
         if ($wcProduct instanceof WC_Product_Variation) {
             $wcProduct = $this->repository->findByVariation($wcProduct);
+
             if ($wcProduct === null) {
-                $logger->warning(sprintf("Could not find parent from Variation %s", $productId));
-                return \true;
+                $logger->warning(
+                    sprintf("Could not find parent from Variation %s", $productId)
+                );
+
+                return true;
             }
         }
+
         // in some cases we may have the cached product instances,
         // so requesting to clear these caches to make sure that we are not sending incorrect/outdated data,
         // e.g. when building a product too early during new product publishing, it may not have the price.
         do_action('paypal-pos.clear-product-cache');
+
         if (!($this->isSyncable)($productId)) {
             $productStatus = ($this->productStatus)($productId);
-            $logger->warning(sprintf('Skipping %s %s, not syncable because: %s.', get_class($wcProduct), $productId, implode(', ', $productStatus)));
-            return \true;
+            $logger->warning(
+                sprintf(
+                    'Skipping %s %s, not syncable because: %s.',
+                    get_class($wcProduct),
+                    $productId,
+                    implode(', ', $productStatus)
+                )
+            );
+
+            return true;
         }
+
         try {
             $product = $this->builder->build(ProductInterface::class, $wcProduct);
         } catch (BuilderException $exception) {
-            $logger->error(sprintf("Error while building PayPal Point of Sale Product from WooCommerce product %d. Skipping", $productId));
+            $logger->error(
+                sprintf(
+                    "Error while building PayPal Point of Sale Product from WooCommerce product %d. Skipping",
+                    $productId
+                )
+            );
             $this->logException($exception, $logger);
             $this->removeProductIfExists($productId, $logger);
-            return \true;
+
+            return true;
         }
-        $this->syncProduct($product, $productId, $logger, function () use ($wcProduct): void {
-            $this->afterCreate($wcProduct);
-        });
+
+        $this->syncProduct(
+            $product,
+            $productId,
+            $logger,
+            function () use ($wcProduct): void {
+                $this->afterCreate($wcProduct);
+            }
+        );
+
         /**
          * Process any follow-up jobs that might have been added
          */
@@ -146,8 +202,10 @@ class ExportProductJob implements Job
         } catch (QueueLockedException $exception) {
             $logger->error('The sub-queue of this %s job was locked. This is very bad');
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * @param ProductTransferInterface $product
      * @param int $localProductId
@@ -156,8 +214,12 @@ class ExportProductJob implements Job
      *
      * @throws QueueRuntimeException
      */
-    private function syncProduct(ProductTransferInterface $product, int $localProductId, LoggerInterface $logger, ?callable $onCreate = null): void
-    {
+    private function syncProduct(
+        ProductTransferInterface $product,
+        int $localProductId,
+        LoggerInterface $logger,
+        ?callable $onCreate = null
+    ): void {
         /**
          * LazyProducts have no entry in our ID map, but can 'auto-sync' by touching their uuid.
          */
@@ -165,18 +227,21 @@ class ExportProductJob implements Job
             $this->attemptCreate($product, $logger, $onCreate);
             return;
         }
+
         /**
          * Regular products have an entry in the ID map, so we will attempt to update normally.
          */
         $this->attemptUpdate($product, $localProductId, $logger);
     }
+
     /**
      * @inheritDoc
      */
     public function isUnique(): bool
     {
-        return \true;
+        return true;
     }
+
     /**
      * @inheritDoc
      */
@@ -184,6 +249,7 @@ class ExportProductJob implements Job
     {
         return self::TYPE;
     }
+
     /**
      * Sends off an update request via the REST client. If this fails because
      * the product could not be found, it will attempt to create it instead
@@ -194,8 +260,12 @@ class ExportProductJob implements Job
      *
      * phpcs:disable Generic.Metrics.NestingLevel.TooHigh
      */
-    private function attemptUpdate(ProductTransferInterface $product, int $localProductId, LoggerInterface $logger): void
-    {
+    private function attemptUpdate(
+        ProductTransferInterface $product,
+        int $localProductId,
+        LoggerInterface $logger
+    ): void {
+
         try {
             try {
                 $this->productsClient->update($product);
@@ -209,12 +279,26 @@ class ExportProductJob implements Job
                  * otherwise.
                  */
                 if ($exception->isType(ZettleRestException::TYPE_ENTITY_NOT_FOUND)) {
-                    $msg = sprintf("Could not find remote product %s despite local record being present. " . "This product appears to have been removed manually. Attempting to re-create it...", $product->uuid());
+                    $msg = sprintf(
+                        "Could not find remote product %s despite local record being present. "
+                        . "This product appears to have been removed manually. Attempting to re-create it...",
+                        $product->uuid()
+                    );
+
                     $logger->info($msg);
-                    $this->processor->repository()->add(($this->createJobRecord)(UnlinkProductJob::TYPE, ['localId' => $localProductId]));
+
+                    $this->processor->repository()->add(
+                        ($this->createJobRecord)(
+                            UnlinkProductJob::TYPE,
+                            [
+                                'localId' => $localProductId,
+                            ]
+                        )
+                    );
+
                     $this->processor->process();
-                    throw new QueueRuntimeException($msg);
-                    // will cause this job to retry
+
+                    throw new QueueRuntimeException($msg); // will cause this job to retry
                 }
                 throw $exception;
             }
@@ -226,9 +310,15 @@ class ExportProductJob implements Job
              * We log this error, but to not signal it upwards, essentially skipping the product
              */
             $this->logException($exception, $logger);
-            $logger->warning(sprintf("Error while updating Product %s. Skipping...", $product->uuid()));
+            $logger->warning(
+                sprintf(
+                    "Error while updating Product %s. Skipping...",
+                    $product->uuid()
+                )
+            );
         }
     }
+
     /**
      * When a product has been re/created at Zettle, we should ensure its stock is in sync as well
      * (which is a second step in iZ land).
@@ -239,12 +329,18 @@ class ExportProductJob implements Job
      * @see SyncStockJob
      *
      */
-    private function afterCreate(WC_Product $product): void
-    {
+    private function afterCreate(
+        WC_Product $product
+    ): void {
+
         if ($product instanceof WC_Product_Simple && !(bool) $product->managing_stock()) {
             return;
         }
-        if ($product instanceof WC_Product_Variable && (!(bool) $product->managing_stock() && !$this->hasStockManagingVariations($product))) {
+
+        if (
+            $product instanceof WC_Product_Variable
+            && (!(bool) $product->managing_stock() && !$this->hasStockManagingVariations($product))
+        ) {
             return;
         }
         /**
@@ -253,9 +349,27 @@ class ExportProductJob implements Job
          * So for performance reasons, we manually enable tracking
          * first since we know it has to be done anyway.
          */
-        $this->processor->repository()->add(($this->createJobRecord)(SetInventoryTrackingJob::TYPE, ['productId' => $product->get_id(), 'state' => \true]));
-        $this->processor->repository()->add(($this->createJobRecord)(SyncStockJob::TYPE, ['productId' => $product->get_id(), 'frontOffice' => \false]));
+        $this->processor->repository()->add(
+            ($this->createJobRecord)(
+                SetInventoryTrackingJob::TYPE,
+                [
+                    'productId' => $product->get_id(),
+                    'state' => true,
+                ]
+            )
+        );
+
+        $this->processor->repository()->add(
+            ($this->createJobRecord)(
+                SyncStockJob::TYPE,
+                [
+                    'productId' => $product->get_id(),
+                    'frontOffice' => false,
+                ]
+            )
+        );
     }
+
     /**
      * @param LazyProduct $product
      * @param LoggerInterface $logger
@@ -263,8 +377,12 @@ class ExportProductJob implements Job
      *
      * @throws QueueRuntimeException
      */
-    private function attemptCreate(LazyProduct $product, LoggerInterface $logger, ?callable $onSuccess = null): void
-    {
+    private function attemptCreate(
+        LazyProduct $product,
+        LoggerInterface $logger,
+        ?callable $onSuccess = null
+    ): void {
+
         try {
             /**
              * Products that are not yet connected
@@ -272,13 +390,30 @@ class ExportProductJob implements Job
              * Therefore we simply "touch" the uuid() after creating the Product instance
              */
             $product->uuid();
+
             // Log if the Product was created
-            $logger->info(sprintf('Product with Id:%d and Uuid:%s was successfully created at PayPal Point of Sale Backoffice.', $product->localId(), $product->uuid()));
+            $logger->info(
+                sprintf(
+                    'Product with Id:%d and Uuid:%s was successfully created at PayPal Point of Sale Backoffice.',
+                    $product->localId(),
+                    $product->uuid()
+                )
+            );
             $onSuccess and $onSuccess($product);
         } catch (ZettleRestException $exception) {
-            throw new QueueRuntimeException(sprintf("Couldn't update the Product %d - API returned with Code %d and message %s", (int) $product->localId(), (int) $exception->getCode(), $exception->getMessage()), 500, $exception);
+            throw new QueueRuntimeException(
+                sprintf(
+                    "Couldn't update the Product %d - API returned with Code %d and message %s",
+                    (int) $product->localId(),
+                    (int) $exception->getCode(),
+                    $exception->getMessage() // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+                ),
+                500,
+                $exception // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+            );
         }
     }
+
     /**
      * This method is run when we had a validation error with the current state of the WC_Product.
      * It can no longer be synced to iZ, so any further changes will never arrive there.
@@ -287,15 +422,32 @@ class ExportProductJob implements Job
      * @param int $productId
      * @param LoggerInterface $logger
      */
-    private function removeProductIfExists(int $productId, LoggerInterface $logger): void
-    {
+    private function removeProductIfExists(
+        int $productId,
+        LoggerInterface $logger
+    ): void {
+
         try {
             $remoteId = $this->remoteIdProvider->remoteId($productId);
         } catch (IdNotFoundException $exception) {
             $logger->info('No id-map cleanup needed');
+
             return;
         }
-        $logger->info(sprintf('Dispatching cleanup job for remote product %s and its mapping to local product %d', $remoteId, $productId));
-        $this->processor->repository()->add(($this->createJobRecord)(DeleteProductJob::TYPE, ['productId' => $productId]));
+        $logger->info(
+            sprintf(
+                'Dispatching cleanup job for remote product %s and its mapping to local product %d',
+                $remoteId,
+                $productId
+            )
+        );
+        $this->processor->repository()->add(
+            ($this->createJobRecord)(
+                DeleteProductJob::TYPE,
+                [
+                    'productId' => $productId,
+                ]
+            )
+        );
     }
 }

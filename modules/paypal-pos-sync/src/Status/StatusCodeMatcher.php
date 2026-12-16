@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Status;
 
 use ArrayAccess;
+
 /**
  * @implements ArrayAccess<string, string>
  */
@@ -13,10 +15,12 @@ class StatusCodeMatcher implements ArrayAccess
      * @var array<string, string>
      */
     private array $statusMap;
+
     public function __construct(array $statusMap)
     {
         $this->statusMap = $statusMap;
     }
+
     /**
      * Match the given status codes and return the messages
      *
@@ -27,16 +31,21 @@ class StatusCodeMatcher implements ArrayAccess
     public function match(array $statusCodes): array
     {
         $map = [];
+
         foreach ($statusCodes as $statusCode) {
             $message = $this[$statusCode];
+
             if (!$message) {
                 $statusCode = SyncStatusCodes::UNDEFINED;
                 $message = $this[$statusCode];
             }
+
             $map[$statusCode] = (string) $message;
         }
+
         return $map;
     }
+
     /**
      * @inheritDoc
      */
@@ -45,6 +54,7 @@ class StatusCodeMatcher implements ArrayAccess
     {
         return $this->offsetExists($offset) ? $this->statusMap[$offset] : null;
     }
+
     /**
      * @inheritDoc
      */
@@ -55,6 +65,7 @@ class StatusCodeMatcher implements ArrayAccess
          */
         $this->statusMap[$offset] = $value;
     }
+
     /**
      * @inheritDoc
      */
@@ -62,6 +73,7 @@ class StatusCodeMatcher implements ArrayAccess
     {
         return isset($this->statusMap[$offset]);
     }
+
     /**
      * @inheritDoc
      */

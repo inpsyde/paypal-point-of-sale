@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Payment;
 
 final class PaymentCollection
@@ -9,6 +10,7 @@ final class PaymentCollection
      * @var AbstractPaymentMethod[]
      */
     private array $collection = [];
+
     /**
      * AbstractPaymentMethodCollection constructor.
      *
@@ -22,6 +24,7 @@ final class PaymentCollection
             }
         }
     }
+
     /**
      * @param AbstractPaymentMethod $payment
      *
@@ -30,8 +33,10 @@ final class PaymentCollection
     public function add(AbstractPaymentMethod $payment): self
     {
         $this->collection[(string) $payment->uuid()] = $payment;
+
         return $this;
     }
+
     /**
      * @param AbstractPaymentMethod $payment
      *
@@ -40,8 +45,10 @@ final class PaymentCollection
     public function remove(AbstractPaymentMethod $payment): self
     {
         unset($this->collection[(string) $payment->uuid()]);
+
         return $this;
     }
+
     /**
      * @param string $uuid
      *
@@ -51,6 +58,7 @@ final class PaymentCollection
     {
         return $this->collection[(string) $uuid];
     }
+
     /**
      * @return AbstractPaymentMethod[]
      */
@@ -58,12 +66,14 @@ final class PaymentCollection
     {
         return $this->collection;
     }
+
     /**
      * @return PaymentCollection
      */
     public function reset(): self
     {
         $this->collection = [];
+
         return $this;
     }
 }

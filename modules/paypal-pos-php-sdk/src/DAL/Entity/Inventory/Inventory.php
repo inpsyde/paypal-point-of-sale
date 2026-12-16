@@ -1,13 +1,16 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Inventory;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantInventoryState\VariantInventoryStateCollection;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
+
 final class Inventory
 {
     private VariantInventoryStateCollection $variants;
+
     /**
      * Inventory constructor.
      *
@@ -17,6 +20,7 @@ final class Inventory
     {
         $this->variants = $variants;
     }
+
     /**
      * @return VariantInventoryStateCollection
      */
@@ -24,6 +28,7 @@ final class Inventory
     {
         return $this->variants;
     }
+
     /**
      * @param string $variantUuid
      *

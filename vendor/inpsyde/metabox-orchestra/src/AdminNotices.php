@@ -34,11 +34,11 @@ class AdminNotices
     /**
      * @var bool
      */
-    private $printed = \FALSE;
+    private $printed = FALSE;
     /**
      * @var bool
      */
-    private $recorded = \FALSE;
+    private $recorded = FALSE;
     /**
      * @var string
      */
@@ -85,9 +85,9 @@ class AdminNotices
     public function do_notices(): bool
     {
         if ($this->printed || !doing_action('admin_notices')) {
-            return \FALSE;
+            return FALSE;
         }
-        $this->printed = \TRUE;
+        $this->printed = TRUE;
         $user_id = get_current_user_id();
         $screen_id = get_current_screen()->id;
         $messages = (array) get_user_option(self::OPTION_NAME, $user_id);
@@ -106,14 +106,14 @@ class AdminNotices
     public function record(): bool
     {
         if ($this->recorded || !doing_action('shutdown')) {
-            return \FALSE;
+            return FALSE;
         }
-        $this->recorded = \TRUE;
+        $this->recorded = TRUE;
         $user_id = get_current_user_id();
         if ($user_id) {
             return $this->messages ? (bool) update_user_option($user_id, self::OPTION_NAME, $this->messages) : (bool) delete_user_option($user_id, self::OPTION_NAME);
         }
-        return \FALSE;
+        return FALSE;
     }
     /**
      * @param array $messages
@@ -121,7 +121,7 @@ class AdminNotices
     private function print_messages(array $messages)
     {
         foreach ($messages as $type => $type_messages) {
-            if (!in_array($type, [self::ERROR, self::INFO, self::SUCCESS], \TRUE)) {
+            if (!in_array($type, [self::ERROR, self::INFO, self::SUCCESS], TRUE)) {
                 continue;
             }
             foreach ((array) $type_messages as list($message, $title, $timestamp)) {

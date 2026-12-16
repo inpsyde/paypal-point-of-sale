@@ -15,7 +15,7 @@ class WebhookRegistrationFailedNotice implements NoticeInterface
     public function accepts(string $currentState): bool
     {
         if ($currentState !== OnboardingState::ONBOARDING_COMPLETED) {
-            return \false;
+            return false;
         }
         return !$this->isWebhookRegistered;
     }

@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant;
 
 use Generator;
@@ -9,6 +10,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Builder\BuilderInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Repository\WooCommerce\Product\ProductRepositoryInterface;
 use WC_Product_Variable;
 use WC_Product_Variation;
+
 /**
  * Class WcVariationIterator
  *
@@ -22,8 +24,11 @@ use WC_Product_Variation;
 class WcVariationIterator implements IteratorAggregate
 {
     private WC_Product_Variable $wcProduct;
+
     private BuilderInterface $builder;
+
     private ProductRepositoryInterface $repository;
+
     /**
      * WcVariationIterator constructor.
      *
@@ -31,12 +36,17 @@ class WcVariationIterator implements IteratorAggregate
      * @param BuilderInterface $builder
      * @param ProductRepositoryInterface $repository
      */
-    public function __construct(WC_Product_Variable $wcProduct, BuilderInterface $builder, ProductRepositoryInterface $repository)
-    {
+    public function __construct(
+        WC_Product_Variable $wcProduct,
+        BuilderInterface $builder,
+        ProductRepositoryInterface $repository
+    ) {
+
         $this->wcProduct = $wcProduct;
         $this->builder = $builder;
         $this->repository = $repository;
     }
+
     /**
      * @inheritDoc
      *
@@ -46,17 +56,23 @@ class WcVariationIterator implements IteratorAggregate
     {
         foreach ($this->wcProduct->get_visible_children() as $wcProductVariantId) {
             $variation = $this->repository->findById($wcProductVariantId);
+
             if ($variation === null) {
                 continue;
             }
+
             assert($variation instanceof WC_Product_Variation);
+
             if (!$variation->is_purchasable()) {
                 continue;
             }
+
             $variationAttributes = (array) $variation->get_attributes();
+
             if (empty($variationAttributes)) {
                 continue;
             }
+
             yield $wcProductVariantId => $this->builder->build(VariantInterface::class, $variation);
         }
     }

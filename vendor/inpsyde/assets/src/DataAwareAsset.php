@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 interface DataAwareAsset extends Asset
@@ -9,6 +10,7 @@ interface DataAwareAsset extends Asset
      * @return array<mixed>
      */
     public function data(): array;
+
     /**
      * Add a conditional tag for your Asset.
      *

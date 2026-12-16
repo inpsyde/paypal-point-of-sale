@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Balance;
 
 class LocationBalanceCollection
@@ -9,6 +10,7 @@ class LocationBalanceCollection
      * @var LocationBalance[]
      */
     private array $collection = [];
+
     public function __construct(?array $locationBalances = [])
     {
         foreach ($locationBalances ?? [] as $locationBalance) {
@@ -17,6 +19,7 @@ class LocationBalanceCollection
             }
         }
     }
+
     /**
      * @param LocationBalance $locationBalance
      *
@@ -25,8 +28,10 @@ class LocationBalanceCollection
     public function add(LocationBalance $locationBalance): self
     {
         $this->collection[$locationBalance->locationUuid()] = $locationBalance;
+
         return $this;
     }
+
     /**
      * @param LocationBalance $locationBalance
      *
@@ -35,8 +40,10 @@ class LocationBalanceCollection
     public function remove(LocationBalance $locationBalance): self
     {
         unset($this->collection[$locationBalance->locationUuid()]);
+
         return $this;
     }
+
     /**
      * @param string $locationUuid
      *
@@ -46,6 +53,7 @@ class LocationBalanceCollection
     {
         return $this->collection[$locationUuid];
     }
+
     /**
      * @return LocationBalance[]
      */
@@ -53,12 +61,14 @@ class LocationBalanceCollection
     {
         return $this->collection;
     }
+
     /**
      * @return LocationBalanceCollection
      */
     public function reset(): self
     {
         $this->collection = [];
+
         return $this;
     }
 }
