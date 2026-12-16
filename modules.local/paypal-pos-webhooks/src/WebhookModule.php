@@ -12,8 +12,11 @@ use Inpsyde\Modularity\Module\ServiceModule;
 use Psr\Container\ContainerInterface;
 use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\Endpoint;
+use Syde\PayPal\PointOfSale\Webhooks\Rest\RejectedWebhookLogger;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\Verifier;
 use WP_CLI;
+use WP_REST_Request;
+use WP_REST_Response;
 
 class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
 {
@@ -41,6 +44,8 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
             }
         );
 
+        $this->registerRejectedWebhookLogger($container);
+
         add_action(
             'cli_init',
             static function () use ($container): void {
@@ -54,6 +59,15 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
             }
         );
 
+        add_action(
+            'paypal-point-of-sale.migrate',
+            static function () use ($container): void {
+                $storage = $container->get('paypal-pos.webhook.storage');
+                assert($storage instanceof WebhookStorageInterface);
+                $storage->addMissingDestinationHash();
+            }
+        );
+
         $bootstrap = $container->get('paypal-pos.webhook.bootstrap');
         assert($bootstrap instanceof Bootstrap);
 
@@ -63,8 +77,8 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
                 $bootstrap->activate();
             }
         );
-        // On update, subscribe existing installs to newly added events. Registration replaces the
-        // remote webhook, so it only runs when the stored subscription is missing an event.
+        // On update, subscribe existing installs to newly added events. Registration calls the
+        // PayPal POS API, so it only runs when the stored subscription is missing an event.
         add_action(
             'paypal-point-of-sale.migrate',
             function () use ($bootstrap, $container) {
@@ -134,6 +148,33 @@ class WebhookModule implements ServiceModule, ExtendingModule, ExecutableModule
                     ]
                 );
             }
+        );
+    }
+
+    private function registerRejectedWebhookLogger(ContainerInterface $container): void
+    {
+        add_filter(
+            'rest_post_dispatch',
+            // phpcs:ignore Syde.Functions.ArgumentTypeDeclaration.NoArgumentType
+            static function ($response, $server, $request) use ($container): mixed {
+                if (!$response instanceof WP_REST_Response || !$request instanceof WP_REST_Request) {
+                    return $response;
+                }
+
+                $namespace = $container->get('paypal-pos.webhook.listener.namespace');
+                $route = $container->get('paypal-pos.webhook.listener.route');
+                if ($request->get_route() !== "/{$namespace}{$route}") {
+                    return $response;
+                }
+
+                $rejectionLogger = $container->get('paypal-pos.webhook.rejection-logger');
+                assert($rejectionLogger instanceof RejectedWebhookLogger);
+                $rejectionLogger->log($request, $response);
+
+                return $response;
+            },
+            10,
+            3
         );
     }
 }
