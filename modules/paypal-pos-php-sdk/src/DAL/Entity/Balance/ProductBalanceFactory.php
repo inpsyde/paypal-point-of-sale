@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Balance;
 
 class ProductBalanceFactory
@@ -11,8 +12,14 @@ class ProductBalanceFactory
      *
      * @return ProductBalance
      */
-    public function create(string $locationUuid, LocationBalanceCollection $variants): ProductBalance
-    {
-        return new ProductBalance($locationUuid, $variants);
+    public function create(
+        string $locationUuid,
+        LocationBalanceCollection $variants
+    ): ProductBalance {
+
+        return new ProductBalance(
+            $locationUuid,
+            $variants
+        );
     }
 }

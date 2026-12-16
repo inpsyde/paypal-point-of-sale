@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 /**
@@ -12,6 +13,7 @@ class AssetCollection
      * @var Assets
      */
     protected array $assets = [];
+
     /**
      * @param Asset $asset
      *
@@ -23,6 +25,7 @@ class AssetCollection
         $handle = $asset->handle();
         $this->assets[$type][$handle] = $asset;
     }
+
     /**
      * @param string $handle
      * @param class-string $type
@@ -43,8 +46,10 @@ class AssetCollection
                 }
             }
         }
+
         return $found;
     }
+
     /**
      * @param string $handle
      *
@@ -63,8 +68,10 @@ class AssetCollection
                 }
             }
         }
+
         return $found;
     }
+
     /**
      * @param string $handle
      * @param class-string $type
@@ -75,6 +82,7 @@ class AssetCollection
     {
         return $this->get($handle, $type) !== null;
     }
+
     /**
      * @return Assets
      */

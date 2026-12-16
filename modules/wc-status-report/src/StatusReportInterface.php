@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\WcStatusReport;
 
 /**
@@ -9,6 +10,7 @@ namespace Syde\Vendor\Zettle\Inpsyde\WcStatusReport;
 interface StatusReportInterface
 {
     public function getTitle(): string;
+
     /**
      * @return iterable<ReportItemInterface>
      */

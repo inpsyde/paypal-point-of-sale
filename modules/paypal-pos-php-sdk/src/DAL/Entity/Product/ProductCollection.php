@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product;
 
 final class ProductCollection
@@ -9,12 +10,14 @@ final class ProductCollection
      * @var ProductInterface[]
      */
     private array $collection = [];
+
     public function __construct(ProductInterface ...$products)
     {
         foreach ($products as $product) {
             $this->add($product);
         }
     }
+
     /**
      * @param ProductInterface $product
      *
@@ -23,8 +26,10 @@ final class ProductCollection
     public function add(ProductInterface $product): self
     {
         $this->collection[spl_object_hash($product)] = $product;
+
         return $this;
     }
+
     /**
      * @param ProductInterface $product
      *
@@ -33,8 +38,10 @@ final class ProductCollection
     public function remove(ProductInterface $product): self
     {
         unset($this->collection[spl_object_hash($product)]);
+
         return $this;
     }
+
     public function get(string $uuid): ?ProductInterface
     {
         foreach ($this->collection as $item) {
@@ -42,8 +49,10 @@ final class ProductCollection
                 return $item;
             }
         }
+
         return null;
     }
+
     /**
      * @return ProductInterface[]
      */
@@ -51,12 +60,14 @@ final class ProductCollection
     {
         return $this->collection;
     }
+
     /**
      * @return ProductCollection
      */
     public function reset(): self
     {
         $this->collection = [];
+
         return $this;
     }
 }

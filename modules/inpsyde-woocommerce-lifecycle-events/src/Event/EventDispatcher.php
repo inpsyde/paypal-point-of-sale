@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\WcEvents\Event;
 
 /**
@@ -10,10 +11,14 @@ namespace Syde\Vendor\Zettle\Inpsyde\WcEvents\Event;
 class EventDispatcher
 {
     private ProductEventListenerRegistry $listenerProvider;
-    public function __construct(ProductEventListenerRegistry $listenerProvider)
-    {
+
+    public function __construct(
+        ProductEventListenerRegistry $listenerProvider
+    ) {
+
         $this->listenerProvider = $listenerProvider;
     }
+
     /**
      * Retrieves listeners for the current event from the $listenerProvider
      * and calls them.

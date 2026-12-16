@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Image;
 
 use UnexpectedValueException;
+
 /**
  * Uses file extension to determine image type.
  */
@@ -11,14 +13,16 @@ class ExtensionImageFormatRetriever implements ImageFormatRetrieverInterface
 {
     public function determineImageFormat(string $url): string
     {
-        $path = parse_url($url, \PHP_URL_PATH);
+        $path = parse_url($url, PHP_URL_PATH);
         if (!$path) {
             throw new UnexpectedValueException('Failed to parse image URL');
         }
-        $ext = pathinfo($path, \PATHINFO_EXTENSION);
+
+        $ext = pathinfo($path, PATHINFO_EXTENSION);
         if (!$ext) {
             throw new UnexpectedValueException('Failed to parse image URL');
         }
+
         switch (strtolower($ext)) {
             case 'jpg':
             case 'jpeg':
@@ -33,7 +37,7 @@ class ExtensionImageFormatRetriever implements ImageFormatRetrieverInterface
             case 'bmp':
                 return ImageFormat::BMP;
             default:
-                throw new UnexpectedValueException("Unsupported image type " . $ext);
+                throw new UnexpectedValueException("Unsupported image type " . $ext); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
         }
     }
 }

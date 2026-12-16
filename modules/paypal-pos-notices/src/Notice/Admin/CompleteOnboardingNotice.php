@@ -23,7 +23,7 @@ class CompleteOnboardingNotice implements NoticeInterface
     public function accepts(string $currentState): bool
     {
         if ($currentState === OnboardingState::ONBOARDING_COMPLETED) {
-            return \false;
+            return false;
         }
         return (bool) ($this->isPluginsPageCallback)();
     }

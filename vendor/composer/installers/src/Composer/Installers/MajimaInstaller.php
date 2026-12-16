@@ -9,7 +9,10 @@ namespace Composer\Installers;
 class MajimaInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('plugin' => 'plugins/{$name}/');
+    protected $locations = array(
+        'plugin' => 'plugins/{$name}/',
+    );
+
     /**
      * Transforms the names
      *
@@ -20,6 +23,7 @@ class MajimaInstaller extends \Composer\Installers\BaseInstaller
     {
         return $this->correctPluginName($vars);
     }
+
     /**
      * Change hyphenated names to camelcase
      *
@@ -31,9 +35,11 @@ class MajimaInstaller extends \Composer\Installers\BaseInstaller
         $camelCasedName = preg_replace_callback('/(-[a-z])/', function ($matches) {
             return strtoupper($matches[0][1]);
         }, $vars['name']);
+
         if (null === $camelCasedName) {
-            throw new \RuntimeException('Failed to run preg_replace_callback: ' . preg_last_error());
+            throw new \RuntimeException('Failed to run preg_replace_callback: '.preg_last_error());
         }
+
         $vars['name'] = ucfirst($camelCasedName);
         return $vars;
     }
