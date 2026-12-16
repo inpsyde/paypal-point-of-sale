@@ -82,7 +82,7 @@
         "php-stubs\/wordpress-stubs": "^5.4",
         "phpunit\/phpunit": "^8.0 || ^9.0",
         "symfony\/var-dumper": "^5.0",
-        "vlucas\/phpdotenv": "^4.1",
+        "vlucas\/phpdotenv": "^5.8.1",
         "webmozart\/path-util": "^2.3@stable",
         "phpstan\/phpstan": "^2.1",
         "phpstan\/phpstan-deprecation-rules": "^2.0",
@@ -141,5 +141,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+qa-n7-test-titles.2715b2a"
+    "version": "2.0.1+qa-n7-test-titles.f00b077"
 }
