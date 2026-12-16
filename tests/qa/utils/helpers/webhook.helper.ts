@@ -50,6 +50,7 @@ export async function ensureWebhookRegistered(
 	return getWebhookSigningKey( cli );
 }
 
+// WP-CLI, because REST doesn't expose the plugin's ID map table.
 async function getPosIdMapUuid(
 	cli: AnyCli,
 	localId: number,
