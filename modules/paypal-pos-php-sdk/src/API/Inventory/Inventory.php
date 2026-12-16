@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Inventory;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\UriInterface;
@@ -11,25 +12,39 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Location\Locati
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\BuilderException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\RestClientInterface;
+
 class Inventory
 {
     private UriInterface $uri;
+
     private RestClientInterface $restClient;
+
     private Locations $locationsClient;
+
     /**
      * @var Location[]
      */
     private array $locations = [];
+
     private BuilderInterface $builder;
+
     private string $integrationUuid;
-    public function __construct(UriInterface $uri, RestClientInterface $restClient, Locations $locationsClient, BuilderInterface $builder, string $integrationUuid)
-    {
+
+    public function __construct(
+        UriInterface $uri,
+        RestClientInterface $restClient,
+        Locations $locationsClient,
+        BuilderInterface $builder,
+        string $integrationUuid
+    ) {
+
         $this->uri = $uri;
         $this->restClient = $restClient;
         $this->locationsClient = $locationsClient;
         $this->builder = $builder;
         $this->integrationUuid = $integrationUuid;
     }
+
     /**
      * @return Location[]
      * @throws ZettleRestException
@@ -39,8 +54,10 @@ class Inventory
         if (!$this->locations) {
             $this->locations = $this->locationsClient->all();
         }
+
         return $this->locations;
     }
+
     /**
      * @param Transaction ...$transactions
      *
@@ -51,11 +68,22 @@ class Inventory
         $url = (string) $this->uri->withPath('/v3/movements');
         $changes = [];
         foreach ($transactions as $transaction) {
-            $changes[] = ['productUuid' => $transaction->productUuid(), 'variantUuid' => $transaction->variantUuid(), 'from' => $transaction->fromLocationUuid(), 'to' => $transaction->toLocationUuid(), 'change' => $transaction->change()];
+            $changes[] = [
+                'productUuid' => $transaction->productUuid(),
+                'variantUuid' => $transaction->variantUuid(),
+                'from' => $transaction->fromLocationUuid(),
+                'to' => $transaction->toLocationUuid(),
+                'change' => $transaction->change(),
+            ];
         }
-        $payload = ['movements' => $changes, 'identifier' => $this->integrationUuid];
+        $payload = [
+            'movements' => $changes,
+            'identifier' => $this->integrationUuid,
+        ];
+
         $this->restClient->post($url, $payload);
     }
+
     /**
      * @param string $productUuid
      * @param string $variantUuid
@@ -66,9 +94,17 @@ class Inventory
     public function purchase(string $productUuid, string $variantUuid, int $change): void
     {
         $locations = $this->locations();
-        $transaction = new Transaction($productUuid, $variantUuid, $locations['STORE']->uuid(), $locations['SOLD']->uuid(), $change);
+        $transaction = new Transaction(
+            $productUuid,
+            $variantUuid,
+            $locations['STORE']->uuid(),
+            $locations['SOLD']->uuid(),
+            $change
+        );
+
         $this->performTransactions($transaction);
     }
+
     /**
      * @param string $productUuid
      * @param string $variantUuid
@@ -78,12 +114,27 @@ class Inventory
      *
      * @throws ZettleRestException
      */
-    public function moveStock(string $productUuid, string $variantUuid, string $from, string $to, int $change): void
-    {
+    public function moveStock(
+        string $productUuid,
+        string $variantUuid,
+        string $from,
+        string $to,
+        int $change
+    ): void {
+
         $locations = $this->locations();
-        $transaction = new Transaction($productUuid, $variantUuid, $locations[$from]->uuid(), $locations[$to]->uuid(), $change);
+
+        $transaction = new Transaction(
+            $productUuid,
+            $variantUuid,
+            $locations[$from]->uuid(),
+            $locations[$to]->uuid(),
+            $change
+        );
+
         $this->performTransactions($transaction);
     }
+
     /**
      * @param string $productUuid
      * @param string $variantUuid
@@ -94,9 +145,17 @@ class Inventory
     public function supply(string $productUuid, string $variantUuid, int $change): void
     {
         $locations = $this->locations();
-        $transaction = new Transaction($productUuid, $variantUuid, $locations['SUPPLIER']->uuid(), $locations['STORE']->uuid(), $change);
+        $transaction = new Transaction(
+            $productUuid,
+            $variantUuid,
+            $locations['SUPPLIER']->uuid(),
+            $locations['STORE']->uuid(),
+            $change
+        );
+
         $this->performTransactions($transaction);
     }
+
     /**
      * @param string $productUuid
      *
@@ -104,8 +163,9 @@ class Inventory
      */
     public function startTracking(string $productUuid): void
     {
-        $this->setTracking($productUuid, \true);
+        $this->setTracking($productUuid, true);
     }
+
     /**
      * @param string $productUuid
      *
@@ -113,8 +173,9 @@ class Inventory
      */
     public function stopTracking(string $productUuid): void
     {
-        $this->setTracking($productUuid, \false);
+        $this->setTracking($productUuid, false);
     }
+
     /**
      * @param string $productUuid
      * @param bool $enable
@@ -124,9 +185,16 @@ class Inventory
     private function setTracking(string $productUuid, bool $enable): void
     {
         $url = (string) $this->uri->withPath('/v3/products');
-        $payload = [['productUuid' => $productUuid, 'tracking' => $enable ? 'enable' : 'disable']];
+        $payload = [
+            [
+                'productUuid' => $productUuid,
+                'tracking' => $enable ? 'enable' : 'disable',
+            ],
+        ];
+
         $this->restClient->post($url, $payload);
     }
+
     /**
      * @param string $productUuid
      * @param string $locationType
@@ -138,18 +206,27 @@ class Inventory
     {
         $locations = $this->locations();
         $locationUuid = $locations[$locationType]->uuid();
-        $url = (string) $this->uri->withPath("/v3/stock/{$locationUuid}/products/{$productUuid}");
+        $url = (string) $this->uri->withPath(
+            "/v3/stock/{$locationUuid}/products/{$productUuid}"
+        );
+
         $result = $this->restClient->get($url, []);
+
         try {
-            return $this->builder->build(InventoryEntity::class, $result);
+            return $this->builder->build(
+                InventoryEntity::class,
+                $result
+            );
         } catch (BuilderException $exception) {
             throw new ZettleRestException(
-                sprintf('Could not build Inventory entity of product %s after fetching it', esc_html($productUuid)),
+                sprintf(
+                    'Could not build Inventory entity of product %s after fetching it',
+                    esc_html($productUuid)
+                ),
                 0,
-                $result,
-                // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+                $result, // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
                 [],
-                $exception
+                $exception // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
             );
         }
     }

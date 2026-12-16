@@ -73,7 +73,7 @@ class SettingsFieldView implements OnboardingView
             if (isset($this->settingsApi->form_fields[$fieldId])) {
                 $fieldConfig = $this->settingsApi->form_fields[$fieldId];
                 unset($fieldConfig['custom_attributes'], $fieldConfig['zettle_hide']);
-                $field = $this->settingsApi->generate_settings_html([$fieldId => $fieldConfig], \false);
+                $field = $this->settingsApi->generate_settings_html([$fieldId => $fieldConfig], false);
                 // Output comes from WC_Settings_API::generate_settings_html, a trusted source.
                 // phpcs:ignore WordPressVIPMinimum.Functions.StripTags.StripTagsTwoParameters
                 $strippedField = strip_tags($field, sprintf('<%s>', implode('><', $this->allowedFieldTags)));

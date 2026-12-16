@@ -8,5 +8,7 @@ namespace Composer\Installers;
 class ModxInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('extra' => 'core/packages/{$name}/');
+    protected $locations = array(
+        'extra' => 'core/packages/{$name}/'
+    );
 }

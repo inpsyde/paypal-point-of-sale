@@ -1,14 +1,17 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\Validator;
 
 use InvalidArgumentException;
 use RuntimeException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\Jwt\ParserInterface;
+
 class Validator implements ValidatorInterface
 {
     private ParserInterface $parser;
+
     /**
      * Validator constructor.
      *
@@ -18,6 +21,7 @@ class Validator implements ValidatorInterface
     {
         $this->parser = $parser;
     }
+
     /**
      * {@inheritDoc}
      */
@@ -25,9 +29,10 @@ class Validator implements ValidatorInterface
     {
         try {
             $this->parser->parse($jwt);
-        } catch (InvalidArgumentException|RuntimeException $exception) {
-            return \false;
+        } catch (InvalidArgumentException | RuntimeException $exception) {
+            return false;
         }
-        return \true;
+
+        return true;
     }
 }

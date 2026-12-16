@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase;
 
 use DateTime;
@@ -9,6 +10,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Coordinates\Coo
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Purchase\Type\SourceType;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\User\User;
 use Syde\Vendor\Zettle\Symfony\Component\Uid\Uuid;
+
 final class PurchaseFactory
 {
     /**
@@ -35,8 +37,47 @@ final class PurchaseFactory
      *
      * @throws Exception
      */
-    public function create(string $uuid, DateTime $timestamp, string $country, string $currency, User $user, int $organizationId, int $purchaseNumber, float $amount, float $vatAmount, array $products, array $payments, array $vatAmounts, bool $receiptCopyAllowed, bool $refund, bool $refunded, ?Coordinates $coordinates = null, ?SourceType $sourceType = null, ?bool $published = null): Purchase
-    {
-        return new Purchase($uuid, (string) Uuid::v1(), $timestamp, $country, $currency, $user, $organizationId, $purchaseNumber, $amount, $vatAmount, $products, $payments, $vatAmounts, $receiptCopyAllowed, $refund, $refunded, $coordinates, $sourceType, $published);
+    public function create(
+        string $uuid,
+        DateTime $timestamp,
+        string $country,
+        string $currency,
+        User $user,
+        int $organizationId,
+        int $purchaseNumber,
+        float $amount,
+        float $vatAmount,
+        array $products,
+        array $payments,
+        array $vatAmounts,
+        bool $receiptCopyAllowed,
+        bool $refund,
+        bool $refunded,
+        ?Coordinates $coordinates = null,
+        ?SourceType $sourceType = null,
+        ?bool $published = null
+    ): Purchase {
+
+        return new Purchase(
+            $uuid,
+            (string) Uuid::v1(),
+            $timestamp,
+            $country,
+            $currency,
+            $user,
+            $organizationId,
+            $purchaseNumber,
+            $amount,
+            $vatAmount,
+            $products,
+            $payments,
+            $vatAmounts,
+            $receiptCopyAllowed,
+            $refund,
+            $refunded,
+            $coordinates,
+            $sourceType,
+            $published
+        );
     }
 }

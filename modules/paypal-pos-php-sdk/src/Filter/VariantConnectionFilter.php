@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Filter;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\LazyVariant;
@@ -12,6 +13,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundExcept
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
 use WC_Product;
+
 /**
  * Searches our ID-Map for an existing record and updates the Variant's UUID with it.
  * If none is found, it will wrap the Variant into a LazyVariant that will automatically
@@ -23,21 +25,28 @@ use WC_Product;
 class VariantConnectionFilter implements FilterInterface
 {
     private OneToOneMapInterface&MapRecordCreator $idMap;
+
     /**
      * @var array<int, VariantInterface>
      */
     private array $lazyPool = [];
-    public function __construct(OneToOneMapInterface&MapRecordCreator $idMap)
-    {
+
+    public function __construct(
+        OneToOneMapInterface&MapRecordCreator $idMap
+    ) {
+
         $this->idMap = $idMap;
+
         add_action('paypal-pos.clear-product-cache', function () {
             $this->lazyPool = [];
         });
     }
+
     public function accepts(mixed $entity, mixed $payload): bool
     {
         return $entity instanceof Variant and $payload instanceof WC_Product;
     }
+
     /**
      * @inheritDoc
      */
@@ -46,13 +55,16 @@ class VariantConnectionFilter implements FilterInterface
         assert($wcProduct instanceof WC_Product);
         assert($variant instanceof VariantTransferInterface);
         assert($variant instanceof StockQuantityAwareInterface);
+
         $wcProductId = (int) $wcProduct->get_id();
+
         try {
             /**
              * Try to fetch the existing UUID for the current Variant.
              * Then update the entity's uuid property with it
              */
             $remoteId = $this->idMap->remoteId($wcProductId);
+
             $variant->setUuid($remoteId);
         } catch (IdNotFoundException $exception) {
             /**
@@ -60,13 +72,19 @@ class VariantConnectionFilter implements FilterInterface
              */
             $variant = $this->getLazyVariant($wcProductId, $variant);
         }
+
         return $variant;
     }
-    private function getLazyVariant(int $localId, VariantTransferInterface&StockQuantityAwareInterface $variant): VariantInterface
-    {
+
+    private function getLazyVariant(
+        int $localId,
+        VariantTransferInterface&StockQuantityAwareInterface $variant
+    ): VariantInterface {
+
         if (!isset($this->lazyPool[$localId])) {
             $this->lazyPool[$localId] = new LazyVariant($localId, $variant, $this->idMap);
         }
+
         return $this->lazyPool[$localId];
     }
 }

@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\Jwt;
 
 use InvalidArgumentException;
 use RuntimeException;
+
 interface ParserInterface
 {
     /**

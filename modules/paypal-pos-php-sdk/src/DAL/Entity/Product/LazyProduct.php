@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
@@ -8,6 +9,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundExcept
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
+
 /**
  * A Decorator for regular product instances. LazyProducts will automatically sync themselves
  * to Zettle as soon as their uuid() getter is called.
@@ -16,18 +18,30 @@ class LazyProduct implements ProductTransferInterface
 {
     use ProductGetterDecoratorTrait;
     use ProductSetterDecoratorTrait;
+
     private ProductTransferInterface $base;
+
     private ?string $syncedUuid = null;
+
     private Products $productClient;
+
     private OneToOneMapInterface&MapRecordCreator $map;
+
     private int $localId;
-    public function __construct(int $localId, ProductTransferInterface $base, Products $productClient, OneToOneMapInterface&MapRecordCreator $map)
-    {
+
+    public function __construct(
+        int $localId,
+        ProductTransferInterface $base,
+        Products $productClient,
+        OneToOneMapInterface&MapRecordCreator $map
+    ) {
+
         $this->localId = $localId;
         $this->base = $base;
         $this->productClient = $productClient;
         $this->map = $map;
     }
+
     /**
      * @throws ZettleRestException
      */
@@ -42,9 +56,11 @@ class LazyProduct implements ProductTransferInterface
              * This might happen because of a concurrent web request.
              */
             $this->syncedUuid = $this->map->remoteId($this->localId());
+
             return $this->syncedUuid;
         } catch (IdNotFoundException $exception) {
         }
+
         $baseUuid = $this->base->uuid();
         /**
          * Try to read the product from Zettle first.
@@ -65,16 +81,20 @@ class LazyProduct implements ProductTransferInterface
             $this->syncedUuid = $result->uuid();
         }
         $this->map->createRecord($this->localId, $this->syncedUuid);
+
         return $this->syncedUuid;
     }
+
     public function localId(): int
     {
         return $this->localId;
     }
+
     protected function baseProduct(): ProductInterface
     {
         return $this->base;
     }
+
     protected function baseWritableProduct(): WritableProductInterface
     {
         return $this->base;

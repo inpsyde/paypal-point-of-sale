@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Payment\Type;
 
 use Syde\Vendor\Zettle\Werkspot\Enum\AbstractEnum;
+
 /**
  * @method static PaymentType cardPayment()
  * @method bool isCardPayment()

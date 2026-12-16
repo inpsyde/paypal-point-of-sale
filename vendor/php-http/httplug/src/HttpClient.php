@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Http\Client;
 
 use Syde\Vendor\Zettle\Psr\Http\Client\ClientInterface;
+
 /**
  * {@inheritdoc}
  *

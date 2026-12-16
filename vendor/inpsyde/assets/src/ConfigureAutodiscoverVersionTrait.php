@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 trait ConfigureAutodiscoverVersionTrait
@@ -12,7 +13,8 @@ trait ConfigureAutodiscoverVersionTrait
      * @see self::enableAutodiscoverVersion()
      *
      */
-    protected bool $autodiscoverVersion = \true;
+    protected bool $autodiscoverVersion = true;
+
     /**
      * Enable automatic discovering of the version if no version is set.
      *
@@ -23,9 +25,12 @@ trait ConfigureAutodiscoverVersionTrait
     public function enableAutodiscoverVersion()
     {
         // phpcs:enable Syde.Functions.ReturnTypeDeclaration.NoReturnType
-        $this->autodiscoverVersion = \true;
+
+        $this->autodiscoverVersion = true;
+
         return $this;
     }
+
     /**
      * Disable automatic discovering of the version if no version is set.
      *
@@ -36,7 +41,9 @@ trait ConfigureAutodiscoverVersionTrait
     public function disableAutodiscoverVersion()
     {
         // phpcs:enable Syde.Functions.ReturnTypeDeclaration.NoReturnType
-        $this->autodiscoverVersion = \false;
+
+        $this->autodiscoverVersion = false;
+
         return $this;
     }
 }

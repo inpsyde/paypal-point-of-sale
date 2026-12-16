@@ -1,23 +1,29 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\StateMachine\Event;
 
 use Syde\Vendor\Zettle\Psr\EventDispatcher\ListenerProviderInterface;
 use Syde\Vendor\Zettle\Psr\EventDispatcher\StoppableEventInterface;
+
 class ListenerProvider implements ListenerProviderInterface
 {
     use ParameterDeriverTrait;
+
     /** @var array<callable> */
     private array $listeners;
+
     public function __construct(callable ...$listeners)
     {
         $this->listeners = $listeners;
     }
+
     public function addListener(callable $listener): void
     {
         $this->listeners[] = $listener;
     }
+
     public function getListenersForEvent(object $event): iterable
     {
         $eventType = get_class($event);
@@ -41,6 +47,7 @@ class ListenerProvider implements ListenerProviderInterface
                 continue;
             }
         }
+
         return yield from [];
     }
 }
