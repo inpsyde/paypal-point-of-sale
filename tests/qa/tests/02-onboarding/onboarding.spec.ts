@@ -33,12 +33,10 @@ test.describe( 'Onboarding', () => {
 		await posSettings.assertWelcomeState();
 
 		await posSettings.connectButton().click();
-		await posSettings.page.waitForLoadState( 'load' );
 		await posSettings.assertApiCredentialsState();
 
 		await posSettings.apiKeyInput().fill( INVALID_API_KEY );
 		await posSettings.authenticateButton().click();
-		await posSettings.page.waitForLoadState( 'load' );
 
 		await posSettings.assertInvalidCredentialsState();
 	} );
@@ -49,14 +47,12 @@ test.describe( 'Onboarding', () => {
 		await posSettings.visit();
 
 		await posSettings.connectButton().click();
-		await posSettings.page.waitForLoadState( 'load' );
+		await posSettings.assertApiCredentialsState();
 		await posSettings.apiKeyInput().fill( INVALID_API_KEY );
 		await posSettings.authenticateButton().click();
-		await posSettings.page.waitForLoadState( 'load' );
 		await posSettings.assertInvalidCredentialsState();
 
 		await posSettings.startOverButton().click();
-		await posSettings.page.waitForLoadState( 'load' );
 		await posSettings.assertApiCredentialsState();
 	} );
 
