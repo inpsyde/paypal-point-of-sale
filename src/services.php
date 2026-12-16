@@ -10,6 +10,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Container\WritableContainerInterf
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Http\PageReloader;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Http\PageReloaderInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Logging\Logger\CompoundLogger;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\WpdbMap;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\CompositeValidator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\RequiredExtensionsValidator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\RequiredPluginsValidator;
@@ -160,6 +161,28 @@ return [
         };
     },
 
+    'paypal-pos.id-map.local-id-groups-sharing-remote-id' => static function (C $container): array {
+        $localIdGroups = [];
+        foreach (['paypal-pos.sdk.id-map.product', 'paypal-pos.sdk.id-map.variant'] as $mapId) {
+            $map = $container->get($mapId);
+            if ($map instanceof WpdbMap) {
+                $localIdGroups = [...$localIdGroups, ...array_values($map->localIdsSharingRemoteId())];
+            }
+        }
+
+        // Simple products use the same UUID as product and as variant, so they appear in both maps,
+        // possibly in a different link order. Sorted, both copies are equal and only one is kept.
+        $sortedGroups = array_map(
+            static function (array $localIds): array {
+                sort($localIds);
+
+                return $localIds;
+            },
+            $localIdGroups
+        );
+
+        return array_values(array_unique($sortedGroups, SORT_REGULAR));
+    },
     'inpsyde.wc-status-report.plugin.name' => static function (C $container): string {
         $plugin = $container->get('paypal-pos.plugin.properties');
         return $plugin->name();

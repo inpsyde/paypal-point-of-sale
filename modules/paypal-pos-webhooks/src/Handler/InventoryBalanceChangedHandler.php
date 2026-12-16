@@ -10,6 +10,7 @@ use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\EphemeralJobRepository;
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Inventory\Locations;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToManyMapInterface;
@@ -141,6 +142,17 @@ class InventoryBalanceChangedHandler implements WebhookHandler
 
             try {
                 $localId = $this->variantIdMap->localId($variantUuid);
+            } catch (AmbiguousIdException $exception) {
+                $this->logger->error(
+                    sprintf(
+                        '%s: skipping the stock change of PayPal Point of Sale variant %s because '
+                        . 'more than one WooCommerce product is linked to it',
+                        __CLASS__,
+                        $variantUuid
+                    )
+                );
+
+                continue;
             } catch (IdNotFoundException $exception) {
                 $this->logger->warning(
                     sprintf(
