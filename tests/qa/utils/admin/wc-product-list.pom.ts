@@ -33,10 +33,6 @@ const notSyncedStatusTexts: Record<
 
 /**
  * WooCommerce product admin list page with PayPal POS sync-status column assertions.
- *
- * NOTE: WooCommerceProductList has been contributed to @inpsyde/playwright-utils
- * (branch dev/wc-product-admin-pages) but is not yet published. Until then, the
- * product-specific list parts live here, on top of the generic PostList.
  */
 export class WcProductsPage extends PostList {
 	// ── Generic product list ──────────────────────────────────────────────────
