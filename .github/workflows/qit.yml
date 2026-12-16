@@ -40,7 +40,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'woo-e2e', 'security', 'malware']
+                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'woo-e2e', 'api-fuzz', 'security', 'malware']
         uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@c346d545b7141d85f6b19e82d4168da242d5ee53 # PR #325 head as of 2026-12-16, for POS-714
         secrets:
             WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
@@ -50,7 +50,8 @@ jobs:
             ARTIFACT_PATTERN: ${{ github.event_name == 'workflow_run' && 'zettle-pos-integration-*' || '' }}
             RUN_ID: ${{ github.event_name == 'workflow_run' && format('{0}', github.event.workflow_run.id) || '' }}
             ALLOW_WARNINGS: true
-            # woo-e2e runs WooCommerce's whole end-to-end suite; the other tests finish within the default 5 minutes.
-            TIMEOUT_MINUTES: ${{ matrix.test == 'woo-e2e' && 30 || 5 }}
+            # QIT's client waits up to 45 minutes for api-fuzz, and woo-e2e runs WooCommerce's whole end-to-end suite.
+            # The other tests finish within the default 5 minutes.
+            TIMEOUT_MINUTES: ${{ matrix.test == 'api-fuzz' && 50 || matrix.test == 'woo-e2e' && 30 || 5 }}
             QIT_TEST: ${{ matrix.test }}
             PLUGIN_FOLDER_NAME: 'zettle-pos-integration'
