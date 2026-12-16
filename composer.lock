@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4d5fbe10e55b1614dc752670ddab7abb",
+    "content-hash": "746f737597c5c5990e120ee82453d95b",
     "packages": [
         {
             "name": "brain/nonces",
@@ -6547,5 +6547,8 @@
         "ext-mbstring": "*"
     },
     "platform-dev": {},
+    "platform-overrides": {
+        "php": "8.2.0"
+    },
     "plugin-api-version": "2.11.0"
 }
