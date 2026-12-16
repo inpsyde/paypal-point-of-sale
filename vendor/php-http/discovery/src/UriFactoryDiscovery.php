@@ -4,6 +4,7 @@ namespace Syde\Vendor\Zettle\Http\Discovery;
 
 use Syde\Vendor\Zettle\Http\Discovery\Exception\DiscoveryFailedException;
 use Syde\Vendor\Zettle\Http\Message\UriFactory;
+
 /**
  * Finds a URI Factory.
  *
@@ -27,6 +28,7 @@ final class UriFactoryDiscovery extends ClassDiscovery
         } catch (DiscoveryFailedException $e) {
             throw new NotFoundException('No uri factories found. To use Guzzle, Diactoros or Slim Framework factories install php-http/message and the chosen message implementation.', 0, $e);
         }
+
         return static::instantiateClass($uriFactory);
     }
 }

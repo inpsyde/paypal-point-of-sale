@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\ContextInterface;
@@ -16,31 +17,45 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Repository\Zettle\Product\
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\VariableInventoryChecker;
 use WC_Product;
 use WC_Product_Variable;
+
 class ReExportProductJob implements Job
 {
     use VariableInventoryChecker;
+
     public const TYPE = 're-export-product';
+
     private ProductRepositoryInterface $repository;
+
     private WcProductRepositoryInterface $wcRepository;
+
     private OneToOneMapInterface&MapRecordCreator $variantMap;
+
     /**
      * @var callable
      */
     private $createJobRecord;
-    public function __construct(ProductRepositoryInterface $repository, WcProductRepositoryInterface $wcRepository, OneToOneMapInterface&MapRecordCreator $variantMap, callable $createJobRecord)
-    {
+
+    public function __construct(
+        ProductRepositoryInterface $repository,
+        WcProductRepositoryInterface $wcRepository,
+        OneToOneMapInterface&MapRecordCreator $variantMap,
+        callable $createJobRecord
+    ) {
+
         $this->repository = $repository;
         $this->wcRepository = $wcRepository;
         $this->variantMap = $variantMap;
         $this->createJobRecord = $createJobRecord;
     }
+
     /**
      * @inheritDoc
      */
     public function isUnique(): bool
     {
-        return \true;
+        return true;
     }
+
     /**
      * @inheritDoc
      */
@@ -48,25 +63,37 @@ class ReExportProductJob implements Job
     {
         return self::TYPE;
     }
+
     /**
      * @inheritDoc
      */
-    public function execute(ContextInterface $context, JobRepository $repository, LoggerInterface $logger): bool
-    {
+    public function execute(
+        ContextInterface $context,
+        JobRepository $repository,
+        LoggerInterface $logger
+    ): bool {
+
         $productId = (int) $context->args()->productId;
         $variationIds = (array) $context->args()->variationIds;
+
         // TODO: Debug and maybe we need to fetch the product from the DB with DataStoreFactory
         $product = $this->wcRepository->findById($productId);
+
         if ($product === null) {
             $logger->error("ProductTypeChanged: Product with Id: {$productId} not found.");
-            return \false;
+
+            return false;
         }
+
         if ($this->repository->findById($productId) !== null) {
             $this->removeProduct($product, $repository);
         }
+
         $this->exportProduct($product, $variationIds, $repository, $logger);
-        return \true;
+
+        return true;
     }
+
     /**
      * @param WC_Product $product
      * @param JobRepository $repository
@@ -76,14 +103,31 @@ class ReExportProductJob implements Job
     public function removeProduct(WC_Product $product, JobRepository $repository): bool
     {
         $jobs = [];
+
         $productId = (int) $product->get_id();
+
         if ($this->tracksInventory($product)) {
-            $jobs[] = ($this->createJobRecord)(SetInventoryTrackingJob::TYPE, ['productId' => $productId, 'state' => \false]);
+            $jobs[] = ($this->createJobRecord)(
+                SetInventoryTrackingJob::TYPE,
+                [
+                    'productId' => $productId,
+                    'state' => false,
+                ]
+            );
         }
-        $jobs[] = ($this->createJobRecord)(DeleteProductJob::TYPE, ['productId' => $productId]);
+
+        $jobs[] = ($this->createJobRecord)(
+            DeleteProductJob::TYPE,
+            [
+                'productId' => $productId,
+            ]
+        );
+
         $repository->add(...$jobs);
-        return \true;
+
+        return true;
     }
+
     /**
      * @param WC_Product $product
      * @param int[] $variationIds
@@ -92,18 +136,42 @@ class ReExportProductJob implements Job
      *
      * @return bool
      */
-    public function exportProduct(WC_Product $product, array $variationIds, JobRepository $repository, LoggerInterface $logger): bool
-    {
+    public function exportProduct(
+        WC_Product $product,
+        array $variationIds,
+        JobRepository $repository,
+        LoggerInterface $logger
+    ): bool {
+
         $productId = (int) $product->get_id();
+
         // Update Variations - remove old variations <-> variant mapping
         $updated = $this->unmapVariationIds($variationIds);
+
         if (!$updated) {
             $variations = implode(', ', $variationIds);
-            $logger->debug(sprintf("ProductTypeChange: Couldn't update variants %s mapping for Product: %s", $variations, $productId));
+
+            $logger->debug(
+                sprintf(
+                    "ProductTypeChange: Couldn't update variants %s mapping for Product: %s",
+                    $variations,
+                    $productId
+                )
+            );
         }
-        $repository->add(($this->createJobRecord)(ExportProductJob::TYPE, ['productId' => $productId]));
-        return \true;
+
+        $repository->add(
+            ($this->createJobRecord)(
+                ExportProductJob::TYPE,
+                [
+                    'productId' => $productId,
+                ]
+            )
+        );
+
+        return true;
     }
+
     /**
      * @param int[] $variationIds
      *
@@ -112,9 +180,11 @@ class ReExportProductJob implements Job
     private function unmapVariationIds(array $variationIds): bool
     {
         if (empty($variationIds)) {
-            return \false;
+            return false;
         }
+
         $deletedVariations = [];
+
         foreach ($variationIds as $variationId) {
             try {
                 $this->variantMap->deleteRecord($variationId, $this->variantMap->remoteId($variationId));
@@ -123,8 +193,10 @@ class ReExportProductJob implements Job
                 continue;
             }
         }
+
         return !empty($deletedVariations);
     }
+
     /**
      * @param WC_Product $product
      *
@@ -133,11 +205,15 @@ class ReExportProductJob implements Job
     private function tracksInventory(WC_Product $product): bool
     {
         if ((bool) $product->managing_stock()) {
-            return \true;
+            return true;
         }
-        if ($product instanceof WC_Product_Variable && $this->hasStockManagingVariations($product)) {
-            return \true;
+        if (
+            $product instanceof WC_Product_Variable
+            && $this->hasStockManagingVariations($product)
+        ) {
+            return true;
         }
-        return \false;
+
+        return false;
     }
 }

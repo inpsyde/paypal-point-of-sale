@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\ExceptionLoggingTrait;
@@ -15,6 +16,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\LazyPro
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\ProductInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Repository\WooCommerce\Product\ProductRepositoryInterface;
+
 /**
  * Class SetInventoryTrackingJob
  *
@@ -26,31 +28,52 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Repository\WooCommerce\Pro
 class SetInventoryTrackingJob implements Job
 {
     use ExceptionLoggingTrait;
+
     public const TYPE = 'set-inventory-tracking';
+
     private ProductRepositoryInterface $repository;
+
     private Inventory $inventoryClient;
+
     private BuilderInterface $builder;
-    public function __construct(ProductRepositoryInterface $repository, Inventory $inventoryClient, BuilderInterface $builder)
-    {
+
+    public function __construct(
+        ProductRepositoryInterface $repository,
+        Inventory $inventoryClient,
+        BuilderInterface $builder
+    ) {
+
         $this->repository = $repository;
         $this->inventoryClient = $inventoryClient;
         $this->builder = $builder;
     }
+
     /**
      * @inheritDoc
      */
-    public function execute(ContextInterface $context, JobRepository $repository, LoggerInterface $logger): bool
-    {
+    public function execute(
+        ContextInterface $context,
+        JobRepository $repository,
+        LoggerInterface $logger
+    ): bool {
+
         $productId = (int) $context->args()->productId;
         $wcProduct = $this->repository->findById($productId);
+
         if ($wcProduct === null) {
             $logger->warning("Could not find WC Product with ID {$productId}");
-            return \true;
+
+            return true;
         }
+
         if ($wcProduct->is_type(ProductType::VARIATION)) {
-            $logger->warning("Stock management at variation level is not supported from PayPal Point of Sale. ID:{$productId}");
-            return \true;
+            $logger->warning(
+                "Stock management at variation level is not supported from PayPal Point of Sale. ID:{$productId}"
+            );
+
+            return true;
         }
+
         try {
             /**
              * PHPStorm does not see the possible ZettleRestException otherwise
@@ -61,14 +84,19 @@ class SetInventoryTrackingJob implements Job
         } catch (ZettleRestException $exception) {
             $logger->error("Could not build Product for ID: {$productId}");
             $this->logException($exception, $logger);
-            return \true;
+
+            return true;
         }
+
         $state = (bool) $context->args()->state;
+
         if ($state) {
             return $this->startTracking($uuid, $productId, $logger);
         }
+
         return $this->stopTracking($uuid, $productId, $product, $logger);
     }
+
     /**
      * @param string $uuid
      * @param int $productId
@@ -76,18 +104,28 @@ class SetInventoryTrackingJob implements Job
      *
      * @return bool
      */
-    private function startTracking(string $uuid, int $productId, LoggerInterface $logger): bool
-    {
+    private function startTracking(
+        string $uuid,
+        int $productId,
+        LoggerInterface $logger
+    ): bool {
+
         try {
             $this->inventoryClient->startTracking($uuid);
         } catch (ZettleRestException $exception) {
-            $logger->error("Could not start Tracking of Product {$productId} | {$uuid}");
+            $logger->error(
+                "Could not start Tracking of Product {$productId} | {$uuid}"
+            );
             $this->logException($exception, $logger);
-            return \false;
+
+            return false;
         }
+
         $logger->info("Enabled inventory tracking for WC product {$productId} with UUID {$uuid}");
-        return \true;
+
+        return true;
     }
+
     /**
      * @param string $uuid
      * @param int $productId
@@ -96,25 +134,37 @@ class SetInventoryTrackingJob implements Job
      *
      * @return bool
      */
-    private function stopTracking(string $uuid, int $productId, ProductInterface $product, LoggerInterface $logger): bool
-    {
+    private function stopTracking(
+        string $uuid,
+        int $productId,
+        ProductInterface $product,
+        LoggerInterface $logger
+    ): bool {
+
         try {
             $this->inventoryClient->stopTracking($product->uuid());
         } catch (ZettleRestException $exception) {
-            $logger->error("Could not stop Tracking of Product {$productId} | {$uuid}");
+            $logger->error(
+                "Could not stop Tracking of Product {$productId} | {$uuid}"
+            );
             $this->logException($exception, $logger);
-            return \true;
+
+            return true;
         }
+
         $logger->info("Disabled inventory tracking for WC product {$productId} with UUID {$uuid}");
-        return \true;
+
+        return true;
     }
+
     /**
      * @inheritDoc
      */
     public function isUnique(): bool
     {
-        return \true;
+        return true;
     }
+
     /**
      * @inheritDoc
      */

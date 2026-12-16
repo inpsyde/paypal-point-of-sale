@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\WcEvents;
 
 use Closure;
@@ -12,6 +13,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionObject;
 use RuntimeException;
+
 class ParameterDeriver
 {
     /**
@@ -33,7 +35,7 @@ class ParameterDeriver
     {
         // This try-catch is only here to keep OCD linters happy about uncaught reflection exceptions.
         try {
-            switch (\true) {
+            switch (true) {
                 // See note on isClassCallable() for why this must be the first case.
                 case is_array($callable) && $this->isClassCallable($callable):
                     $reflect = new ReflectionClass($callable[0]);
@@ -64,11 +66,12 @@ class ParameterDeriver
             }
             $type = $rType->getName();
         } catch (ReflectionException $exception) {
-            throw new RuntimeException('Type error registering listener.', 0, $exception);
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+            throw new RuntimeException('Type error registering listener.', 0, $exception); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
         }
+
         return $type;
     }
+
     /**
      * Determines if a callable represents a function.
      *
@@ -83,6 +86,7 @@ class ParameterDeriver
         // We can't check for function_exists() because it may be included later by the time it matters.
         return is_string($callable);
     }
+
     /**
      * Determines if a callable represents a closure/anonymous function.
      *
@@ -94,6 +98,7 @@ class ParameterDeriver
     {
         return $callable instanceof Closure;
     }
+
     /**
      * Determines if a callable represents a method on an object.
      *
@@ -106,6 +111,7 @@ class ParameterDeriver
     {
         return is_array($callable) && is_object($callable[0]);
     }
+
     /**
      * Determines if a callable represents a static class method.
      *
@@ -127,6 +133,7 @@ class ParameterDeriver
     {
         return is_array($callable) && is_string($callable[0]) && class_exists($callable[0]);
     }
+
     /**
      * Determines if a callable is a class that has __invoke() method
      *

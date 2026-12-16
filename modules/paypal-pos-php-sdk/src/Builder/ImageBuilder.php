@@ -1,19 +1,27 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Builder;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Image\ConcreteImage;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Image\ImageInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\Validator\Image\UnexpectedImageUrlException;
+
 class ImageBuilder implements BuilderInterface
 {
-    public function build(string $className, mixed $payload, ?BuilderInterface $builder = null): ImageInterface
-    {
+    public function build(
+        string $className,
+        mixed $payload,
+        ?BuilderInterface $builder = null
+    ): ImageInterface {
+
         assert(is_array($payload));
         $lookupKey = $this->findLookupKey($payload);
+
         return new ConcreteImage($lookupKey);
     }
+
     private function findLookupKey(array $payload): string
     {
         if (array_key_exists('imageUrl', $payload) && !empty($payload['imageUrl'])) {
@@ -23,11 +31,14 @@ class ImageBuilder implements BuilderInterface
                 return (string) current($payload);
             }
         }
+
         if (array_key_exists('imageLookupKey', $payload) && !empty($payload['imageUrl'])) {
             return $payload['imageLookupKey'];
         }
+
         return (string) current($payload);
     }
+
     /**
      * @param string $url
      *
@@ -37,11 +48,18 @@ class ImageBuilder implements BuilderInterface
     private function lookupKeyFromZettleUrl(string $url): string
     {
         $matches = [];
-        $result = preg_match('~https://image.izettle.com/(?:product|productimage/[Lo])/(.*)~', $url, $matches);
+
+        $result = preg_match(
+            '~https://image.izettle.com/(?:product|productimage/[Lo])/(.*)~',
+            $url,
+            $matches
+        );
+
         if (!$result) {
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
             throw new UnexpectedImageUrlException("Could not parse image url " . $url);
         }
+
         return $matches[1];
     }
 }

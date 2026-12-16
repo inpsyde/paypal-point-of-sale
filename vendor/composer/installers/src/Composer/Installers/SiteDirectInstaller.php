@@ -5,7 +5,11 @@ namespace Composer\Installers;
 class SiteDirectInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('module' => 'modules/{$vendor}/{$name}/', 'plugin' => 'plugins/{$vendor}/{$name}/');
+    protected $locations = array(
+        'module' => 'modules/{$vendor}/{$name}/',
+        'plugin' => 'plugins/{$vendor}/{$name}/'
+    );
+
     /**
      * @param array<string, string> $vars
      * @return array<string, string>
@@ -14,6 +18,7 @@ class SiteDirectInstaller extends \Composer\Installers\BaseInstaller
     {
         return $this->parseVars($vars);
     }
+
     /**
      * @param array<string, string> $vars
      * @return array<string, string>
@@ -23,6 +28,7 @@ class SiteDirectInstaller extends \Composer\Installers\BaseInstaller
         $vars['vendor'] = strtolower($vars['vendor']) == 'sitedirect' ? 'SiteDirect' : $vars['vendor'];
         $vars['name'] = str_replace(array('-', '_'), ' ', $vars['name']);
         $vars['name'] = str_replace(' ', '', ucwords($vars['name']));
+
         return $vars;
     }
 }

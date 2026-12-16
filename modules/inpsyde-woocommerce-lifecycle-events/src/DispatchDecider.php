@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\WcEvents;
 
 use Syde\Vendor\Zettle\Inpsyde\WcEvents\Event\ProductChangeEvent;
+
 /**
  * Similar in intention to Toggle, but this class allows preventing dispatch on a per-event basis.
  * Has a method to add deciders from outside
@@ -12,6 +14,7 @@ class DispatchDecider
 {
     /** @var array<callable(ProductChangeEvent):bool> */
     private array $deciders;
+
     /**
      * DispatchDecider constructor.
      * TODO Discuss if there should be a discrete DeciderInterface instead of callable
@@ -22,6 +25,7 @@ class DispatchDecider
     {
         $this->deciders = $deciders;
     }
+
     /**
      * Calls all deciders and returns true if all deciders returned true
      *
@@ -33,11 +37,13 @@ class DispatchDecider
     {
         foreach ($this->deciders as $decider) {
             if (!$decider($event)) {
-                return \false;
+                return false;
             }
         }
-        return \true;
+
+        return true;
     }
+
     /**
      * Adds a new decider. Deciders are a callable that accepts a ProductChangeEvent
      * as its only parameter and returns boolean

@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Builder\Finance;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance\AccountTransaction;
+
 interface AccountTransactionBuilderInterface
 {
     /**
@@ -12,6 +14,7 @@ interface AccountTransactionBuilderInterface
      * @return AccountTransaction
      */
     public function buildFromArray(array $data): AccountTransaction;
+
     /**
      * @param AccountTransaction $accountTransaction
      *

@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance\Type\PeriodType;
+
 class PayoutInfoFactory
 {
     /**
@@ -15,8 +17,20 @@ class PayoutInfoFactory
      *
      * @return PayoutInfo
      */
-    public function create(float $totalBalance, string $currencyId, float $nextPayoutAmount, float $discountRemaining, string $period): PayoutInfo
-    {
-        return new PayoutInfo($totalBalance, $currencyId, $nextPayoutAmount, $discountRemaining, PeriodType::get($period));
+    public function create(
+        float $totalBalance,
+        string $currencyId,
+        float $nextPayoutAmount,
+        float $discountRemaining,
+        string $period
+    ): PayoutInfo {
+
+        return new PayoutInfo(
+            $totalBalance,
+            $currencyId,
+            $nextPayoutAmount,
+            $discountRemaining,
+            PeriodType::get($period)
+        );
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\ContextInterface;
@@ -10,21 +11,28 @@ use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
+
 class UnlinkVariantJob implements Job
 {
     public const TYPE = 'unlink-variant';
+
     private OneToOneMapInterface&MapRecordCreator $variantMap;
-    public function __construct(OneToOneMapInterface&MapRecordCreator $variantMap)
-    {
+
+    public function __construct(
+        OneToOneMapInterface&MapRecordCreator $variantMap
+    ) {
+
         $this->variantMap = $variantMap;
     }
+
     /**
      * @inheritDoc
      */
     public function isUnique(): bool
     {
-        return \true;
+        return true;
     }
+
     /**
      * @inheritDoc
      */
@@ -32,6 +40,7 @@ class UnlinkVariantJob implements Job
     {
         return self::TYPE;
     }
+
     /**
      * @param ContextInterface $context
      * @param JobRepository $repository
@@ -39,19 +48,26 @@ class UnlinkVariantJob implements Job
      *
      * @return bool
      */
-    public function execute(ContextInterface $context, JobRepository $repository, LoggerInterface $logger): bool
-    {
+    public function execute(
+        ContextInterface $context,
+        JobRepository $repository,
+        LoggerInterface $logger
+    ): bool {
         // Remove with VariationId
         if (isset($context->args()->variationId)) {
             return $this->removeWithVariationId((int) $context->args()->variationId, $logger);
         }
+
         // Remove with VariantUuid
         if (isset($context->args()->variantUuid)) {
             return $this->removeWithVariantUuid((string) $context->args()->variantUuid, $logger);
         }
+
         $logger->error("Can't unlink Variant - no valid variationId or variantUuid provided.");
-        return \true;
+
+        return true;
     }
+
     /**
      * @param int $variationId
      * @param LoggerInterface $logger
@@ -63,13 +79,15 @@ class UnlinkVariantJob implements Job
         try {
             $this->deleteVariantRecord($variationId, $this->variantMap->remoteId($variationId));
             $logger->info(sprintf('Deleted id-map entry for variant %s', $variationId));
-            return \true;
+
+            return true;
         } catch (IdNotFoundException $exception) {
             $logger->warning(sprintf('Could not delete id-map entry for variant %s', $variationId));
-            return \true;
-            // No reason to retry this job even in case of failure
+
+            return true; // No reason to retry this job even in case of failure
         }
     }
+
     /**
      * @param string $variantUuid
      * @param LoggerInterface $logger
@@ -81,13 +99,15 @@ class UnlinkVariantJob implements Job
         try {
             $this->deleteVariantRecord($this->variantMap->localId($variantUuid), $variantUuid);
             $logger->info(sprintf('Deleted id-map entry for remote variant %s', $variantUuid));
-            return \true;
+
+            return true;
         } catch (IdNotFoundException $exception) {
             $logger->warning(sprintf('Could not delete id-map entry for remote variant %s', $variantUuid));
-            return \true;
-            // No reason to retry this job even in case of a failure above
+
+            return true; // No reason to retry this job even in case of a failure above
         }
     }
+
     /**
      * @param int $variantId
      * @param string $uuid

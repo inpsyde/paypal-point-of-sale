@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest;
 
 use WP_REST_Request;
+
 interface Endpoint
 {
     /**
@@ -12,6 +14,7 @@ interface Endpoint
      * @return string[]
      */
     public function methods(): array;
+
     /**
      * Delegate Webhook Handlers
      *
