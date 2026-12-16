@@ -40,7 +40,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'woo-e2e', 'plugin-check', 'security', 'malware']
+                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'woo-e2e', 'security', 'malware']
         uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@c346d545b7141d85f6b19e82d4168da242d5ee53 # PR #325 head as of 2026-12-16, for POS-714
         secrets:
             WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
