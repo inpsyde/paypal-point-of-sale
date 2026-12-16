@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Syde\PayPal\PointOfSale;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
-use Psr\Container\ContainerInterface as C;
-use Syde\PayPal\PointOfSale\Container\WpOptionContainer;
-use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
-use Syde\PayPal\PointOfSale\Http\PageReloader;
-use Syde\PayPal\PointOfSale\Http\PageReloaderInterface;
-use Syde\PayPal\PointOfSale\Logging\Logger\CompoundLogger;
-use Syde\PayPal\PointOfSale\Validation\CompositeValidator;
-use Syde\PayPal\PointOfSale\Validation\RequiredExtensionsValidator;
-use Syde\PayPal\PointOfSale\Validation\RequiredPluginsValidator;
-use Syde\PayPal\PointOfSale\Validation\ValidatorInterface;
+use Syde\Vendor\Zettle\Psr\Container\ContainerInterface as C;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Container\WpOptionContainer;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Http\PageReloader;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Http\PageReloaderInterface;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Logging\Logger\CompoundLogger;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\CompositeValidator;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\RequiredExtensionsValidator;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\RequiredPluginsValidator;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\ValidatorInterface;
 use UnexpectedValueException;
 use WC_Tax;
 
