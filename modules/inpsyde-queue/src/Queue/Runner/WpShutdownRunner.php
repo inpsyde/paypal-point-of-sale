@@ -1,10 +1,12 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Runner;
 
 use Exception;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Processor\QueueProcessor;
+
 /**
  * Class WpShutdownRunner
  *
@@ -19,7 +21,8 @@ use Syde\Vendor\Zettle\Inpsyde\Queue\Processor\QueueProcessor;
  */
 class WpShutdownRunner implements Runner
 {
-    private bool $called = \false;
+    private bool $called = false;
+
     /**
      * Hook the QueueProcessor into the shutdown action.
      * Ensures that the Runner is only being onvoked once even if the hook is called multiple times.
@@ -28,16 +31,20 @@ class WpShutdownRunner implements Runner
      */
     public function initialize(QueueProcessor $queueProcessor): void
     {
-        add_action('shutdown', function () use ($queueProcessor): void {
-            if ($this->called) {
-                return;
-            }
-            $this->called = \true;
-            try {
-                $queueProcessor->process();
-            } catch (Exception $exception) {
-                //silence
-            }
-        }, -100);
+        add_action(
+            'shutdown',
+            function () use ($queueProcessor): void {
+                if ($this->called) {
+                    return;
+                }
+                $this->called = true;
+                try {
+                    $queueProcessor->process();
+                } catch (Exception $exception) {
+                    //silence
+                }
+            },
+            -100
+        );
     }
 }

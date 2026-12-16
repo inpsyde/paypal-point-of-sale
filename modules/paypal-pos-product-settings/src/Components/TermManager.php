@@ -1,15 +1,21 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings\Components;
 
 // phpcs:disable Syde.Functions.ReturnTypeDeclaration.NoReturnType
+
 use WP_Error;
+
 class TermManager
 {
     private string $name;
+
     private string $slug;
+
     private string $taxonomy;
+
     /**
      * ExcludeFromSync constructor.
      *
@@ -23,6 +29,7 @@ class TermManager
         $this->slug = $slug;
         $this->taxonomy = $taxonomy;
     }
+
     /**
      * @return string
      */
@@ -30,6 +37,7 @@ class TermManager
     {
         return $this->name;
     }
+
     /**
      * @return string
      */
@@ -37,6 +45,7 @@ class TermManager
     {
         return $this->slug;
     }
+
     /**
      * @return string
      */
@@ -44,20 +53,25 @@ class TermManager
     {
         return $this->taxonomy;
     }
+
     /**
      * @return int
      */
     public function id(): int
     {
         $term = $this->ensureTerm();
+
         if (is_wp_error($term)) {
             return 0;
         }
+
         if (!isset($term['term_id'])) {
             return 0;
         }
+
         return (int) $term['term_id'];
     }
+
     /**
      * Appends the specified taxonomy term to the incoming post object. If
      * the term doesn't already exist in the database, it will be created.
@@ -72,8 +86,10 @@ class TermManager
         if (is_wp_error($this->ensureTerm($args))) {
             return;
         }
-        wp_set_object_terms($postId, $this->slug(), $this->taxonomy(), \true);
+
+        wp_set_object_terms($postId, $this->slug(), $this->taxonomy(), true);
     }
+
     /**
      * @param int $postId
      */
@@ -81,6 +97,7 @@ class TermManager
     {
         wp_remove_object_terms($postId, [$this->slug()], $this->taxonomy());
     }
+
     /**
      * @param int $postId
      *
@@ -89,14 +106,17 @@ class TermManager
     public function hasTerm(int $postId): bool
     {
         $hasTerm = is_object_in_term($postId, $this->taxonomy(), $this->slug());
+
         if (is_wp_error($hasTerm)) {
-            return \false;
+            return false;
         }
+
         /**
          * @psalm-suppress RedundantCastGivenDocblockType
          */
         return (bool) $hasTerm;
     }
+
     /**
      * @param array|null $args
      *
@@ -105,11 +125,14 @@ class TermManager
     private function ensureTerm(?array $args = [])
     {
         $term = term_exists($this->slug(), $this->taxonomy());
+
         if ($term === 0 || $term === null) {
             $term = $this->createTerm($args);
         }
+
         return $term;
     }
+
     /**
      * @param array|null $args
      *
@@ -117,6 +140,15 @@ class TermManager
      */
     private function createTerm(?array $args = [])
     {
-        return wp_insert_term($this->name(), $this->taxonomy(), array_merge($args ?? [], ['slug' => $this->slug()]));
+        return wp_insert_term(
+            $this->name(),
+            $this->taxonomy(),
+            array_merge(
+                $args ?? [],
+                [
+                    'slug' => $this->slug(),
+                ]
+            )
+        );
     }
 }

@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets\Loader;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Asset;
+
 /**
  * Implementation of Symfony's Encore implementation of entrypoints.json which
  * supports splitEntryChunks and hashing.
@@ -20,15 +22,19 @@ class EncoreEntrypointsLoader extends AbstractWebpackLoader implements LoaderInt
         $directory = trailingslashit(dirname($resource));
         /** @var array{entrypoints:array{css?:string[], js?:string[]}} $data */
         $data = $data['entrypoints'] ?? [];
+
         $assets = [];
         foreach ($data as $handle => $filesByExtension) {
             $files = $filesByExtension['css'] ?? [];
             $assets = array_merge($assets, $this->extractAssets($handle, $files, $directory));
+
             $files = $filesByExtension['js'] ?? [];
             $assets = array_merge($assets, $this->extractAssets($handle, $files, $directory));
         }
+
         return $assets;
     }
+
     /**
      * @param string $handle
      * @param string[] $files
@@ -39,22 +45,37 @@ class EncoreEntrypointsLoader extends AbstractWebpackLoader implements LoaderInt
     protected function extractAssets(string $handle, array $files, string $directory): array
     {
         $assets = [];
+
         foreach ($files as $i => $file) {
-            $handle = $i > 0 ? "{$handle}-{$i}" : $handle;
+            $handle = $i > 0
+                ? "{$handle}-{$i}"
+                : $handle;
+
             $sanitizedFile = $this->sanitizeFileName($file);
-            $fileUrl = !$this->directoryUrl ? $file : $this->directoryUrl . $sanitizedFile;
+
+            $fileUrl = (!$this->directoryUrl)
+                ? $file
+                : $this->directoryUrl . $sanitizedFile;
+
             $filePath = $directory . $sanitizedFile;
+
             $asset = $this->buildAsset($handle, $fileUrl, $filePath);
+
             if ($asset !== null) {
                 $assets[] = $asset;
             }
         }
+
         foreach ($assets as $i => $asset) {
-            $dependencies = array_map(static function (Asset $asset): string {
-                return $asset->handle();
-            }, array_slice($assets, 0, $i));
+            $dependencies = array_map(
+                static function (Asset $asset): string {
+                    return $asset->handle();
+                },
+                array_slice($assets, 0, $i)
+            );
             $asset->withDependencies(...$dependencies);
         }
+
         return $assets;
     }
 }

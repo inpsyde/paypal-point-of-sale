@@ -1,21 +1,32 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity;
 
 class ZettlePayload implements Payload
 {
     private string $eventName;
+
     private string $organizationUuid;
+
     private string $messageUuid;
+
     private array $payload;
-    public function __construct(string $eventName, string $organizationUuid, string $messageUuid, array $payload)
-    {
+
+    public function __construct(
+        string $eventName,
+        string $organizationUuid,
+        string $messageUuid,
+        array $payload
+    ) {
+
         $this->eventName = $eventName;
         $this->organizationUuid = $organizationUuid;
         $this->messageUuid = $messageUuid;
         $this->payload = $payload;
     }
+
     /**
      * @inheritDoc
      */
@@ -23,6 +34,7 @@ class ZettlePayload implements Payload
     {
         return $this->eventName;
     }
+
     /**
      * @inheritDoc
      */
@@ -30,6 +42,7 @@ class ZettlePayload implements Payload
     {
         return $this->organizationUuid;
     }
+
     /**
      * @inheritDoc
      */
@@ -37,6 +50,7 @@ class ZettlePayload implements Payload
     {
         return $this->messageUuid;
     }
+
     /**
      * @inheritDoc
      */

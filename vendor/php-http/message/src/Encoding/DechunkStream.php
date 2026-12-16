@@ -15,6 +15,7 @@ class DechunkStream extends FilteredStream
     {
         return 'dechunk';
     }
+
     protected function writeFilter(): string
     {
         return 'chunk';

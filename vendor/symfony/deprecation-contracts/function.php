@@ -23,6 +23,6 @@ if (!\function_exists('Syde\Vendor\Zettle\trigger_deprecation')) {
      */
     function trigger_deprecation(string $package, string $version, string $message, mixed ...$args): void
     {
-        @\trigger_error(($package || $version ? "Since {$package} {$version}: " : '') . ($args ? \vsprintf($message, $args) : $message), \E_USER_DEPRECATED);
+        @\trigger_error(($package || $version ? "Since $package $version: " : '').($args ? \vsprintf($message, $args) : $message), \E_USER_DEPRECATED);
     }
 }

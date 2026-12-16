@@ -1,15 +1,18 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Builder\Repository\Variant;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Builder\BuilderInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantCollection;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantInterface;
 use WC_Product;
+
 class VariantBuilderRepository implements VariantBuilderRepositoryInterface
 {
     private BuilderInterface $builder;
+
     /**
      * VariantBuilderRepository constructor.
      *
@@ -19,13 +22,19 @@ class VariantBuilderRepository implements VariantBuilderRepositoryInterface
     {
         $this->builder = $builder;
     }
+
     /**
      * @inheritDoc
      */
-    public function addToCollection(WC_Product $wcProduct, VariantCollection $collection): VariantCollection
-    {
+    public function addToCollection(
+        WC_Product $wcProduct,
+        VariantCollection $collection
+    ): VariantCollection {
+
         $variant = $this->builder->build(VariantInterface::class, $wcProduct);
+
         $collection->add($variant);
+
         return $collection;
     }
 }

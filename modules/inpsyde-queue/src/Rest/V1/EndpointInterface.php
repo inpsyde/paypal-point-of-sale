@@ -1,32 +1,39 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Rest\V1;
 
 use WP_REST_Request;
 use WP_REST_Response;
+
 interface EndpointInterface
 {
     /**
      * @return string
      */
     public function methods(): string;
+
     /**
      * @return string
      */
     public function version(): string;
+
     /**
      * @return string
      */
     public function route(): string;
+
     /**
      * @return bool
      */
     public function permissionCallback(): bool;
+
     /**
      * @return array
      */
     public function args(): array;
+
     /**
      * Handle Endpoint Request
      *

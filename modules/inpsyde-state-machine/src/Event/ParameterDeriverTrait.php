@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\StateMachine\Event;
 
 use Closure;
@@ -12,6 +13,7 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionObject;
 use RuntimeException;
+
 /**
  * Utility trait to derive the type of event an event listener is for.
  */
@@ -30,9 +32,10 @@ trait ParameterDeriverTrait
         // phpcs:enable
         // We can't type hint $callable as it could be an array, and arrays are not callable.
         // Sometimes. Bah, PHP.
+
         // This try-catch is only here to keep OCD linters happy about uncaught reflection exceptions.
         try {
-            switch (\true) {
+            switch (true) {
                 // See note on isClassCallable() for why this must be the first case.
                 case is_array($callable) && $this->isClassCallable($callable):
                     $reflect = new ReflectionClass($callable[0]);
@@ -53,17 +56,19 @@ trait ParameterDeriverTrait
                 default:
                     throw new InvalidArgumentException('Not a recognized type of callable');
             }
+
             $rType = $params[0]->getType();
             if (!$rType instanceof ReflectionNamedType) {
                 throw new InvalidArgumentException('Listeners must declare an object type they can accept.');
             }
             $type = $rType->getName();
         } catch (ReflectionException $exception) {
-            throw new RuntimeException('Type error registering listener.', 0, $exception);
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+            throw new RuntimeException('Type error registering listener.', 0, $exception); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
         }
+
         return $type;
     }
+
     /**
      * Determines if a callable represents a function.
      *
@@ -77,6 +82,7 @@ trait ParameterDeriverTrait
         // We can't check for function_exists() because it may be included later by the time it matters.
         return is_string($callable);
     }
+
     /**
      * Determines if a callable represents a closure/anonymous function.
      *
@@ -87,6 +93,7 @@ trait ParameterDeriverTrait
     {
         return $callable instanceof Closure;
     }
+
     /**
      * Determines if a callable represents a method on an object.
      *
@@ -98,6 +105,7 @@ trait ParameterDeriverTrait
     {
         return is_array($callable) && is_object($callable[0]);
     }
+
     /**
      * Determines if a callable represents a static class method.
      *
@@ -119,8 +127,10 @@ trait ParameterDeriverTrait
     protected function isClassCallable(callable $callable): bool
     {
         // phpcs:enable
+
         return is_array($callable) && is_string($callable[0]) && class_exists($callable[0]);
     }
+
     /**
      * Determines if a callable is a class that has __invoke() method
      *

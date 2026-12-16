@@ -14,5 +14,7 @@ namespace Composer\Installers;
 class KanboardInstaller extends \Composer\Installers\BaseInstaller
 {
     /** @var array<string, string> */
-    protected $locations = array('plugin' => 'plugins/{$name}/');
+    protected $locations = array(
+        'plugin'  => 'plugins/{$name}/',
+    );
 }

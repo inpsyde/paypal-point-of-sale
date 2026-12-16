@@ -1,12 +1,15 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\User;
 
 final class User
 {
     private int $id;
+
     private string $displayName;
+
     /**
      * User constructor.
      *
@@ -18,6 +21,7 @@ final class User
         $this->id = $id;
         $this->displayName = $displayName;
     }
+
     /**
      * @return int
      */
@@ -25,6 +29,7 @@ final class User
     {
         return $this->id;
     }
+
     /**
      * @param int $id
      *
@@ -33,8 +38,10 @@ final class User
     public function setId(int $id): User
     {
         $this->id = $id;
+
         return $this;
     }
+
     /**
      * @return string
      */
@@ -42,6 +49,7 @@ final class User
     {
         return $this->displayName;
     }
+
     /**
      * @param string $displayName
      *
@@ -50,8 +58,10 @@ final class User
     public function setDisplayName(string $displayName): User
     {
         $this->displayName = $displayName;
+
         return $this;
     }
+
     /**
      * Return by default the E-Mail
      *
