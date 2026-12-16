@@ -456,8 +456,8 @@
         },
         {
             "name": "inpsyde\/inpsyde-debug",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/inpsyde-debug",
@@ -493,8 +493,8 @@
         },
         {
             "name": "inpsyde\/inpsyde-http-client",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/inpsyde-http-client",
@@ -523,8 +523,8 @@
         },
         {
             "name": "inpsyde\/inpsyde-queue",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/inpsyde-queue",
@@ -559,8 +559,8 @@
         },
         {
             "name": "inpsyde\/inpsyde-state-machine",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/inpsyde-state-machine",
@@ -594,8 +594,8 @@
         },
         {
             "name": "inpsyde\/inpsyde-woocommerce-lifecycle-events",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/inpsyde-woocommerce-lifecycle-events",
@@ -628,12 +628,12 @@
         },
         {
             "name": "inpsyde\/metabox-orchestra",
-            "version": "0.4.4",
-            "version_normalized": "0.4.4.0",
+            "version": "0.5.0",
+            "version_normalized": "0.5.0.0",
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/inpsyde\/MetaboxOrchestra\/zipball\/97aabb5d342e006d0e7ebeea906e06397aa50248",
-                "reference": "97aabb5d342e006d0e7ebeea906e06397aa50248",
+                "url": "https:\/\/api.github.com\/repos\/inpsyde\/MetaboxOrchestra\/zipball\/b36a2e861647af02d3cf97aa89ac5d905a6c20ed",
+                "reference": "b36a2e861647af02d3cf97aa89ac5d905a6c20ed",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -651,7 +651,7 @@
                 "doctrine\/instantiator": "^1.0",
                 "phpunit\/phpunit": "^8 | ^9"
             },
-            "time": "2023-01-20T15:44:29+00:00",
+            "time": "2025-08-15T07:33:55+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -689,7 +689,7 @@
             "description": "Package for OOP WordPress metabox orchestration.",
             "support": {
                 "issues": "https:\/\/github.com\/inpsyde\/MetaboxOrchestra\/issues",
-                "source": "https:\/\/github.com\/inpsyde\/MetaboxOrchestra\/tree\/0.4.4"
+                "source": "https:\/\/github.com\/inpsyde\/MetaboxOrchestra\/tree\/0.5.0"
             },
             "install-path": "..\/inpsyde\/metabox-orchestra"
         },
@@ -760,8 +760,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-assets",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-assets",
@@ -785,8 +785,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-auth",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-auth",
@@ -815,8 +815,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-logging",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-logging",
@@ -855,8 +855,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-notices",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-notices",
@@ -879,8 +879,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-onboarding",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-onboarding",
@@ -917,12 +917,12 @@
         },
         {
             "name": "inpsyde\/paypal-pos-php-sdk",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-php-sdk",
-                "reference": "0641ff71e15cf789822a33909ddf399605245bcf"
+                "reference": "63f26f9c4183b265dc8a75a70660eda0e0259293"
             },
             "require": {
                 "inpsyde\/modularity": "^1.7",
@@ -937,7 +937,7 @@
                 "inpsyde\/monkery-test-case": "^6.0.1",
                 "phpunit\/phpunit": "^8.0 || ^9.0",
                 "symfony\/var-dumper": "^5.0",
-                "vlucas\/phpdotenv": "^4.1"
+                "vlucas\/phpdotenv": "^5.8.1"
             },
             "type": "inpsyde-module",
             "installation-source": "dist",
@@ -958,8 +958,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-product-debug",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-product-debug",
@@ -982,8 +982,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-product-settings",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-product-settings",
@@ -1007,8 +1007,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-queue",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-queue",
@@ -1032,8 +1032,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-settings",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-settings",
@@ -1056,8 +1056,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-sync",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-sync",
@@ -1081,8 +1081,8 @@
         },
         {
             "name": "inpsyde\/paypal-pos-webhooks",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-webhooks",
@@ -1198,8 +1198,8 @@
         },
         {
             "name": "inpsyde\/wc-product-contracts",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/packages.local\/wc-product-contracts",
@@ -1232,8 +1232,8 @@
         },
         {
             "name": "inpsyde\/wc-status-report",
-            "version": "dev-dev\/main",
-            "version_normalized": "dev-dev\/main",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/inpsyde-wc-status-report",
@@ -1474,7 +1474,7 @@
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
-                    "Syde\\Vendor\\Zettle\\OomphInc\\ComposerInstallersExtender\\": "src\/"
+                    "OomphInc\\ComposerInstallersExtender\\": "src\/"
                 }
             },
             "notification-url": "https:\/\/repo.packagist.com\/inpsyde\/downloads\/",
