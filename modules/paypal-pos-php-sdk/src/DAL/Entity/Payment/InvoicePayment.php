@@ -1,15 +1,20 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Payment;
 
 use DateTime;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Payment\Type\PaymentType;
+
 final class InvoicePayment extends AbstractPaymentMethod
 {
     private string $orderUuid;
+
     private string $invoiceNumber;
+
     private DateTime $dueDate;
+
     /**
      * InvoicePayment constructor.
      *
@@ -19,13 +24,21 @@ final class InvoicePayment extends AbstractPaymentMethod
      * @param string $invoiceNumber
      * @param DateTime $dueDate
      */
-    public function __construct(string $uuid, float $amount, string $orderUuid, string $invoiceNumber, DateTime $dueDate)
-    {
+    public function __construct(
+        string $uuid,
+        float $amount,
+        string $orderUuid,
+        string $invoiceNumber,
+        DateTime $dueDate
+    ) {
+
         parent::__construct($uuid, $amount, PaymentType::invoicePayment());
+
         $this->orderUuid = $orderUuid;
         $this->invoiceNumber = $invoiceNumber;
         $this->dueDate = $dueDate;
     }
+
     /**
      * @return string
      */
@@ -33,6 +46,7 @@ final class InvoicePayment extends AbstractPaymentMethod
     {
         return $this->orderUuid;
     }
+
     /**
      * @return string
      */
@@ -40,6 +54,7 @@ final class InvoicePayment extends AbstractPaymentMethod
     {
         return $this->invoiceNumber;
     }
+
     /**
      * @return DateTime
      */

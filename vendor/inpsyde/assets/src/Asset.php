@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Assets;
 
 use Syde\Vendor\Zettle\Inpsyde\Assets\Handler\AssetHandler;
+
 interface Asset
 {
     // Location types
@@ -28,19 +30,31 @@ interface Asset
      * Hooks to Locations map
      * @var array<string,int>
      */
-    public const HOOK_TO_LOCATION = [Asset::HOOK_FRONTEND => Asset::FRONTEND, Asset::HOOK_BACKEND => Asset::BACKEND, Asset::HOOK_LOGIN => Asset::LOGIN, Asset::HOOK_CUSTOMIZER => Asset::CUSTOMIZER, Asset::HOOK_CUSTOMIZER_PREVIEW => Asset::CUSTOMIZER_PREVIEW, Asset::HOOK_BLOCK_ASSETS => Asset::BLOCK_ASSETS, Asset::HOOK_BLOCK_EDITOR_ASSETS => Asset::BLOCK_EDITOR_ASSETS, Asset::HOOK_ACTIVATE => Asset::ACTIVATE];
+    public const HOOK_TO_LOCATION = [
+        Asset::HOOK_FRONTEND => Asset::FRONTEND,
+        Asset::HOOK_BACKEND => Asset::BACKEND,
+        Asset::HOOK_LOGIN => Asset::LOGIN,
+        Asset::HOOK_CUSTOMIZER => Asset::CUSTOMIZER,
+        Asset::HOOK_CUSTOMIZER_PREVIEW => Asset::CUSTOMIZER_PREVIEW,
+        Asset::HOOK_BLOCK_ASSETS => Asset::BLOCK_ASSETS,
+        Asset::HOOK_BLOCK_EDITOR_ASSETS => Asset::BLOCK_EDITOR_ASSETS,
+        Asset::HOOK_ACTIVATE => Asset::ACTIVATE,
+    ];
+
     /**
      * Contains the full url to file.
      *
      * @return string
      */
     public function url(): string;
+
     /**
      * Returns the full file path to the asset.
      *
      * @return string
      */
     public function filePath(): string;
+
     /**
      * Define the full filePath to the Asset.
      *
@@ -49,40 +63,47 @@ interface Asset
      * @return static
      */
     public function withFilePath(string $filePath): Asset;
+
     /**
      * Name of the given asset.
      *
      * @return string
      */
     public function handle(): string;
+
     /**
      * A list of handle-dependencies.
      *
      * @return string[]
      */
     public function dependencies(): array;
+
     /**
      * @param string ...$dependencies
      *
      * @return static
      */
     public function withDependencies(string ...$dependencies): Asset;
+
     /**
      * The current version of the asset.
      *
      * @return string|null
      */
     public function version(): ?string;
+
     /**
      * @param string $version
      *
      * @return static
      */
     public function withVersion(string $version): Asset;
+
     /**
      * @return bool
      */
     public function enqueue(): bool;
+
     /**
      * @param bool|callable $enqueue
      *
@@ -91,6 +112,7 @@ interface Asset
      *  phpcs:disable Syde.Functions.ArgumentTypeDeclaration.NoArgumentType
      */
     public function canEnqueue($enqueue): Asset;
+
     /**
      * Location where the asset is enqueued.
      *
@@ -100,6 +122,7 @@ interface Asset
      * @example Asset::FRONTEND
      */
     public function location(): int;
+
     /**
      * Define a location based on Asset location types.
      *
@@ -108,12 +131,14 @@ interface Asset
      * @return static
      */
     public function forLocation(int $location): Asset;
+
     /**
      * Name of the handler class to register and enqueue the asset.
      *
      * @return class-string<AssetHandler>
      */
     public function handler(): string;
+
     /**
      * @param class-string<AssetHandler> $handler
      *

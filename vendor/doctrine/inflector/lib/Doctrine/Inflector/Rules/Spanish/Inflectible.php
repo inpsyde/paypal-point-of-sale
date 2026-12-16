@@ -1,12 +1,14 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Doctrine\Inflector\Rules\Spanish;
 
 use Syde\Vendor\Zettle\Doctrine\Inflector\Rules\Pattern;
 use Syde\Vendor\Zettle\Doctrine\Inflector\Rules\Substitution;
 use Syde\Vendor\Zettle\Doctrine\Inflector\Rules\Transformation;
 use Syde\Vendor\Zettle\Doctrine\Inflector\Rules\Word;
+
 class Inflectible
 {
     /**
@@ -20,6 +22,7 @@ class Inflectible
         yield new Transformation(new Pattern('/es$/'), '');
         yield new Transformation(new Pattern('/s$/'), '');
     }
+
     /**
      * @return Transformation[]
      */
@@ -35,6 +38,7 @@ class Inflectible
         yield new Transformation(new Pattern('/([^aeéiou])$/i'), '\1es');
         yield new Transformation(new Pattern('/$/'), 's');
     }
+
     /**
      * @return Substitution[]
      */

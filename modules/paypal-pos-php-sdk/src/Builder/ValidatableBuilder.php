@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Builder;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\InvalidBuilderPayloadException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidatorException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Validator\ValidatorInterface;
+
 /**
  * Class ValidatableBuilder
  * Decorated another Builder and validates its result
@@ -15,24 +17,29 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Validator\ValidatorInterfa
 class ValidatableBuilder implements BuilderInterface
 {
     private BuilderInterface $builder;
+
     private ValidatorInterface $validator;
+
     public function __construct(BuilderInterface $builder, ValidatorInterface $validator)
     {
         $this->builder = $builder;
         $this->validator = $validator;
     }
+
     public function build(string $className, mixed $payload, ?BuilderInterface $builder = null): mixed
     {
         try {
             $result = $this->builder->build($className, $payload, $builder ?? $this);
+
             if (!$this->validator->accepts($result)) {
                 return $result;
             }
+
             $this->validator->validate($result);
         } catch (ValidatorException $exception) {
-            throw new InvalidBuilderPayloadException($className, $payload, $exception->errorCodes(), $exception);
-            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+            throw new InvalidBuilderPayloadException($className, $payload, $exception->errorCodes(), $exception); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
         }
+
         return $result;
     }
 }

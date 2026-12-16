@@ -1,9 +1,11 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Runner;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Processor\QueueProcessor;
+
 /**
  * Interface Runner
  *

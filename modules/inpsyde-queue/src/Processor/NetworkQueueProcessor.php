@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Processor;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Exception\QueueException;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Logger\LoggerProviderInterface;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\JobRepository;
+
 /**
  * Class NetworkQueueProcessor
  *
@@ -17,22 +19,29 @@ use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\JobRepository;
 class NetworkQueueProcessor implements QueueProcessor, LoggerProviderInterface
 {
     use DecoratingLoggingProviderTrait;
+
     private QueueProcessor $inner;
+
     /**
      * @var callable The function returning NetworkState object
      */
     private $networkStateFactory;
+
     /**
      * NetworkQueueProcessor constructor.
      *
      * @param QueueProcessor $inner
      * @param callable $networkStateFactory The function returning NetworkState object
      */
-    public function __construct(QueueProcessor $inner, callable $networkStateFactory)
-    {
+    public function __construct(
+        QueueProcessor $inner,
+        callable $networkStateFactory
+    ) {
+
         $this->inner = $inner;
         $this->networkStateFactory = $networkStateFactory;
     }
+
     /**
      * @inheritDoc
      */
@@ -40,6 +49,7 @@ class NetworkQueueProcessor implements QueueProcessor, LoggerProviderInterface
     {
         return $this->inner->repository();
     }
+
     /**
      * Lock the queue, walk over all available jobs, unlock again
      *
@@ -51,8 +61,10 @@ class NetworkQueueProcessor implements QueueProcessor, LoggerProviderInterface
         $networkState = ($this->networkStateFactory)();
         $result = $this->inner->process();
         $networkState->restore();
+
         return $result;
     }
+
     protected function inner(): QueueProcessor
     {
         return $this->inner;

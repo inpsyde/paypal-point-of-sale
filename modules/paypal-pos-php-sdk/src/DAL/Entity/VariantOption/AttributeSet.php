@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption;
 
 /**
@@ -12,6 +13,7 @@ class AttributeSet
      * @var array<string, string[]>
      */
     protected array $set = [];
+
     /**
      * @param string $type
      * @param string $attribute
@@ -21,11 +23,14 @@ class AttributeSet
         if (empty($this->set[$type])) {
             $this->set[$type] = [];
         }
-        if (in_array($attribute, $this->set[$type], \true)) {
+
+        if (in_array($attribute, $this->set[$type], true)) {
             return;
         }
+
         $this->set[$type][] = $attribute;
     }
+
     /**
      * @param string $type
      */
@@ -35,6 +40,7 @@ class AttributeSet
             unset($this->set[$type]);
         }
     }
+
     /**
      * @param string $type
      *
@@ -44,13 +50,17 @@ class AttributeSet
     {
         if ($this->has($type)) {
             $value = $this->set[$type];
+
             if (!is_array($value)) {
                 return [$value];
             }
+
             return $value;
         }
+
         return [];
     }
+
     /**
      * @param string $type
      *
@@ -60,6 +70,7 @@ class AttributeSet
     {
         return array_key_exists($type, $this->set);
     }
+
     /**
      * Returns the Set as array
      *

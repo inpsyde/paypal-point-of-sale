@@ -15,7 +15,7 @@ class AsyncStyleOutputFilter implements AssetOutputFilter
      * @var bool
      * phpcs:enable Inpsyde.CodeQuality.LineLength
      */
-    private bool $polyfillPrinted = \false;
+    private bool $polyfillPrinted = false;
     /**
      * @param string $html
      * @param FilterAwareAsset $asset
@@ -38,7 +38,7 @@ class AsyncStyleOutputFilter implements AssetOutputFilter
         $output = sprintf((string) $format, esc_url($url), $html);
         if (!$this->polyfillPrinted) {
             $output .= "<script>{$this->polyfill}</script>";
-            $this->polyfillPrinted = \true;
+            $this->polyfillPrinted = true;
         }
         return $output;
     }

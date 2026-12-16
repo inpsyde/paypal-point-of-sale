@@ -5,6 +5,7 @@ namespace Syde\Vendor\Zettle\Http\Message\Formatter;
 use Syde\Vendor\Zettle\Http\Message\Formatter;
 use Syde\Vendor\Zettle\Psr\Http\Message\RequestInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\ResponseInterface;
+
 /**
  * A formatter that prints a cURL command for HTTP requests.
  *
@@ -20,13 +21,16 @@ class CurlCommandFormatter implements Formatter
         } elseif ('2.0' === $request->getProtocolVersion()) {
             $command .= ' --http2';
         }
+
         $method = strtoupper($request->getMethod());
         if ('HEAD' === $method) {
             $command .= ' --head';
         } elseif ('GET' !== $method) {
-            $command .= ' --request ' . $method;
+            $command .= ' --request '.$method;
         }
+
         $command .= $this->getHeadersAsCommandOptions($request);
+
         $body = $request->getBody();
         if ($body->getSize() > 0) {
             // escapeshellarg argument max length on Windows, but longer body in curl command would be impractical anyways
@@ -46,14 +50,18 @@ class CurlCommandFormatter implements Formatter
             if (empty($escapedData)) {
                 $escapedData = 'We couldn\'t not escape the data properly';
             }
+
             $command .= sprintf(' --data %s', $escapedData);
         }
+
         return $command;
     }
+
     public function formatResponse(ResponseInterface $response)
     {
         return '';
     }
+
     /**
      * Formats a response in context of its request.
      *
@@ -63,6 +71,7 @@ class CurlCommandFormatter implements Formatter
     {
         return $this->formatResponse($response);
     }
+
     /**
      * @return string
      */
@@ -73,12 +82,16 @@ class CurlCommandFormatter implements Formatter
             if ('host' === strtolower($name) && $values[0] === $request->getUri()->getHost()) {
                 continue;
             }
+
             if ('user-agent' === strtolower($name)) {
                 $command .= sprintf(' -A %s', escapeshellarg($values[0]));
+
                 continue;
             }
-            $command .= sprintf(' -H %s', escapeshellarg($name . ': ' . $request->getHeaderLine($name)));
+
+            $command .= sprintf(' -H %s', escapeshellarg($name.': '.$request->getHeaderLine($name)));
         }
+
         return $command;
     }
 }

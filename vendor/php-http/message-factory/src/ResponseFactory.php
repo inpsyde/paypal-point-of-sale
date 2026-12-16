@@ -4,6 +4,7 @@ namespace Syde\Vendor\Zettle\Http\Message;
 
 use Syde\Vendor\Zettle\Psr\Http\Message\ResponseInterface;
 use Syde\Vendor\Zettle\Psr\Http\Message\StreamInterface;
+
 /**
  * Factory for PSR-7 Response.
  *
@@ -26,5 +27,11 @@ interface ResponseFactory
      *
      * @return ResponseInterface
      */
-    public function createResponse($statusCode = 200, $reasonPhrase = null, array $headers = [], $body = null, $protocolVersion = '1.1');
+    public function createResponse(
+        $statusCode = 200,
+        $reasonPhrase = null,
+        array $headers = [],
+        $body = null,
+        $protocolVersion = '1.1'
+    );
 }

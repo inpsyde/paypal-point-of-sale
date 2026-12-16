@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Image;
 
 use Exception;
@@ -10,22 +11,36 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundExcept
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
+
 class LazyImage implements ImageInterface
 {
     private const FALLBACK = 'https://placehold.co/200x200.jpg?text=WooProduct';
+
     private ?ImageInterface $image = null;
+
     private string $localUrl = '';
+
     private Images $imageClient;
+
     private OneToOneMapInterface&MapRecordCreator $map;
+
     private int $localId;
+
     private UrlProviderInterface $urlProvider;
-    public function __construct(int $localId, UrlProviderInterface $urlProvider, Images $imageClient, OneToOneMapInterface&MapRecordCreator $map)
-    {
+
+    public function __construct(
+        int $localId,
+        UrlProviderInterface $urlProvider,
+        Images $imageClient,
+        OneToOneMapInterface&MapRecordCreator $map
+    ) {
+
         $this->imageClient = $imageClient;
         $this->map = $map;
         $this->localId = $localId;
         $this->urlProvider = $urlProvider;
     }
+
     /**
      * @inheritDoc
      */
@@ -33,6 +48,7 @@ class LazyImage implements ImageInterface
     {
         return $this->ensureImage()->imageLookupKey();
     }
+
     /**
      * @inheritDoc
      */
@@ -40,6 +56,7 @@ class LazyImage implements ImageInterface
     {
         return $this->ensureImage()->smallImageUrl();
     }
+
     /**
      * @inheritDoc
      */
@@ -47,6 +64,7 @@ class LazyImage implements ImageInterface
     {
         return $this->ensureImage()->largeImageUrl();
     }
+
     private function ensureImage(): ImageInterface
     {
         if (!$this->image) {
@@ -57,9 +75,11 @@ class LazyImage implements ImageInterface
                  */
                 $existingLookupKey = $this->map->remoteId($this->localId);
                 $this->image = new ConcreteImage($existingLookupKey);
+
                 return $this->image;
             } catch (IdNotFoundException $exception) {
             }
+
             try {
                 $url = $this->urlProvider->provide((string) $this->localId);
                 $this->image = $this->syncImage($url);
@@ -67,10 +87,16 @@ class LazyImage implements ImageInterface
                 // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
                 throw new Exception("Failed to sync image {$this->localId}: {$exception->getMessage()}");
             }
-            $this->map->createRecord($this->localId, $this->image->imageLookupKey());
+
+            $this->map->createRecord(
+                $this->localId,
+                $this->image->imageLookupKey()
+            );
         }
+
         return $this->image;
     }
+
     /**
      * Syncs the image url to Zettle and returns the ImageInterface from the REST client.
      * Will attempt to recover once with a generic fallback image URL.
@@ -82,7 +108,7 @@ class LazyImage implements ImageInterface
      * @return ImageInterface
      * @throws ZettleRestException
      */
-    private function syncImage(string $url, bool $throw = \false): ImageInterface
+    private function syncImage(string $url, bool $throw = false): ImageInterface
     {
         try {
             return $this->imageClient->create($url);
@@ -90,13 +116,15 @@ class LazyImage implements ImageInterface
             if ($throw) {
                 throw $exception;
             }
-            return $this->syncImage(self::FALLBACK, \true);
+            return $this->syncImage(self::FALLBACK, true);
         }
     }
+
     public function identifier(): string
     {
         return $this->localUrl;
     }
+
     /**
      * @return int
      */
