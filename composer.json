@@ -113,6 +113,9 @@
     "config": {
         "sort-packages": true,
         "optimize-autoloader": true,
+        "platform": {
+            "php": "8.2.0"
+        },
         "allow-plugins": {
             "dealerdirect\/phpcodesniffer-composer-installer": true,
             "composer\/package-versions-deprecated": true,
@@ -141,5 +144,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+develop.36c8e11"
+    "version": "2.0.1+develop.49e8f53"
 }
