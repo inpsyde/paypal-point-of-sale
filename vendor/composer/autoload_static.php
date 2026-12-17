@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb
+class ComposerStaticInit0fbb693961139d3eba4b483b943d1f40
 {
     public static $files = array (
         '9c67151ae59aff4788964ce8eb2a0f43' => __DIR__ . '/..' . '/clue/stream-filter/src/functions_include.php',
@@ -864,6 +864,9 @@ class ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\CompleteOnboardingNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/CompleteOnboardingNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\GlobalConnectionFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/GlobalConnectionFailedNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\IntegrationConnectionFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/IntegrationConnectionFailedNotice.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\SharedLinksRepairedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/SharedLinksRepairedNotice.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\WebhookRegisteredElsewhereNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/WebhookRegisteredElsewhereNotice.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\Admin\\WebhookRegistrationFailedNotice' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/Admin/WebhookRegistrationFailedNotice.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\NoticeDelegator' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/NoticeDelegator.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\Notice\\NoticeInterface' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/Notice/NoticeInterface.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Notices\\NoticesModule' => __DIR__ . '/../..' . '/modules/paypal-pos-notices/src/NoticesModule.php',
@@ -1099,6 +1102,7 @@ class ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\DAL\\Validator\\Payment\\PaymentValidator' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/DAL/Validator/Payment/PaymentValidator.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\DB\\DataMappingTable' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/DB/DataMappingTable.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\DB\\Table' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/DB/Table.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\AmbiguousIdException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/AmbiguousIdException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\BuilderException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/BuilderException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\BuilderNotFoundException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/BuilderNotFoundException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\IdNotFoundException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/IdNotFoundException.php',
@@ -1223,6 +1227,7 @@ class ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Sync\\Job\\EnqueueProductSyncJob' => __DIR__ . '/../..' . '/modules/paypal-pos-sync/src/Job/EnqueueProductSyncJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Sync\\Job\\ExportProductJob' => __DIR__ . '/../..' . '/modules/paypal-pos-sync/src/Job/ExportProductJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Sync\\Job\\ReExportProductJob' => __DIR__ . '/../..' . '/modules/paypal-pos-sync/src/Job/ReExportProductJob.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Sync\\Job\\RepairSharedLinksJob' => __DIR__ . '/../..' . '/modules/paypal-pos-sync/src/Job/RepairSharedLinksJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Sync\\Job\\SetInventoryTrackingJob' => __DIR__ . '/../..' . '/modules/paypal-pos-sync/src/Job/SetInventoryTrackingJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Sync\\Job\\SetStateJob' => __DIR__ . '/../..' . '/modules/paypal-pos-sync/src/Job/SetStateJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Sync\\Job\\SyncStockJob' => __DIR__ . '/../..' . '/modules/paypal-pos-sync/src/Job/SyncStockJob.php',
@@ -1267,6 +1272,7 @@ class ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\InventoryBalanceChangedJob' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Job/InventoryBalanceChangedJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\WebhookRegistrationJob' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Job/WebhookRegistrationJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\Endpoint' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/Endpoint.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\RejectedWebhookLogger' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/RejectedWebhookLogger.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\SignatureVerifier' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/SignatureVerifier.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\Verifier' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/Verifier.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\WebhookListenerEndpoint' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/WebhookListenerEndpoint.php',
@@ -1320,9 +1326,9 @@ class ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit4d5fbe10e55b1614dc752670ddab7abb::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit0fbb693961139d3eba4b483b943d1f40::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit0fbb693961139d3eba4b483b943d1f40::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit0fbb693961139d3eba4b483b943d1f40::$classMap;
 
         }, null, ClassLoader::class);
     }
