@@ -52,7 +52,7 @@
         "inpsyde/inpsyde-queue": "*",
         "inpsyde/inpsyde-state-machine": "*",
         "inpsyde/inpsyde-woocommerce-lifecycle-events": "*",
-        "inpsyde/metabox-orchestra": "^0.4.3",
+        "inpsyde/metabox-orchestra": "^0.5.0",
         "inpsyde/wc-product-contracts": "*",
         "inpsyde/wc-status-report": "*",
         "inpsyde/paypal-pos-assets": "*",
@@ -71,7 +71,7 @@
         "oomphinc/composer-installers-extender": "^2.0",
         "psr/container": "^1.1 || ^2.0",
         "psr/event-dispatcher": "^1.0",
-        "sniccowp/php-scoper-wordpress-excludes": "^6.8"
+        "sniccowp/php-scoper-wordpress-excludes": "^7.1"
     },
     "require-dev": {
         "brain/monkey": "^2.0",
@@ -81,8 +81,7 @@
         "php-stubs/woocommerce-stubs": "^4.3",
         "php-stubs/wordpress-stubs": "^5.4",
         "phpunit/phpunit": "^8.0 || ^9.0",
-        "symfony/var-dumper": "^5.0",
-        "vlucas/phpdotenv": "^4.1",
+        "vlucas/phpdotenv": "^5.8.1",
         "webmozart/path-util": "^2.3@stable",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-deprecation-rules": "^2.0",
@@ -113,6 +112,9 @@
     "config": {
         "sort-packages": true,
         "optimize-autoloader": true,
+        "platform": {
+            "php": "8.2.0"
+        },
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "composer/package-versions-deprecated": true,

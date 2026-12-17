@@ -33,6 +33,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantInventoryState\VariantInven
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption\VariantOption;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption\VariantOptionCollection;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\InvalidBuilderPayloadException;
 
 $key = static function (string $className): string {
     return "paypal-pos.sdk.builder.array.{$className}";
@@ -264,11 +265,25 @@ return [
     ),
     $key(Location::class) => $builder(
         static function (array $payload, B $builder): Location {
+            $uuid = $payload['inventoryUuid'] ?? null;
+            $type = $payload['inventoryType'] ?? null;
+            $name = $payload['name'] ?? null;
+            $description = $payload['description'] ?? null;
+
+            if (
+                !is_string($uuid)
+                || !is_string($name)
+                || !in_array($type, LocationType::getValidOptions(), true)
+                || ($description !== null && !is_string($description))
+            ) {
+                throw new InvalidBuilderPayloadException(Location::class, $payload, []); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+            }
+
             return new Location(
-                $payload['inventoryUuid'],
-                LocationType::get($payload['inventoryType']),
-                $payload['name'],
-                $payload['description'] ?? null,
+                $uuid,
+                LocationType::get($type),
+                $name,
+                $description,
                 isset($payload['defaultInventory']) && (bool) $payload['defaultInventory']
             );
         }
