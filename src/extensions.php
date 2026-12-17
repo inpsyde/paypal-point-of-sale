@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Syde\PayPal\PointOfSale;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
 use Exception;
-use Inpsyde\Debug\DebugProxyFactory;
-use Inpsyde\WcStatusReport\ReportItemFactoryInterface;
-use Psr\Container\ContainerInterface as C;
-use Psr\Log\LoggerInterface;
-use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\Organization;
-use Syde\PayPal\PointOfSale\PhpSdk\Psr18RestClient;
+use Syde\Vendor\Zettle\Inpsyde\Debug\DebugProxyFactory;
+use Syde\Vendor\Zettle\Inpsyde\WcStatusReport\ReportItemFactoryInterface;
+use Syde\Vendor\Zettle\Psr\Container\ContainerInterface as C;
+use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\Organization;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Psr18RestClient;
 use Throwable;
 
 return [

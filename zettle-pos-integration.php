@@ -9,7 +9,8 @@ declare(strict_types=1);
  * Plugin Name: PayPal Point of Sale
  * Plugin URI:  https://zettle.inpsyde.com/
  * Description: PayPal Point of Sale Integration for WooCommerce
- * Version:     {VERSION}
+ * Version: 2.0.1+cloudflared-tunnel-retry.aaa2901
+ * SHA: aaa29018b7fad46433825a12d4ad75d1749f26fc
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce
@@ -29,10 +30,10 @@ declare(strict_types=1);
  * phpcs:disable SlevomatCodingStandard.Complexity.Cognitive.ComplexityTooHigh
  */
 
-namespace Syde\PayPal\PointOfSale;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
-use Inpsyde\Modularity\Package;
-use Syde\PayPal\PointOfSale\Validation\ValidationFailedException;
+use Syde\Vendor\Zettle\Inpsyde\Modularity\Package;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\ValidationFailedException;
 
 (static function (): void {
     /**
