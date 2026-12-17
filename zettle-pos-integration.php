@@ -9,8 +9,8 @@ declare(strict_types=1);
  * Plugin Name: PayPal Point of Sale
  * Plugin URI:  https://zettle.inpsyde.com/
  * Description: PayPal Point of Sale Integration for WooCommerce
- * Version: 2.0.1+pos-714-qit-from-triggering-run.4d50f8b
- * SHA: 4d50f8beaa01b9e8e62ca3cf6e2d1ff120e41329
+ * Version: 2.0.1+pos-714-qit-from-triggering-run.aa24eb3
+ * SHA: aa24eb3d42b493448d5e81305cbe77d20e9ecccf
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce
