@@ -47,6 +47,7 @@ trait AttributeFormatterTrait
 
     private function attributeNameFromTaxonomy(WP_Taxonomy $taxonomy): string
     {
+        // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Must match WooCommerce's translated taxonomy label.
         $needle = __('Product', 'woocommerce');
         $label = $taxonomy->label;
 

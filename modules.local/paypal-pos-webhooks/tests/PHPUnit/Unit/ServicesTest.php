@@ -19,6 +19,8 @@ class ServicesTest extends BrainMonkeyWpTestCase
     {
         parent::setUp();
 
+        Functions\when('wp_parse_url')->alias('parse_url');
+
         $this->originalNgrokHost = getenv('NGROK_HOST');
         putenv('NGROK_HOST');
     }

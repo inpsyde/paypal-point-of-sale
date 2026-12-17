@@ -18,6 +18,10 @@ use Syde\PayPal\PointOfSale\Validation\ValidatorInterface;
 use UnexpectedValueException;
 use WC_Tax;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'paypal-pos.is-debug' => static function (C $container): bool {
         return defined('WP_DEBUG') && WP_DEBUG;
@@ -129,6 +133,22 @@ return [
     },
     'paypal-pos.version-option-key' => static function (): string {
         return 'zettle_pos_integration_version';
+    },
+    'paypal-pos.load-wordpress-org-language-pack' => static function (C $container): callable {
+        // WordPress.org names language packs after the plugin slug, which differs from the text domain,
+        // so WordPress never loads them for this domain on its own.
+        // phpcs:ignore Syde.Functions.ArgumentTypeDeclaration.NoArgumentType -- Hook data.
+        return static function ($locale = ''): void {
+            if (!is_string($locale) || $locale === '') {
+                $locale = determine_locale();
+            }
+
+            load_textdomain(
+                'paypal-point-of-sale',
+                WP_LANG_DIR . "/plugins/zettle-pos-integration-{$locale}.mo",
+                $locale
+            );
+        };
     },
     'paypal-pos.clear-cache' => static function (C $container): callable {
         $orgTransientKey = $container->get('paypal-pos.sdk.dal.provider.organization.transient-key');

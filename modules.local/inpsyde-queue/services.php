@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+
 namespace Inpsyde\Queue;
 
 use Inpsyde\Queue\Db\QueueTable;
@@ -37,6 +39,10 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Throwable;
 use wpdb;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $wire = static function (string ...$parts): callable {
     $class = array_shift($parts);

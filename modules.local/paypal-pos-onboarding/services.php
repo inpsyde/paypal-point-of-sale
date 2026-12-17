@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\Onboarding;
 
 use Inpsyde\Queue\Queue\Job\Job;
@@ -45,6 +48,10 @@ use Syde\PayPal\PointOfSale\Provider;
 use Syde\PayPal\PointOfSale\Settings\FieldRenderer\FieldRendererInterface;
 use WC_Admin_Settings;
 use wpdb;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 // phpcs:ignore Syde.Files.LineLength.TooLong
 

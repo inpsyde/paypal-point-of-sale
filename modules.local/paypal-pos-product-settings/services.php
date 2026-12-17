@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\ProductSettings;
 
 use MetaboxOrchestra\BoxAction;
@@ -22,6 +24,10 @@ use Syde\PayPal\PointOfSale\ProductSettings\Provider\ProductExcludeProvider;
 use Syde\PayPal\PointOfSale\ProductSettings\Provider\SyncVisibilityTaxonomyProvider;
 use Syde\PayPal\PointOfSale\ProductSettings\Taxonomy\ZettleSyncVisibilityTaxonomy;
 use Syde\PayPal\PointOfSale\Provider;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     'paypal-pos.product-settings.taxonomy.sync-visibility.key' =>

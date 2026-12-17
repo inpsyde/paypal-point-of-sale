@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+
 // phpcs:disable Syde.Functions.ReturnTypeDeclaration.NoReturnType
 // phpcs:disable SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint
 use Inpsyde\WcProductContracts\ProductType;
@@ -40,6 +42,10 @@ use Syde\PayPal\PointOfSale\PhpSdk\Iterator\WcProductAttachmentIterator;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\Uuid\Uuid;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $key = static function (string $className): string {
     return "paypal-pos.sdk.builder.woocommerce.{$className}";

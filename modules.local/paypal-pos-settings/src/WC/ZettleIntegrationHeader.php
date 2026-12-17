@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\Settings\WC;
 
 use Countable;
@@ -212,7 +214,7 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
             echo $this->renderButton(
                 __('Connect', 'paypal-point-of-sale'),
                 'save',
-                __('Save changes', 'woocommerce'),
+                __('Save changes', 'paypal-point-of-sale'),
                 false,
                 'btn btn-primary',
                 'btn',
