@@ -8,6 +8,7 @@ use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Products\Products;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\ProductInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant\VariantTransferInterface;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\AmbiguousIdException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
@@ -69,6 +70,22 @@ class DeleteVariableWithoutVariationsListener
             return;
         }
 
+        // The remote product is shared with another WooCommerce product; deleting it would break that
+        // product, so only this product's link is removed.
+        if ($this->productMap->isLinkedToAnotherLocalId($uuid, $productId)) {
+            $this->logger->warning(
+                sprintf(
+                    'Not deleting PayPal Point of Sale product %s, because more than one WooCommerce '
+                    . 'product is linked to it. Only the link of product %d is removed.',
+                    $uuid,
+                    $productId
+                )
+            );
+            $this->dissolveProductMapping($uuid, $productId);
+
+            return;
+        }
+
         /**
          * We now know that a remote products exists AND we just got rid of all Variations.
          * This means that we can no longer use our LOCAL data to clean up the id-map since
@@ -90,7 +107,7 @@ class DeleteVariableWithoutVariationsListener
             $this->dissolveProductMapping($uuid, $productId);
 
             if (!empty($variantUuids)) {
-                $this->dissolveVariantsMapping($variantUuids);
+                $this->dissolveVariantsMapping($variantUuids, $new);
             }
         } catch (ZettleRestException $exception) {
             $this->logger->warning($exception->getMessage());
@@ -135,15 +152,13 @@ class DeleteVariableWithoutVariationsListener
 
     /**
      * @param string[] $uuids
-     *
-     * @return bool
      */
-    protected function dissolveVariantsMapping(array $uuids): bool
+    protected function dissolveVariantsMapping(array $uuids, WC_Product_Variable $product): bool
     {
         $unresolvedVariants = [];
 
         foreach ($uuids as $uuid) {
-            $variantId = $this->variantIdFromUuid($uuid);
+            $variantId = $this->variantIdFromUuid($uuid, $product);
 
             if ($variantId === null) {
                 $unresolvedVariants[] = $uuid;
@@ -187,20 +202,36 @@ class DeleteVariableWithoutVariationsListener
         return $uuid;
     }
 
-    /**
-     * @param string $uuid
-     *
-     * @return int|null
-     */
-    private function variantIdFromUuid(string $uuid): ?int
+    private function variantIdFromUuid(string $uuid, WC_Product_Variable $product): ?int
     {
         try {
             $variantId = $this->variantMap->localId($uuid);
+        } catch (AmbiguousIdException $exception) {
+            return $this->findOwnVariationId($uuid, $product);
         } catch (IdNotFoundException $exception) {
             return null;
         }
 
         return $variantId;
+    }
+
+    /**
+     * The variant UUID is also linked to another product. Return only the variation of $product,
+     * so the other product's link is kept.
+     */
+    private function findOwnVariationId(string $uuid, WC_Product_Variable $product): ?int
+    {
+        foreach ($product->get_children() as $variationId) {
+            try {
+                if ($this->variantMap->remoteId((int) $variationId) === $uuid) {
+                    return (int) $variationId;
+                }
+            } catch (IdNotFoundException $exception) {
+                continue;
+            }
+        }
+
+        return null;
     }
 
     /**

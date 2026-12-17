@@ -29,7 +29,7 @@ jobs:
 
   publish:
     needs: validate
-    uses: inpsyde/reusable-workflows/.github/workflows/wordpress-org-release.yml@fc2aa6e2137206b3d6e8827f53581faab4ffe28b # PR #321 head as of 2026-12-16, pilot for POS-713
+    uses: inpsyde/reusable-workflows/.github/workflows/wordpress-org-release.yml@d675e64a2171abf543a14510b1ed9e7cbd9f6cb0 # main after merging PR #321
     with:
       DRY_RUN: ${{ inputs.DRY_RUN }}
       SVN_PLUGIN_SLUG: zettle-pos-integration

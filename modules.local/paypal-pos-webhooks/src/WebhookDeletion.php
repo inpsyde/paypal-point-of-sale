@@ -11,11 +11,11 @@ use Syde\PayPal\PointOfSale\PhpSdk\Exception\WebhookException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 
 /**
- * Unsubscribes all our webhooks.
+ * Unsubscribes our webhooks.
  */
 class WebhookDeletion
 {
-    private Webhook $local;
+    private string $listenerUrl;
 
     private Subscriptions $subscriptions;
 
@@ -27,22 +27,22 @@ class WebhookDeletion
     private $canManageWebhooks;
 
     public function __construct(
-        Webhook $local,
+        string $listenerUrl,
         Subscriptions $subscriptions,
         LoggerInterface $logger,
         callable $canManageWebhooks
     ) {
 
         $this->subscriptions = $subscriptions;
-        $this->local = $local;
+        $this->listenerUrl = $listenerUrl;
         $this->logger = $logger;
         $this->canManageWebhooks = $canManageWebhooks;
     }
 
     /**
-     * Execute Deletion of registered Webhooks, only for this destination
+     * Execute Deletion of registered Webhooks for the current website.
      *
-     * @return void
+     * Match on the current listener URL, not the destination stored on the webhook: a copied database keeps the original site's destination.
      *
      * @throws WebhookException|ZettleRestException
      */
@@ -63,7 +63,7 @@ class WebhookDeletion
         $webhooks = array_filter(
             $list,
             function (Webhook $remote): bool {
-                return (string) $remote->destination() === (string) $this->local->destination();
+                return (string) $remote->destination() === $this->listenerUrl;
             }
         );
 
