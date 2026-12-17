@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Logging\Logger;
 
 use Syde\Vendor\Zettle\Psr\Log\InvalidArgumentException;
@@ -8,6 +9,7 @@ use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use Syde\Vendor\Zettle\Psr\Log\LoggerTrait;
 use Syde\Vendor\Zettle\Psr\Log\LogLevel;
 use WC_Logger_Interface;
+
 /**
  * Class WooCommerceLogger
  * WooCommerce includes a logger interface, which is fully compatible to PSR-3,
@@ -20,12 +22,24 @@ use WC_Logger_Interface;
 class WooCommerceLogger implements LoggerInterface
 {
     use LoggerTrait;
-    protected const LOG_LEVELS = [LogLevel::EMERGENCY, LogLevel::ALERT, LogLevel::CRITICAL, LogLevel::ERROR, LogLevel::WARNING, LogLevel::NOTICE, LogLevel::INFO, LogLevel::DEBUG];
+
+    protected const LOG_LEVELS = [
+        LogLevel::EMERGENCY,
+        LogLevel::ALERT,
+        LogLevel::CRITICAL,
+        LogLevel::ERROR,
+        LogLevel::WARNING,
+        LogLevel::NOTICE,
+        LogLevel::INFO,
+        LogLevel::DEBUG,
+    ];
     private WC_Logger_Interface $wcLogger;
+
     public function __construct(WC_Logger_Interface $wcLogger)
     {
         $this->wcLogger = $wcLogger;
     }
+
     /**
      * phpcs:disable SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint
      *
@@ -33,15 +47,21 @@ class WooCommerceLogger implements LoggerInterface
      */
     public function log($level, $message, array $context = [])
     {
-        if (!in_array($level, self::LOG_LEVELS, \true)) {
+        if (!in_array($level, self::LOG_LEVELS, true)) {
             throw new InvalidArgumentException("Unknown log level " . esc_html($level));
         }
+
         if (!isset($context['source'])) {
             $context['source'] = 'paypal-point-of-sale';
         }
-        $interpolatedMessage = is_string($message) ? $this->interpolate($message, $this->getReplacements($context)) : $message;
+
+        $interpolatedMessage = is_string($message)
+            ? $this->interpolate($message, $this->getReplacements($context))
+            : $message;
+
         $this->wcLogger->log($level, $interpolatedMessage, $context);
     }
+
     /**
      * Interpolates the given values into the message placeholders.
      * based on
@@ -51,6 +71,7 @@ class WooCommerceLogger implements LoggerInterface
     {
         return strtr($message, $replace);
     }
+
     /**
      * Builds replacements list (for interpolate()) from the context values.
      * based on

@@ -1,13 +1,16 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Builder\Finance;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance\BalanceInfo;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Finance\BalanceInfoFactory;
+
 class BalanceInfoBuilder implements BalanceInfoBuilderInterface
 {
     private BalanceInfoFactory $balanceInfoFactory;
+
     /**
      * BalanceInfoBuilder constructor.
      * @param BalanceInfoFactory $balanceInfoFactory
@@ -16,6 +19,7 @@ class BalanceInfoBuilder implements BalanceInfoBuilderInterface
     {
         $this->balanceInfoFactory = $balanceInfoFactory;
     }
+
     /**
      * @inheritDoc
      */
@@ -23,13 +27,18 @@ class BalanceInfoBuilder implements BalanceInfoBuilderInterface
     {
         return $this->build($data);
     }
+
     /**
      * @inheritDoc
      */
     public function createDataArray(BalanceInfo $balanceInfo): array
     {
-        return ['totalBalance' => $balanceInfo->totalBalance(), 'currencyId' => $balanceInfo->currencyId()];
+        return [
+            'totalBalance' => $balanceInfo->totalBalance(),
+            'currencyId' => $balanceInfo->currencyId(),
+        ];
     }
+
     /**
      * @param array $data
      *
@@ -37,6 +46,9 @@ class BalanceInfoBuilder implements BalanceInfoBuilderInterface
      */
     private function build(array $data): BalanceInfo
     {
-        return $this->balanceInfoFactory->create($data['totalBalance'], $data['currencyId']);
+        return $this->balanceInfoFactory->create(
+            $data['totalBalance'],
+            $data['currencyId']
+        );
     }
 }

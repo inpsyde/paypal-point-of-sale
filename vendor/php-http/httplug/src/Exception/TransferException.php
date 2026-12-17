@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Http\Client\Exception;
 
 use Syde\Vendor\Zettle\Http\Client\Exception;
+
 /**
  * Base exception for transfer related exceptions.
  *

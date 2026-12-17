@@ -1,12 +1,15 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Metadata;
 
 class Source
 {
     private string $name;
+
     private bool $external;
+
     /**
      * @param string $name
      * @param bool $external
@@ -16,6 +19,7 @@ class Source
         $this->name = $name;
         $this->external = $external;
     }
+
     /**
      * @return string
      */
@@ -23,6 +27,7 @@ class Source
     {
         return $this->name;
     }
+
     /**
      * @return bool
      */

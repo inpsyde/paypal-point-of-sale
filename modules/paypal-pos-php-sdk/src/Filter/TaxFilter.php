@@ -1,11 +1,13 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Filter;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\TaxationType;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\LazyProduct;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\WritableProductInterface;
+
 /**
  * Sets taxExempt and usesDefaultTax to null for existing items
  * because we are not supposed to overwrite taxes after creation.
@@ -17,6 +19,7 @@ class TaxFilter implements FilterInterface
      * @var callable():string
      */
     protected $taxationType;
+
     /**
      * @param callable():string $taxationType Returns one of TaxationType values.
      * It's callback because of the recursive dependency.
@@ -25,22 +28,28 @@ class TaxFilter implements FilterInterface
     {
         $this->taxationType = $taxationType;
     }
+
     public function accepts(mixed $entity, mixed $payload): bool
     {
         // phpcs:enable
         return $entity instanceof WritableProductInterface && $this->existsRemotely($entity);
     }
+
     public function filter(mixed $entity, mixed $wcProduct): WritableProductInterface
     {
         // phpcs:enable
+
         assert($entity instanceof WritableProductInterface);
-        $entity->setTaxExempt(($this->taxationType)() === TaxationType::SALES_TAX ? null : \false);
+
+        $entity->setTaxExempt(($this->taxationType)() === TaxationType::SALES_TAX ? null : false);
         $entity->setUsesDefaultTax(null);
+
         return $entity;
     }
+
     private function existsRemotely(mixed $entity): bool
     {
         // phpcs:enable
-        return !$entity instanceof LazyProduct;
+        return !($entity instanceof LazyProduct);
     }
 }

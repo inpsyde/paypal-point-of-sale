@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DB;
 
 /**
@@ -9,12 +10,14 @@ namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DB;
 interface Table
 {
     public const MAX_INDEX_LENGTH = 191;
+
     /**
      * The name of the database table
      *
      * @return string
      */
     public function name(): string;
+
     /**
      * The table schema
      *

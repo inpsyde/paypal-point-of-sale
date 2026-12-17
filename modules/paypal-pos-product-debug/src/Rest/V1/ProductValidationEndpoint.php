@@ -1,6 +1,7 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductDebug\Rest\V1;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Status\SyncStatusCodes;
@@ -8,6 +9,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Validator\ProductValidator;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+
 /**
  * This Endpoint validates a product from passed productId and strategy
  * with the given product validator, returns a json response if the product
@@ -24,13 +26,17 @@ class ProductValidationEndpoint implements EndpointInterface
     public const METHODS = WP_REST_Server::READABLE;
     public const VERSION = 'v1';
     public const ROUTE = '/validate';
+
     public const STRATEGY_DEFAULT = 'default';
     public const STRATEGY_LOCAL_DB_CHECK = 'local-db-check';
+
     private ProductValidator $productValidator;
+
     public function __construct(ProductValidator $productValidator)
     {
         $this->productValidator = $productValidator;
     }
+
     /**
      * @inheritDoc
      */
@@ -38,6 +44,7 @@ class ProductValidationEndpoint implements EndpointInterface
     {
         return self::METHODS;
     }
+
     /**
      * @inheritDoc
      */
@@ -45,6 +52,7 @@ class ProductValidationEndpoint implements EndpointInterface
     {
         return self::VERSION;
     }
+
     /**
      * @inheritDoc
      */
@@ -52,6 +60,7 @@ class ProductValidationEndpoint implements EndpointInterface
     {
         return self::ROUTE;
     }
+
     /**
      * @inheritDoc
      */
@@ -59,6 +68,7 @@ class ProductValidationEndpoint implements EndpointInterface
     {
         return current_user_can('manage_woocommerce');
     }
+
     /**
      * @inheritDoc
      */
@@ -66,19 +76,32 @@ class ProductValidationEndpoint implements EndpointInterface
     {
         // phpcs:disable SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint
         // phpcs:disable Syde.Functions.ReturnTypeDeclaration.NoReturnType
-        return ['ids' => ['type' => 'array', 'default' => [], 'validate_callback' => static function (mixed $value): bool {
-            return is_array($value);
-        }, 'sanitize_callback' => static function (mixed $value): array {
-            return array_map(static function (mixed $item): int {
-                return (int) $item;
-            }, (array) $value);
-        }], 'strategy' => ['type' => 'string', 'validate_callback' => static function (mixed $value): bool {
-            return is_string($value);
-        }, 'sanitize_callback' => static function (mixed $value) {
-            return (string) sanitize_text_field($value);
-        }]];
+        return [
+            'ids' => [
+                'type' => 'array',
+                'default' => [],
+                'validate_callback' => static function (mixed $value): bool {
+                    return is_array($value);
+                },
+                'sanitize_callback' => static function (mixed $value): array {
+                    return array_map(static function (mixed $item): int {
+                        return (int) $item;
+                    }, (array) $value);
+                },
+            ],
+            'strategy' => [
+                'type' => 'string',
+                'validate_callback' => static function (mixed $value): bool {
+                    return is_string($value);
+                },
+                'sanitize_callback' => static function (mixed $value) {
+                    return (string) sanitize_text_field($value);
+                },
+            ],
+        ];
         // phpcs:enable
     }
+
     /**
      * @inheritDoc
      */
@@ -87,9 +110,12 @@ class ProductValidationEndpoint implements EndpointInterface
         $productIds = (array) $request->get_param('ids');
         $strategy = (string) $request->get_param('strategy');
         $strategy = !$strategy ? self::STRATEGY_DEFAULT : $strategy;
+
         $responseData = [];
+
         foreach ($productIds as $productId) {
-            $isValid = \true;
+            $isValid = true;
+
             switch ($strategy) {
                 case self::STRATEGY_LOCAL_DB_CHECK:
                     $result = $this->productValidator->validateWithLocalDBCheck($productId);
@@ -99,14 +125,21 @@ class ProductValidationEndpoint implements EndpointInterface
                     $result = $this->productValidator->validate($productId);
                     break;
             }
-            if (in_array(SyncStatusCodes::NO_VALID_PRODUCT_ID, $result, \true)) {
-                $isValid = \false;
+
+            if (in_array(SyncStatusCodes::NO_VALID_PRODUCT_ID, $result, true)) {
+                $isValid = false;
             }
-            if (in_array(SyncStatusCodes::NOT_SYNCED, $result, \true)) {
-                $isValid = \false;
+
+            if (in_array(SyncStatusCodes::NOT_SYNCED, $result, true)) {
+                $isValid = false;
             }
-            $responseData[$productId] = ['valid' => $isValid, 'statuses' => $result];
+
+            $responseData[$productId] = [
+                'valid' => $isValid,
+                'statuses' => $result,
+            ];
         }
+
         return new WP_REST_Response($responseData, 200);
     }
 }

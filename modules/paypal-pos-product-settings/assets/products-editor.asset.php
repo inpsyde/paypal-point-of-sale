@@ -1,5 +1,3 @@
-<?php
+<?php namespace Syde\Vendor\Zettle;
 
-namespace Syde\Vendor\Zettle;
-
-return array('dependencies' => array(), 'version' => '4c3c183ff48351d5c377');
+return array('dependencies' => array(), 'version' => 'd5018eba5509ff4eb980');

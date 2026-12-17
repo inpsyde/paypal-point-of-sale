@@ -1,15 +1,20 @@
 <?php
 
-declare (strict_types=1);
+declare(strict_types=1);
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Inventory;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Balance\LocationBalanceCollection;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Product\ProductCollection;
+
 final class LocationInventory
 {
     private string $uuid;
+
     private ProductCollection $trackedProducts;
+
     private LocationBalanceCollection $locationBalances;
+
     /**
      * LocationInventory constructor.
      *
@@ -17,12 +22,17 @@ final class LocationInventory
      * @param ProductCollection $trackedProducts
      * @param LocationBalanceCollection $locationBalances
      */
-    public function __construct(string $uuid, ProductCollection $trackedProducts, LocationBalanceCollection $locationBalances)
-    {
+    public function __construct(
+        string $uuid,
+        ProductCollection $trackedProducts,
+        LocationBalanceCollection $locationBalances
+    ) {
+
         $this->uuid = $uuid;
         $this->trackedProducts = $trackedProducts;
         $this->locationBalances = $locationBalances;
     }
+
     /**
      * @return string
      */
@@ -30,6 +40,7 @@ final class LocationInventory
     {
         return $this->uuid;
     }
+
     /**
      * @return ProductCollection
      */
@@ -37,6 +48,7 @@ final class LocationInventory
     {
         return $this->trackedProducts;
     }
+
     /**
      * @return LocationBalanceCollection
      */

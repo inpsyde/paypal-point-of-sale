@@ -3,6 +3,7 @@
 namespace Syde\Vendor\Zettle\Http\Discovery\Exception;
 
 use Syde\Vendor\Zettle\Http\Discovery\Exception;
+
 /**
  * Thrown when a discovery does not find any matches.
  *
@@ -10,7 +11,6 @@ use Syde\Vendor\Zettle\Http\Discovery\Exception;
  *
  * @author Márk Sági-Kazár <mark.sagikazar@gmail.com>
  */
-/* final */
-class NotFoundException extends \RuntimeException implements Exception
+/* final */ class NotFoundException extends \RuntimeException implements Exception
 {
 }
