@@ -143,5 +143,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+cloudflared-tunnel-retry.aaa2901"
+    "version": "2.0.1+cloudflared-tunnel-retry.7fcbfa2"
 }
