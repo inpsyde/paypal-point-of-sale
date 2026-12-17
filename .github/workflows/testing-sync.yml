@@ -31,8 +31,9 @@ jobs:
       # The webhook test (WebhookSubscriptionsTest) registers a real Zettle webhook and
       # needs a reachable HTTPS endpoint that returns 200.
       # So we run a minimal local responder and expose it via a cloudflared quick tunnel.
-      # Quick tunnels are rate-limited (HTTP 429) across the shared GitHub runner IPs, so we
-      # retry with a pause.
+      # Quick tunnels are rate-limited (HTTP 429) across the shared GitHub runner IPs, and a new
+      # tunnel hostname takes a few seconds before it is reachable. So we wait until the tunnel
+      # answers, and retry with a new tunnel after a pause if it doesn't.
       # Replacing this with ngrok is tracked in SDO-1326.
       - name: Start webhook responder
         run: nohup php -S 127.0.0.1:8080 .github/scripts/webhook-responder.php > responder.log 2>&1 &
@@ -42,6 +43,7 @@ jobs:
           chmod +x /usr/local/bin/cloudflared
           attempts=4
           url=""
+          reachable=""
           for attempt in $(seq 1 "$attempts"); do
             nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080 > cloudflared.log 2>&1 &
             pid=$!
@@ -52,7 +54,20 @@ jobs:
               kill -0 "$pid" 2>/dev/null || break
               sleep 1
             done
-            [ -n "$url" ] && break
+            if [ -n "$url" ]; then
+              # Resolve over DNS-over-HTTPS: an early lookup through the runner's resolver can
+              # cache the not-yet-existing hostname as missing.
+              for i in $(seq 1 12); do
+                if curl -fsS -o /dev/null --max-time 5 --doh-url https://1.1.1.1/dns-query "$url"; then
+                  reachable=1
+                  break
+                fi
+                sleep 5
+              done
+              [ -n "$reachable" ] && break
+              echo "Tunnel $url did not become reachable."
+              url=""
+            fi
             echo "Tunnel attempt $attempt/$attempts failed:"
             cat cloudflared.log
             kill "$pid" 2>/dev/null || true
