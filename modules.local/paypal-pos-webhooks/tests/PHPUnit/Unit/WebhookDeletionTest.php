@@ -1,100 +1,122 @@
 <?php
+
 declare(strict_types=1);
 
-use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Webhook;
-use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Subscriptions;
-use Syde\PayPal\PointOfSale\Webhooks\WebhookDeletion;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
 use Nyholm\Psr7\Uri;
 use Psr\Log\LoggerInterface;
+use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Webhook;
+use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Subscriptions;
+use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
+use Syde\PayPal\PointOfSale\Webhooks\WebhookDeletion;
 
 class WebhookDeletionTest extends BrainMonkeyWpTestCase
 {
-    private $defaultDestination;
-
-    private $localWebhook;
-    private $createdWebhook;
+    private const LOCAL_DESTINATION = 'https://example.local/webhook';
 
     private $subscriptions;
-
     private $logger;
-
-    private $canManageWebhooks;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->defaultDestination = new Uri('https://example.local');
-
-        $this->localWebhook = $this->mockHook();
-        $this->createdWebhook = $this->mockHook();
-
         $this->subscriptions = Mockery::mock(Subscriptions::class);
+        $this->logger = Mockery::mock(LoggerInterface::class)->shouldIgnoreMissing();
+    }
 
-        $this->logger = Mockery::mock(LoggerInterface::class);
+    private function createTestee(bool $canManageWebhooks = true): WebhookDeletion
+    {
+        return new WebhookDeletion(
+            self::LOCAL_DESTINATION,
+            $this->subscriptions,
+            $this->logger,
+            static fn(): bool => $canManageWebhooks
+        );
+    }
 
-        $this->canManageWebhooks = function (): bool {
-            return true;
-        };
+    private function remote(string $uuid, string $destination = self::LOCAL_DESTINATION): Webhook
+    {
+        $remote = Mockery::mock(Webhook::class);
+        $remote->allows('uuid')->andReturn($uuid);
+        $remote->allows('destination')->andReturn(new Uri($destination));
+
+        return $remote;
     }
 
     /**
-     * @dataProvider defaultTestData
+     * GIVEN several remote subscriptions pointing at this site
+     * WHEN the deletion is executed
+     * THEN every one of them is deleted
      */
-    public function testExecute(array $existing)
+    public function testDeletesAllSubscriptionsAtLocalDestination(): void
     {
-        if (!empty($existing)) {
-            $this->localWebhook
-                ->shouldReceive('destination')
-                ->atLeast(1)
-                ->andReturn($this->defaultDestination);
-        }
+        $this->subscriptions->allows('list')->andReturn([$this->remote('a'), $this->remote('b')]);
+        $this->subscriptions->expects('delete')->once()->with('a');
+        $this->subscriptions->expects('delete')->once()->with('b');
 
-        $this->subscriptions
-            ->shouldReceive('list')
-            ->once()
-            ->andReturn($existing);
-
-        /**
-         * Every existing webhook is deleted.
-         */
-        foreach ($existing as $existingHook) {
-            $id = uniqid();
-            $existingHook->shouldReceive('uuid')->andReturn($id);
-            $existingHook->shouldReceive('destination')->andReturn($this->defaultDestination);
-            $this->subscriptions->shouldReceive('delete')->once()->with($id);
-        }
-
-        $testee = new WebhookDeletion(
-            $this->localWebhook,
-            $this->subscriptions,
-            $this->logger,
-            $this->canManageWebhooks
-        );
-
-        $testee->execute();
-
-        $this->assertTrue(true); // fix no assertions warning
+        $this->createTestee()->execute();
     }
 
-    public function defaultTestData()
+    /**
+     * GIVEN remote subscriptions that point at another site
+     * WHEN the deletion is executed
+     * THEN only the subscription at the local destination is deleted
+     */
+    public function testKeepsSubscriptionsWithOtherDestination(): void
     {
-        yield 'no existing' => [
-            [],
-        ];
-        yield 'with existing' => [
-            [
-                $this->mockHook(),
-                $this->mockHook(),
-                $this->mockHook(),
-                $this->mockHook(),
-            ],
-        ];
+        $this->subscriptions->allows('list')->andReturn([
+            $this->remote('other', 'https://other.example/webhook'),
+            $this->remote('mine'),
+        ]);
+        $this->subscriptions->expects('delete')->once()->with('mine');
+        $this->subscriptions->expects('delete')->never()->with('other');
+
+        $this->createTestee()->execute();
     }
 
-    private function mockHook()
+    /**
+     * GIVEN a copied site whose account holds subscriptions only at the original site's URL
+     * WHEN the deletion is executed with this site's own listener URL
+     * THEN nothing is deleted, so the original site keeps receiving webhooks
+     */
+    public function testDeletesNothingWhenOnlyAnotherSitesSubscriptionsExist(): void
     {
-        return Mockery::mock(Webhook::class);
+        $this->subscriptions->allows('list')->andReturn([
+            $this->remote('original-1', 'https://original.example/webhook'),
+            $this->remote('original-2', 'https://original.example/webhook'),
+        ]);
+        $this->subscriptions->expects('delete')->never();
+
+        $this->createTestee()->execute();
+    }
+
+    /**
+     * GIVEN the account is not allowed to manage webhooks
+     * WHEN the deletion is executed
+     * THEN no subscription is listed or deleted
+     */
+    public function testDoesNothingWhenWebhooksCannotBeManaged(): void
+    {
+        $this->subscriptions->expects('list')->never();
+        $this->subscriptions->expects('delete')->never();
+
+        $this->createTestee(false)->execute();
+    }
+
+    /**
+     * GIVEN a subscription at the local destination that the API fails to delete
+     * WHEN the deletion is executed
+     * THEN the API exception is rethrown
+     */
+    public function testRethrowsWhenDeleteFails(): void
+    {
+        $failure = new ZettleRestException('delete boom');
+        $this->subscriptions->allows('list')->andReturn([$this->remote('a')]);
+        $this->subscriptions->allows('delete')->andThrow($failure);
+
+        $this->expectExceptionObject($failure);
+
+        $this->createTestee()->execute();
     }
 }
