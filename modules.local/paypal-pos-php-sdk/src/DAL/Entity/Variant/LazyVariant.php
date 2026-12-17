@@ -6,8 +6,10 @@ namespace Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Variant;
 
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Price\Price;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\IdNotFoundException;
+use Syde\PayPal\PointOfSale\PhpSdk\Map\LocalIdProvider;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\RemoteIdProvider;
+use Syde\PayPal\PointOfSale\PhpSdk\Uuid\Uuid;
 
 class LazyVariant implements VariantInterface, StockQuantityAwareInterface, PriceAwareInterface
 {
@@ -17,14 +19,14 @@ class LazyVariant implements VariantInterface, StockQuantityAwareInterface, Pric
 
     private VariantTransferInterface&StockQuantityAwareInterface $base;
 
-    private MapRecordCreator&RemoteIdProvider $recordCreator;
+    private MapRecordCreator&RemoteIdProvider&LocalIdProvider $recordCreator;
 
     private bool $persisted = false;
 
     public function __construct(
         int $localId,
         VariantTransferInterface&StockQuantityAwareInterface $base,
-        MapRecordCreator&RemoteIdProvider $recordCreator
+        MapRecordCreator&RemoteIdProvider&LocalIdProvider $recordCreator
     ) {
 
         $this->localId = $localId;
@@ -46,12 +48,42 @@ class LazyVariant implements VariantInterface, StockQuantityAwareInterface, Pric
             $remoteId = $this->recordCreator->remoteId($this->localId);
             $this->base->setUuid($remoteId);
         } catch (IdNotFoundException $exception) {
+            if ($this->recordCreator->isLinkedToAnotherLocalId($this->base->uuid(), $this->localId)) {
+                $this->base->setUuid((string) Uuid::fromPostId($this->localId));
+            }
             $this->recordCreator->createRecord($this->localId, $this->base->uuid());
         }
 
         $this->persisted = true;
 
         return $this->base->uuid();
+    }
+
+    /**
+     * Links this variant to a variant of an existing PayPal POS product that is reused: the UUID
+     * from the post ID first, else the base UUID, skipping a UUID that another local ID is linked to.
+     * Does nothing if this variant is already linked.
+     *
+     * @param string[] $remoteVariantUuids
+     */
+    public function linkToRemoteVariant(array $remoteVariantUuids): void
+    {
+        if ($this->persisted || $this->hasRemoteId()) {
+            return;
+        }
+
+        foreach ([(string) Uuid::fromPostId($this->localId), $this->base->uuid()] as $uuid) {
+            $isRemoteVariant = in_array($uuid, $remoteVariantUuids, true);
+            if (!$isRemoteVariant || $this->recordCreator->isLinkedToAnotherLocalId($uuid, $this->localId)) {
+                continue;
+            }
+
+            $this->base->setUuid($uuid);
+            $this->recordCreator->createRecord($this->localId, $uuid);
+            $this->persisted = true;
+
+            return;
+        }
     }
 
     public function defaultQuantity(): int
@@ -67,6 +99,17 @@ class LazyVariant implements VariantInterface, StockQuantityAwareInterface, Pric
     public function setPrice(?Price $price): void
     {
         $this->base->setPrice($price);
+    }
+
+    private function hasRemoteId(): bool
+    {
+        try {
+            $this->recordCreator->remoteId($this->localId);
+
+            return true;
+        } catch (IdNotFoundException $exception) {
+            return false;
+        }
     }
 
     protected function baseVariant(): VariantInterface

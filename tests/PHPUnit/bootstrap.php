@@ -18,7 +18,8 @@ if (!$envPhpUnitExists && getenv('GITHUB_ACTIONS') === false) {
 }
 
 if ($envPhpUnitExists) {
-    $dotenv = Dotenv\Dotenv::createImmutable($root, '.env.phpunit');
+    // The tests read their settings with getenv(), so the variables must go through putenv().
+    $dotenv = Dotenv\Dotenv::createUnsafeImmutable($root, '.env.phpunit');
     $dotenv->load();
 }
 
@@ -31,6 +32,10 @@ require_once $vendor.'inpsyde/wc-product-contracts/src/ProductState.php';
 require_once $vendor.'inpsyde/wc-product-contracts/src/ProductType.php';
 unset($root);
 unset($vendor);
+
+if (!defined('HOUR_IN_SECONDS')) {
+    define('HOUR_IN_SECONDS', 3600);
+}
 
 putenv('TESTS_PATH='.__DIR__);
 ini_set('error_reporting', E_ALL);
