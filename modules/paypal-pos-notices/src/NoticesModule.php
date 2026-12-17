@@ -32,6 +32,8 @@ class NoticesModule implements ServiceModule, ExecutableModule
             return true;
         }
 
+        add_action('admin_init', $container->get('paypal-pos.notices.dismiss-shared-links-repaired'));
+
         add_action(
             'admin_notices',
             static function () use ($container): void {
