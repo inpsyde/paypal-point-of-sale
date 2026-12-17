@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit9a6cac81b8dbde5467a493100c29596a
+class ComposerStaticInitc248c24f6d21ccdc23424f72c073052c
 {
     public static $files = array (
         '9c67151ae59aff4788964ce8eb2a0f43' => __DIR__ . '/..' . '/clue/stream-filter/src/functions_include.php',
@@ -1575,9 +1575,9 @@ class ComposerStaticInit9a6cac81b8dbde5467a493100c29596a
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit9a6cac81b8dbde5467a493100c29596a::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit9a6cac81b8dbde5467a493100c29596a::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit9a6cac81b8dbde5467a493100c29596a::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitc248c24f6d21ccdc23424f72c073052c::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitc248c24f6d21ccdc23424f72c073052c::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitc248c24f6d21ccdc23424f72c073052c::$classMap;
 
         }, null, ClassLoader::class);
     }
