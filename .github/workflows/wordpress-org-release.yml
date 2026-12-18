@@ -1,4 +1,4 @@
-name: Publish to WordPress.org
+name: WordPress.org release
 on:
   workflow_dispatch:
     inputs:
