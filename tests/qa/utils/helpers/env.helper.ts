@@ -62,7 +62,7 @@ export async function resetEnvironment( cli: AnyCli ): Promise< void > {
 async function resetRemoteEnvironment( cli: AnyCli ): Promise< void > {
 	checkEnvVars( [ 'SSH_LOGIN', 'SSH_HOST', 'SSH_PORT' ] );
 
-	const wpVersion = process.env.WP_VERSION ?? '7.0';
+	const wpVersion = process.env.WP_VERSION ?? 'latest';
 	const wpType = process.env.WP_TYPE ?? 'single';
 	const remoteCmd = `$HOME/bin/reset-wp.sh --wp-version=${ wpVersion } --wp-type=${ wpType }`;
 
