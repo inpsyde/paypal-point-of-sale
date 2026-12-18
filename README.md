@@ -86,8 +86,14 @@ to execute it only in a single module (after `cd` to its directory inside `modul
 
 ### Publishing to WordPress.org
 
-Releases are published via the [`Publish to WordPress.org`](.github/workflows/release.yml) GitHub Action, which wraps
-[`inpsyde/reusable-workflows`' `wordpress-org-release.yml`](https://github.com/inpsyde/reusable-workflows/blob/main/docs/wordpress-org-release.md).
+Two GitHub Actions write to the plugin's SVN repository on WordPress.org:
+
+* [`WordPress.org release`](.github/workflows/wordpress-org-release.yml) publishes a new plugin version.
+* [`WordPress.org plugin page`](.github/workflows/wordpress-org-plugin-page.yml) updates the plugin page between releases: `readme.txt`, banners, icons, and screenshots.
+
+#### Releasing a version
+
+The [`WordPress.org release`](.github/workflows/wordpress-org-release.yml) workflow wraps [`inpsyde/reusable-workflows`' `wordpress-org-release.yml`](https://github.com/inpsyde/reusable-workflows/blob/main/docs/wordpress-org-release.md).
 
 Trigger it manually (`workflow_dispatch`) with:
 
@@ -97,6 +103,23 @@ Trigger it manually (`workflow_dispatch`) with:
   [`Build`](.github/workflows/build.yml) workflow, `dev/main` → `main`), never a `dev/*` source branch — those still
   carry a `{VERSION}` placeholder instead of a real version number, and the workflow will refuse to run against one.
 * **`UPDATE_TRUNK_ONLY`** — when `true` (default), only SVN trunk is updated; set to `false` to also cut a new SVN tag.
+
+#### Updating the plugin page without a release
+
+The plugin page assets live in [`.wordpress-org/`](.wordpress-org), which mirrors the SVN `/assets` folder. The plugin zip does not include it.
+
+To change the plugin page, for example a new `Tested up to` value or a new screenshot:
+
+1. Change `readme.txt` or the files in `.wordpress-org/`, and merge the change into `dev/develop`.
+2. Run the [`WordPress.org plugin page`](.github/workflows/wordpress-org-plugin-page.yml) workflow from `dev/develop` with `DRY_RUN` on, and check the uploaded artifact. The workflow skips every other branch.
+3. Run it again with `DRY_RUN` off.
+
+The inputs:
+
+* **`SYNC_README`**: copies `readme.txt` to the SVN tag named in its `Stable tag`, and to trunk unless trunk holds unreleased changes. The `Stable tag` must match the one in SVN trunk: a new version goes out through a release.
+* **`SYNC_ASSETS`**: mirrors `.wordpress-org/` to SVN `/assets`. A file removed from `.wordpress-org/` is deleted on WordPress.org.
+
+The workflow wraps `wordpress-org-plugin-page.yml` from [`inpsyde/reusable-workflows`](https://github.com/inpsyde/reusable-workflows).
 
 ## Crafted by Syde
 
