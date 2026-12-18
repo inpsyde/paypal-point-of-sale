@@ -143,5 +143,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+pos-712-dedupe-webhook-retries.32c7480"
+    "version": "2.0.1+pos-712-dedupe-webhook-retries.b459300"
 }

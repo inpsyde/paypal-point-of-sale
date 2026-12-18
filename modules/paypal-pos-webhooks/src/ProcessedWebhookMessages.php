@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks;
 
+use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use wpdb;
 
 /**
@@ -23,9 +24,12 @@ class ProcessedWebhookMessages
 
     private wpdb $wpdb;
 
-    public function __construct(wpdb $wpdb)
+    private LoggerInterface $logger;
+
+    public function __construct(wpdb $wpdb, LoggerInterface $logger)
     {
         $this->wpdb = $wpdb;
+        $this->logger = $logger;
     }
 
     /**
@@ -41,9 +45,15 @@ class ProcessedWebhookMessages
             )
         );
 
-        // false (query error) still counts as a claim.
         if ($affectedRows === 0) {
             return false;
+        }
+
+        // A failed query counts as a claim.
+        if ($affectedRows === false) {
+            $this->logger->warning(
+                sprintf('Could not record webhook message %s: %s', $messageId, $this->wpdb->last_error)
+            );
         }
 
         $this->deleteExpired();

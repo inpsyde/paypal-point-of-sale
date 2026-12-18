@@ -41,11 +41,11 @@ if (!function_exists('humbug_phpscoper_expose_class')) {
     $exposedClasses = [
         'WP_CLI' => 'Syde\Vendor\Zettle\WP_CLI',
         'WP_CLI\ExitException' => 'Syde\Vendor\Zettle\WP_CLI\ExitException',
+        'PhpToken' => 'Syde\Vendor\Zettle\PhpToken',
         'ValueError' => 'Syde\Vendor\Zettle\ValueError',
-        'Stringable' => 'Syde\Vendor\Zettle\Stringable',
         'UnhandledMatchError' => 'Syde\Vendor\Zettle\UnhandledMatchError',
         'Attribute' => 'Syde\Vendor\Zettle\Attribute',
-        'PhpToken' => 'Syde\Vendor\Zettle\PhpToken',
+        'Stringable' => 'Syde\Vendor\Zettle\Stringable',
     ];
 
     $autoload = static function ($class) use ($exposedClasses) {
