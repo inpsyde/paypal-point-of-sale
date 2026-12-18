@@ -100,8 +100,15 @@ class WebhookListenerEndpoint implements Endpoint
             }
         }
 
+        // Kept claimed: a retry would reapply the variants that succeeded.
         if ($failed) {
-            $this->processedMessages->release($payload->messageId());
+            $this->logger->error(
+                sprintf(
+                    'Dropped webhook message %s (%s) after a handler failed.',
+                    $payload->messageId(),
+                    $payload->eventName()
+                )
+            );
         }
     }
 }

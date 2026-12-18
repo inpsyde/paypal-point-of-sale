@@ -8,7 +8,7 @@ use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
 use wpdb;
 
 /**
- * Claims each webhook message once. Uses wpdb because only INSERT IGNORE claims atomically.
+ * Claims each webhook message once. Raw wpdb: only INSERT IGNORE claims atomically.
  *
  * phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
  * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -61,9 +61,14 @@ class ProcessedWebhookMessages
         return true;
     }
 
-    public function release(string $messageId): void
+    public function deleteAll(): void
     {
-        $this->wpdb->delete($this->wpdb->options, ['option_name' => $this->optionName($messageId)]);
+        $this->wpdb->query(
+            (string) $this->wpdb->prepare(
+                "DELETE FROM {$this->wpdb->options} WHERE option_name LIKE %s",
+                $this->wpdb->esc_like(self::OPTION_PREFIX) . '%'
+            )
+        );
     }
 
     private function deleteExpired(): void
