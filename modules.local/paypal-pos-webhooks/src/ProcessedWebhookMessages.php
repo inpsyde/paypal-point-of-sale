@@ -7,10 +7,8 @@ namespace Syde\PayPal\PointOfSale\Webhooks;
 use wpdb;
 
 /**
- * Remembers which webhook messages were applied, so a redelivery of the same message is skipped.
- *
- * Each message is a non-autoloaded option. The rows are written through wpdb rather than the
- * Options API because only INSERT IGNORE claims a message atomically.
+ * Claims each webhook message once, so a redelivery is skipped.
+ * Rows go through wpdb instead of the Options API because only INSERT IGNORE claims atomically.
  *
  * phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
  * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -44,7 +42,7 @@ class ProcessedWebhookMessages
             )
         );
 
-        // Only an existing row means a duplicate: a failed query must not drop the message.
+        // A failed query (false) must not drop the message.
         if ($affectedRows === 0) {
             return false;
         }

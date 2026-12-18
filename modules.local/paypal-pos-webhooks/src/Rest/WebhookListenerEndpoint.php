@@ -129,7 +129,6 @@ class WebhookListenerEndpoint implements Endpoint
         }
 
         if ($failed) {
-            // Release the claim so a redelivery runs the handlers again.
             $this->processedMessages->release($payload->messageId());
         }
     }
