@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\Sync;
 
 use Exception;
@@ -53,6 +56,10 @@ use Syde\PayPal\PointOfSale\Sync\Status\SyncStatusCodes;
 use Syde\PayPal\PointOfSale\Sync\Validator\ProductValidator;
 use Throwable;
 use WC_Product_Variation;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $job = static function (string $type): string {
     return "paypal-pos.job.{$type}";

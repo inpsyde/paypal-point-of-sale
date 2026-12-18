@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\Sync;
 
 use Inpsyde\WcEvents\Event\ProductEventListenerRegistry;
 use Psr\Container\ContainerInterface;
 use Syde\PayPal\PointOfSale\Onboarding\SyncCollisionStrategy;
 use Syde\PayPal\PointOfSale\PhpSdk\Filter\PriceFilter;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     'paypal-pos.settings.fields.registry' =>
@@ -52,7 +58,7 @@ return [
                             ),
                             SyncCollisionStrategy::WIPE => __(
                                 'Replace PayPal Point of Sale library',
-                                'zettle-woocommerce'
+                                'paypal-point-of-sale'
                             ),
                         ],
                     ],

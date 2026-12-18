@@ -41,6 +41,16 @@ jobs:
             fail-fast: false
             matrix:
                 test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'woo-e2e', 'api-fuzz', 'security', 'malware']
+                # plugin-check fails any package whose version differs from readme.txt's Stable tag. Only a release
+                # build started by hand gets the release version; every other build adds the branch and commit to it.
+                include: >-
+                    ${{ fromJSON(
+                        github.event_name == 'workflow_run'
+                        && startsWith(github.event.workflow_run.head_branch, 'dev/release/')
+                        && github.event.workflow_run.event == 'workflow_dispatch'
+                        && '[{"test": "plugin-check"}]'
+                        || '[]'
+                    ) }}
         uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@5bb387e62bcd02bf3178130b4c2dcb4dc2ab1011 # main as of 2026-12-17
         secrets:
             WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}

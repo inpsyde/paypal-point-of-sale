@@ -78,6 +78,10 @@ use Syde\PayPal\PointOfSale\Provider;
 use Symfony\Component\Uid\Uuid;
 use wpdb;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return array_merge(
     [
         'paypal-pos.sdk.dal.table.name' => static function (): string {

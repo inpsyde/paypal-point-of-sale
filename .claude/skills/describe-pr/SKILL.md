@@ -1,6 +1,6 @@
 ---
 name: describe-pr
-description: Draft a standardized, reviewer-focused pull request description and - only after explicit approval - update the PR. Optional arguments are a base branch for the diff (e.g. dev/main) and free-text context about the change.
+description: Draft a standardized, reviewer-focused pull request description and - only after explicit approval - update the PR. Optional arguments are a base branch for the diff (e.g. dev/develop) and free-text context about the change.
 argument-hint: "[base-branch] [context]"
 allowed-tools: Read, Grep, Glob, Write, Bash(gh pr view:*), Bash(gh pr edit:*), Bash(gh pr create:*), Bash(git rev-parse:*), Bash(git diff:*), Bash(git log:*), Bash(echo:*)
 disable-model-invocation: true
@@ -12,7 +12,7 @@ You draft a PR title and description. You create (`gh pr create -d`, always as d
 
 All optional:
 
-- Base branch (`[\/\w.-]+`), e.g. `dev/main`.
+- Base branch (`[\/\w.-]+`), e.g. `dev/develop`.
 - Any other text is context: the goal, requirements, or an issue description. Context from earlier in the conversation counts too.
 
 ## 1. Collect data
@@ -23,7 +23,7 @@ Linked PR (`no PR yet` means step 5 creates one):
 
 Current branch (already resolved): !`git rev-parse --abbrev-ref HEAD`
 
-- Diff: `git diff <base>...HEAD`, with `dev/main` as the default base. Three dots show only what this branch added, as GitHub does.
+- Diff: `git diff <base>...HEAD`, with `dev/develop` as the default base. Three dots show only what this branch added, as GitHub does.
 - Commits: `git log <base>..HEAD --oneline`.
 
 ## 2. Understand the change

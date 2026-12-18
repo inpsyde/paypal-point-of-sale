@@ -14,7 +14,7 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     die('Direct access not allowed.');
 }
 
-(static function () {
+(static function (): void {
     if (
         !class_exists(PluginModule::class)
         && file_exists(__DIR__ . '/vendor/autoload.php')

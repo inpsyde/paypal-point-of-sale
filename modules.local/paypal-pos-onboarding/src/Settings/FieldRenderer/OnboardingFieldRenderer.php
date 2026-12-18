@@ -59,6 +59,7 @@ class OnboardingFieldRenderer implements FieldRendererInterface
         WC_Settings_API $settingsApi
     ): string {
 
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name, kept for backward compatibility.
         do_action('inpsyde.zettle.onboarding.rendering-started');
 
         $fieldKey = $settingsApi->get_field_key($fieldId);

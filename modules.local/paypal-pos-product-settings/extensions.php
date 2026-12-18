@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\ProductSettings;
 
 use Inpsyde\Assets\BaseAsset;
@@ -10,6 +12,10 @@ use Inpsyde\Assets\Style;
 use Psr\Container\ContainerInterface as C;
 use Syde\PayPal\PointOfSale\PhpSdk\Repository\WooCommerce\Product\ProductRepositoryInterface;
 use Syde\PayPal\PointOfSale\ProductSettings\Components\TermManager;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     'paypal-pos.sync.product.sync-active-for-id' =>

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Inpsyde\Debug\InpsydeDebugModule;
 use Inpsyde\Http\HttpClientModule;
 use Inpsyde\Queue\QueueModule;
@@ -19,6 +21,10 @@ use Syde\PayPal\PointOfSale\Queue\ZettleQueueModule;
 use Syde\PayPal\PointOfSale\Settings\SettingsModule;
 use Syde\PayPal\PointOfSale\Sync\SyncModule;
 use Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     InpsydeDebugModule::class,
