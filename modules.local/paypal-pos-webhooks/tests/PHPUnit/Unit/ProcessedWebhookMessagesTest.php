@@ -61,7 +61,7 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
      *
      * @dataProvider claimResultProvider
      */
-    public function testClaimReflectsWhetherMessageWasSeen(int|false $queryResult, bool $expected): void
+    public function testClaimResult(int|false $queryResult, bool $expected): void
     {
         $this->insertResult = $queryResult;
 
@@ -82,7 +82,7 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
      * WHEN the stored option names are compared
      * THEN the same ID always maps to the same name and different IDs never collide
      */
-    public function testOptionNamesAreUniquePerMessage(): void
+    public function testOptionNamesUniquePerMessage(): void
     {
         $testee = $this->createTestee();
 
@@ -104,7 +104,7 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
      * WHEN the claim is released
      * THEN the option row of that message is deleted
      */
-    public function testReleaseDeletesClaimedMessageOption(): void
+    public function testReleaseDeletesRow(): void
     {
         $testee = $this->createTestee();
         $testee->claim('message-1');
@@ -122,7 +122,7 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
      * WHEN the claim succeeds
      * THEN rows older than the retention period are cleaned up
      */
-    public function testSuccessfulClaimDeletesExpiredRows(): void
+    public function testClaimDeletesExpiredRows(): void
     {
         $before = time();
         $this->createTestee()->claim('message-1');

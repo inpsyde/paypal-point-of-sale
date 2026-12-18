@@ -69,7 +69,7 @@ class WebhookListenerEndpoint implements Endpoint
         $json = $request->get_json_params();
         $payload = $this->payloadFactory->fromArray($json);
 
-        // PayPal POS redelivers a message until it gets a 200 in time, so apply each message once.
+        // PayPal POS redelivers until it gets a 200 in time.
         if (!$this->processedMessages->claim($payload->messageId())) {
             $this->logger->info(
                 sprintf(

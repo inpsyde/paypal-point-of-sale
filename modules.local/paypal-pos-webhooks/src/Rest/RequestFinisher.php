@@ -7,8 +7,7 @@ namespace Syde\PayPal\PointOfSale\Webhooks\Rest;
 class RequestFinisher
 {
     /**
-     * Ends the request so later work doesn't delay the client; any later output is discarded.
-     * Returns false when the server can't end a request early.
+     * Ends the request; later output is discarded. Returns false when the server can't.
      */
     public function finishRequest(): bool
     {

@@ -17,10 +17,10 @@ class RequestFinisherTest extends BrainMonkeyWpTestCase
 {
     /**
      * GIVEN the server is PHP-FPM
-     * WHEN the response is flushed
+     * WHEN the request is finished
      * THEN the request is finished through FastCGI
      */
-    public function testUsesFastcgiWhenAvailable(): void
+    public function testUsesFastcgi(): void
     {
         Functions\expect('fastcgi_finish_request')->once()->andReturn(true);
 
@@ -29,10 +29,10 @@ class RequestFinisherTest extends BrainMonkeyWpTestCase
 
     /**
      * GIVEN the server is LiteSpeed
-     * WHEN the response is flushed
+     * WHEN the request is finished
      * THEN the request is finished through LiteSpeed
      */
-    public function testUsesLitespeedWhenFastcgiMissing(): void
+    public function testUsesLitespeed(): void
     {
         Functions\expect('litespeed_finish_request')->once()->andReturn(true);
 
@@ -41,10 +41,10 @@ class RequestFinisherTest extends BrainMonkeyWpTestCase
 
     /**
      * GIVEN the server cannot finish a request early
-     * WHEN the response is flushed
-     * THEN nothing is flushed and false is returned
+     * WHEN the request is finished
+     * THEN false is returned
      */
-    public function testReturnsFalseWithoutServerSupport(): void
+    public function testReturnsFalseWithoutSupport(): void
     {
         self::assertFalse((new RequestFinisher())->finishRequest());
     }

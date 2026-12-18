@@ -116,7 +116,7 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
      * THEN the handler applies the message once
      * AND the second delivery is still answered with 200
      */
-    public function testRedeliveredMessageIsHandledOnce(): void
+    public function testRedeliveryHandledOnce(): void
     {
         $this->claimEachMessageOnce();
         $this->processedMessages->allows('release');
@@ -135,7 +135,7 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
      * WHEN it is delivered again
      * THEN the skipped duplicate is logged with its message ID and event name
      */
-    public function testDuplicateDeliveryLogsMessageAndEvent(): void
+    public function testDuplicateIsLogged(): void
     {
         $this->processedMessages->allows('claim')->andReturn(false);
         $this->logger = Mockery::mock(LoggerInterface::class)->shouldIgnoreMissing();
@@ -154,7 +154,7 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
      * WHEN both are delivered
      * THEN the handler applies both
      */
-    public function testDistinctMessagesWithSamePayloadAreBothHandled(): void
+    public function testDistinctMessagesBothHandled(): void
     {
         $this->claimEachMessageOnce();
         $this->handler->shouldReceive('handle')->twice();
@@ -166,10 +166,10 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
 
     /**
      * GIVEN a new message
-     * WHEN it is processed after the response
-     * THEN the response is flushed before the handler runs
+     * WHEN it is processed
+     * THEN the request ends before the handler runs
      */
-    public function testResponseIsFlushedBeforeHandlerRuns(): void
+    public function testRequestEndsBeforeHandling(): void
     {
         $calls = [];
         $this->processedMessages->allows('claim')->andReturn(true);

@@ -7,15 +7,14 @@ namespace Syde\PayPal\PointOfSale\Webhooks;
 use wpdb;
 
 /**
- * Claims each webhook message once, so a redelivery is skipped.
- * Rows go through wpdb instead of the Options API because only INSERT IGNORE claims atomically.
+ * Claims each webhook message once. Uses wpdb because only INSERT IGNORE claims atomically.
  *
  * phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
  * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
  */
 class ProcessedWebhookMessages
 {
-    // Longer than PayPal POS keeps retrying a message (about 72 hours).
+    // Longer than the PayPal POS retry period (about 72 hours).
     public const RETENTION_IN_SECONDS = 4 * 86400;
 
     private const OPTION_PREFIX = 'paypal-pos.webhook.processed.';
@@ -42,7 +41,7 @@ class ProcessedWebhookMessages
             )
         );
 
-        // A failed query (false) must not drop the message.
+        // false (query error) still counts as a claim.
         if ($affectedRows === 0) {
             return false;
         }
