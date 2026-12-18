@@ -53,7 +53,7 @@ tests/PHPUnit/              # Root PHP tests: Unit/, Integration/ (live API), He
 - Text domain: `paypal-point-of-sale`. New hooks use the `paypal-point-of-sale.` prefix; existing `inpsyde.zettle.*` and `paypal-pos.*` hooks keep their names.
 - User-facing name: "PayPal Point of Sale" in the plugin UI, "PayPal POS" in `readme.txt`. "Zettle" stays in code, the API, and legacy hook names only.
 - American English in code, comments, docs, and commits ("canceled", "behavior").
-- `dev/main` is the source branch and the PR base. Feature branches are `dev/POS-<number>-<slug>`. Every branch without the `dev/` prefix (`main`, `release/*`, `POS-*`) is a generated build artifact; never diff or branch from it.
+- `dev/develop` is the source branch and the PR base. Feature branches are `dev/POS-<number>-<slug>`. Every branch without the `dev/` prefix (`main`, `release/*`, `POS-*`) is a generated build artifact; never diff or branch from it.
 - 4 spaces for PHP, JS, and JSON. Match the surrounding file for YAML.
 - PHPCS (`Syde-Extra`), PHPStan level 8.
 - PR descriptions follow the `/describe-pr` guideline. The `readme.txt` changelog is written at release time, not per PR.
