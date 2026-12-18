@@ -34,7 +34,7 @@ class ProcessedWebhookMessages
     public function claim(string $messageId): bool
     {
         $affectedRows = $this->wpdb->query(
-            $this->wpdb->prepare(
+            (string) $this->wpdb->prepare(
                 "INSERT IGNORE INTO {$this->wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
                 $this->optionName($messageId),
                 (string) time()
@@ -59,7 +59,7 @@ class ProcessedWebhookMessages
     private function deleteExpired(): void
     {
         $this->wpdb->query(
-            $this->wpdb->prepare(
+            (string) $this->wpdb->prepare(
                 "DELETE FROM {$this->wpdb->options}
                 WHERE option_name LIKE %s AND CAST(option_value AS UNSIGNED) < %d
                 LIMIT %d",
