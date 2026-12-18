@@ -125,21 +125,20 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN a message was claimed
-     * WHEN the claim is released
-     * THEN the option row of that message is deleted
+     * GIVEN processed message rows are stored
+     * WHEN all of them are deleted
+     * THEN one DELETE targets the options table
+     * AND it matches only option names starting with the processed message prefix
      */
-    public function testReleaseDeletesRow(): void
+    public function testDeleteAllRemovesPrefixedRows(): void
     {
-        $testee = $this->createTestee();
-        $testee->claim('message-1');
-        $optionName = $this->preparedStatements('INSERT')[0][1][0];
+        $this->createTestee()->deleteAll();
 
-        $this->wpdb->shouldReceive('delete')
-            ->once()
-            ->with('wp_options', ['option_name' => $optionName]);
+        $deletes = $this->preparedStatements('DELETE');
 
-        $testee->release('message-1');
+        self::assertCount(1, $deletes);
+        self::assertStringContainsString('wp_options', $deletes[0][0]);
+        self::assertSame(['paypal-pos.webhook.processed.%'], $deletes[0][1]);
     }
 
     /**

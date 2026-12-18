@@ -116,7 +116,6 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     public function testRedeliveryHandledOnce(): void
     {
         $this->claimEachMessageOnce();
-        $this->processedMessages->allows('release');
         $this->handler->shouldReceive('handle')->once();
         $testee = $this->createTestee();
         $payload = $this->payload('message-1');
@@ -189,27 +188,18 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     /**
      * GIVEN a handler fails on a claimed message
      * WHEN the message is processed
-     * THEN the claim is released so a redelivery can apply it
+     * THEN the dropped message is logged once as an error with its message ID and event name
      */
-    public function testFailingHandlerReleasesClaim(): void
+    public function testFailingHandlerLogsDrop(): void
     {
         $this->processedMessages->allows('claim')->andReturn(true);
         $this->handler->allows('handle')->andThrow(new RuntimeException('boom'));
-        $this->processedMessages->shouldReceive('release')->once()->with('message-1');
-
-        $this->deliver($this->createTestee(), $this->payload('message-1'));
-    }
-
-    /**
-     * GIVEN a handler succeeds on a claimed message
-     * WHEN the message is processed
-     * THEN the claim is kept
-     */
-    public function testSuccessfulHandlerKeepsClaim(): void
-    {
-        $this->processedMessages->allows('claim')->andReturn(true);
-        $this->handler->shouldReceive('handle')->once();
-        $this->processedMessages->shouldNotReceive('release');
+        $this->logger->shouldReceive('error')
+            ->once()
+            ->with(Mockery::on(
+                static fn($message): bool => str_contains($message, 'message-1')
+                    && str_contains($message, 'InventoryBalanceChanged')
+            ));
 
         $this->deliver($this->createTestee(), $this->payload('message-1'));
     }
