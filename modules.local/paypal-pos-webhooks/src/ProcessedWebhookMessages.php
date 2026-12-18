@@ -8,7 +8,7 @@ use Psr\Log\LoggerInterface;
 use wpdb;
 
 /**
- * Claims each webhook message once. Uses wpdb because only INSERT IGNORE claims atomically.
+ * Claims each webhook message once. Raw wpdb: only INSERT IGNORE claims atomically.
  *
  * phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
  * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared

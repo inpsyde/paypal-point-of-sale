@@ -44,33 +44,11 @@ class AfterResponseTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN a task is deferred
-     * WHEN defer() returns
-     * THEN the task has not run yet
-     * AND it runs once the shutdown callback runs
+     * GIVEN several deferred tasks
+     * WHEN shutdown runs
+     * THEN one hook at -100 runs them in order
      */
-    public function testRunsTasksOnShutdown(): void
-    {
-        Functions\when('fastcgi_finish_request')->justReturn(true);
-        $runs = 0;
-        $testee = new AfterResponse($this->logger);
-
-        $testee->defer(static function () use (&$runs): void {
-            $runs++;
-        });
-        self::assertSame(0, $runs);
-
-        $this->runShutdown();
-        self::assertSame(1, $runs);
-    }
-
-    /**
-     * GIVEN several tasks are deferred
-     * WHEN the shutdown callback runs
-     * THEN the shutdown hook was registered once at priority -100
-     * AND the tasks run in the order they were deferred
-     */
-    public function testRegistersHookOnceAndKeepsOrder(): void
+    public function testRegistersHookOnce(): void
     {
         Functions\when('fastcgi_finish_request')->justReturn(true);
         $order = [];
@@ -89,12 +67,11 @@ class AfterResponseTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN the first of two deferred tasks throws
-     * WHEN the shutdown callback runs
-     * THEN the failure is logged as a warning
-     * AND the second task still runs
+     * GIVEN a throwing task
+     * WHEN shutdown runs
+     * THEN it is logged and the next task runs
      */
-    public function testFailingTaskDoesNotStopOthers(): void
+    public function testFailingTaskIsIsolated(): void
     {
         Functions\when('fastcgi_finish_request')->justReturn(true);
         $this->logger->shouldReceive('log')
@@ -115,9 +92,9 @@ class AfterResponseTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN the server is PHP-FPM
-     * WHEN the shutdown callback runs
-     * THEN the response is ended before the first task runs
+     * GIVEN PHP-FPM
+     * WHEN shutdown runs
+     * THEN the response ends before the tasks
      */
     public function testEndsResponseBeforeTasks(): void
     {
@@ -140,11 +117,11 @@ class AfterResponseTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN the server is LiteSpeed and has no FastCGI function
-     * WHEN the shutdown callback runs
-     * THEN the response is ended through LiteSpeed before the task runs
+     * GIVEN LiteSpeed
+     * WHEN shutdown runs
+     * THEN LiteSpeed ends the response
      */
-    public function testUsesLitespeedWithoutFastcgi(): void
+    public function testUsesLitespeed(): void
     {
         $calls = [];
         Functions\expect('litespeed_finish_request')->once()->andReturnUsing(
@@ -165,10 +142,9 @@ class AfterResponseTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN the server can not end a response early
-     * WHEN the shutdown callback runs
-     * THEN a debug line is logged
-     * AND the task still runs
+     * GIVEN no early response support
+     * WHEN shutdown runs
+     * THEN a debug line is logged and the task runs
      */
     public function testLogsDebugWithoutSupport(): void
     {

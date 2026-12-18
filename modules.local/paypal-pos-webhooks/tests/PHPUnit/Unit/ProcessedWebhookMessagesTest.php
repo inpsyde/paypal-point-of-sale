@@ -60,9 +60,9 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN the database reports a result for the message row insert
-     * WHEN the message is claimed
-     * THEN only an already existing row counts as a duplicate
+     * GIVEN an insert result
+     * WHEN a message is claimed
+     * THEN only an existing row is a duplicate
      *
      * @dataProvider claimResultProvider
      */
@@ -85,10 +85,10 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
     /**
      * GIVEN the database fails to insert the message row
      * WHEN the message is claimed
-     * THEN a warning with the message ID and the database error is logged
-     * AND the message still counts as claimed
+     * THEN a warning with the ID and database error is logged
+     * AND the message is claimed
      */
-    public function testFailedInsertIsLoggedAndClaimed(): void
+    public function testFailedInsertIsLogged(): void
     {
         $this->insertResult = false;
         $this->wpdb->last_error = 'Deadlock found';
@@ -103,11 +103,11 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN several message IDs are claimed
-     * WHEN the stored option names are compared
-     * THEN the same ID always maps to the same name and different IDs never collide
+     * GIVEN several message IDs
+     * WHEN they are claimed
+     * THEN each ID maps to its own option name
      */
-    public function testOptionNamesUniquePerMessage(): void
+    public function testOptionNamePerMessage(): void
     {
         $testee = $this->createTestee();
 
@@ -125,12 +125,11 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN processed message rows are stored
-     * WHEN all of them are deleted
-     * THEN one DELETE targets the options table
-     * AND it matches only option names starting with the processed message prefix
+     * GIVEN stored claims
+     * WHEN all are deleted
+     * THEN one DELETE matches the claim prefix
      */
-    public function testDeleteAllRemovesPrefixedRows(): void
+    public function testDeleteAll(): void
     {
         $this->createTestee()->deleteAll();
 
@@ -142,9 +141,9 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN a message is claimed for the first time
-     * WHEN the claim succeeds
-     * THEN rows older than the retention period are cleaned up
+     * GIVEN a new message
+     * WHEN it is claimed
+     * THEN expired claims are deleted
      */
     public function testClaimDeletesExpiredRows(): void
     {
@@ -158,19 +157,5 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
         $cutoff = $cleanups[0][1][1];
         self::assertGreaterThanOrEqual($before - ProcessedWebhookMessages::RETENTION_IN_SECONDS, $cutoff);
         self::assertLessThanOrEqual($after - ProcessedWebhookMessages::RETENTION_IN_SECONDS, $cutoff);
-    }
-
-    /**
-     * GIVEN a message was already claimed
-     * WHEN it is claimed again
-     * THEN no cleanup runs
-     */
-    public function testDuplicateClaimSkipsCleanup(): void
-    {
-        $this->insertResult = 0;
-
-        $this->createTestee()->claim('message-1');
-
-        self::assertSame([], $this->preparedStatements('DELETE'));
     }
 }

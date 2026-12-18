@@ -100,7 +100,7 @@ class WebhookListenerEndpoint implements Endpoint
             }
         }
 
-        // A redelivery would reapply the variants that succeeded, so the message stays claimed.
+        // Kept claimed: a retry would reapply the variants that succeeded.
         if ($failed) {
             $this->logger->error(
                 sprintf(

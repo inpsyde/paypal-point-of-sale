@@ -108,10 +108,10 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN PayPal POS delivers the same message twice
-     * WHEN both deliveries are received
-     * THEN the handler applies the message once
-     * AND the second delivery is still answered with 200
+     * GIVEN the same message twice
+     * WHEN both are received
+     * THEN it is handled once
+     * AND both get a 200
      */
     public function testRedeliveryHandledOnce(): void
     {
@@ -127,9 +127,9 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN a message was already received
-     * WHEN it is delivered again
-     * THEN the skipped duplicate is logged with its message ID and event name
+     * GIVEN a redelivered message
+     * WHEN it is received
+     * THEN its ID and event name are logged
      */
     public function testDuplicateIsLogged(): void
     {
@@ -146,9 +146,9 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN two different messages with identical payloads arrive in one process
-     * WHEN the deferred work runs
-     * THEN the handler applies both
+     * GIVEN two messages with identical payloads in one request
+     * WHEN shutdown runs
+     * THEN both are handled
      */
     public function testDistinctMessagesBothHandled(): void
     {
@@ -164,8 +164,7 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     /**
      * GIVEN a new message
      * WHEN it is received
-     * THEN the endpoint answers 200 without running the handler
-     * AND the handler runs when the deferred work runs
+     * THEN it gets a 200 before it is handled
      */
     public function testHandlesAfterResponse(): void
     {
@@ -186,9 +185,9 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN a handler fails on a claimed message
-     * WHEN the message is processed
-     * THEN the dropped message is logged once as an error with its message ID and event name
+     * GIVEN a failing handler
+     * WHEN the message is handled
+     * THEN one error logs the dropped ID and event name
      */
     public function testFailingHandlerLogsDrop(): void
     {
