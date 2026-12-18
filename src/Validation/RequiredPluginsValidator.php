@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Syde\PayPal\PointOfSale\Validation;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation;
 
 use function is_plugin_active;
 use function is_plugin_active_for_network;
