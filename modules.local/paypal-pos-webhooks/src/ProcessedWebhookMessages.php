@@ -49,7 +49,7 @@ class ProcessedWebhookMessages
             return false;
         }
 
-        // A failed query still counts as a claim, so the message isn't dropped.
+        // A failed query counts as a claim.
         if ($affectedRows === false) {
             $this->logger->warning(
                 sprintf('Could not record webhook message %s: %s', $messageId, $this->wpdb->last_error)

@@ -9,9 +9,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Runs tasks on shutdown, after the response was sent.
- * Only PHP-FPM and LiteSpeed can end a response early. Elsewhere, such as mod_php,
- * the client waits until the tasks finish.
+ * Runs tasks on shutdown. Only PHP-FPM and LiteSpeed end the response first.
  */
 class AfterResponse
 {
@@ -35,7 +33,7 @@ class AfterResponse
     public function defer(callable $task): void
     {
         if ($this->tasks === []) {
-            // Early, so the response ends before other shutdown callbacks run.
+            // Before other shutdown callbacks.
             add_action(
                 'shutdown',
                 function (): void {

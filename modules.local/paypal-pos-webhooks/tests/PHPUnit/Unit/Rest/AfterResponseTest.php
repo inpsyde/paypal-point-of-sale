@@ -8,8 +8,7 @@ use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\AfterResponse;
 
 /**
- * Each test runs in its own process: once defined, a function stays defined and would
- * change which server function is found in the next test.
+ * Separate processes: a stubbed server function would stay defined for the next test.
  *
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled

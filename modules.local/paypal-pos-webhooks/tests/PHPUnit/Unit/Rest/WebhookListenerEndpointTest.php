@@ -147,8 +147,8 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN two different messages carry identical payloads
-     * WHEN both are delivered
+     * GIVEN two different messages with identical payloads arrive in one process
+     * WHEN the deferred work runs
      * THEN the handler applies both
      */
     public function testDistinctMessagesBothHandled(): void
@@ -157,8 +157,9 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
         $this->handler->shouldReceive('handle')->twice();
         $testee = $this->createTestee();
 
-        $this->deliver($testee, $this->payload('message-1'));
-        $this->deliver($testee, $this->payload('message-2'));
+        $this->receive($testee, $this->payload('message-1'));
+        $this->receive($testee, $this->payload('message-2'));
+        $this->runShutdown();
     }
 
     /**
@@ -183,29 +184,6 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
 
         $this->runShutdown();
         self::assertSame(1, $handled);
-    }
-
-    /**
-     * GIVEN one endpoint instance serves two different messages in the same process
-     * WHEN the deferred work of each runs
-     * THEN the handler applies both messages
-     */
-    public function testHandlesSecondMessageInSameProcess(): void
-    {
-        $this->claimEachMessageOnce();
-        $handled = [];
-        $this->handler->allows('handle')->andReturnUsing(
-            static function (Payload $payload) use (&$handled): void {
-                $handled[] = $payload->messageId();
-            }
-        );
-        $testee = $this->createTestee();
-
-        $this->receive($testee, $this->payload('message-1'));
-        $this->receive($testee, $this->payload('message-2'));
-        $this->runShutdown();
-
-        self::assertSame(['message-1', 'message-2'], $handled);
     }
 
     /**

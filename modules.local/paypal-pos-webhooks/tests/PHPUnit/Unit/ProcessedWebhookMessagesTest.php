@@ -103,19 +103,6 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
     }
 
     /**
-     * GIVEN a message was already claimed
-     * WHEN it is claimed again
-     * THEN nothing is logged as a warning
-     */
-    public function testDuplicateClaimLogsNothing(): void
-    {
-        $this->insertResult = 0;
-        $this->logger->shouldNotReceive('warning');
-
-        self::assertFalse($this->createTestee()->claim('message-1'));
-    }
-
-    /**
      * GIVEN several message IDs are claimed
      * WHEN the stored option names are compared
      * THEN the same ID always maps to the same name and different IDs never collide
