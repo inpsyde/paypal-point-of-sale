@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 use MonkeryTestCase\BrainMonkeyWpTestCase;
+use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\Webhooks\ProcessedWebhookMessages;
 
 class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
 {
     private $wpdb;
+
+    private $logger;
 
     /** @var array<int, array{string, array}> */
     private array $prepared = [];
@@ -21,8 +24,10 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
         $this->prepared = [];
         $this->insertResult = 1;
 
-        $this->wpdb = Mockery::mock(wpdb::class);
+        $this->logger = Mockery::mock(LoggerInterface::class)->shouldIgnoreMissing();
+        $this->wpdb =Mockery::mock(wpdb::class);
         $this->wpdb->options = 'wp_options';
+        $this->wpdb->last_error = '';
         $this->wpdb->allows('esc_like')->andReturnArg(0);
         $this->wpdb->allows('prepare')->andReturnUsing(
             function (string $sql, ...$args): string {
@@ -38,7 +43,7 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
 
     private function createTestee(): ProcessedWebhookMessages
     {
-        return new ProcessedWebhookMessages($this->wpdb);
+        return new ProcessedWebhookMessages($this->wpdb, $this->logger);
     }
 
     /**
@@ -75,6 +80,39 @@ class ProcessedWebhookMessagesTest extends BrainMonkeyWpTestCase
             'duplicate claim'                => [0, false],
             'database error keeps message'   => [false, true],
         ];
+    }
+
+    /**
+     * GIVEN the database fails to insert the message row
+     * WHEN the message is claimed
+     * THEN a warning with the message ID and the database error is logged
+     * AND the message still counts as claimed
+     */
+    public function testFailedInsertIsLoggedAndClaimed(): void
+    {
+        $this->insertResult = false;
+        $this->wpdb->last_error = 'Deadlock found';
+        $this->logger->shouldReceive('warning')
+            ->once()
+            ->with(Mockery::on(
+                static fn($message): bool => str_contains($message, 'message-1')
+                    && str_contains($message, 'Deadlock found')
+            ));
+
+        self::assertTrue($this->createTestee()->claim('message-1'));
+    }
+
+    /**
+     * GIVEN a message was already claimed
+     * WHEN it is claimed again
+     * THEN nothing is logged as a warning
+     */
+    public function testDuplicateClaimLogsNothing(): void
+    {
+        $this->insertResult = 0;
+        $this->logger->shouldNotReceive('warning');
+
+        self::assertFalse($this->createTestee()->claim('message-1'));
     }
 
     /**

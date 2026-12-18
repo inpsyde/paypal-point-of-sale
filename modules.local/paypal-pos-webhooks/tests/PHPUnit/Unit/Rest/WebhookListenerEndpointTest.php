@@ -9,7 +9,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\PayloadFactory;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\WebhookHandler;
 use Syde\PayPal\PointOfSale\Webhooks\ProcessedWebhookMessages;
-use Syde\PayPal\PointOfSale\Webhooks\Rest\RequestFinisher;
+use Syde\PayPal\PointOfSale\Webhooks\Rest\AfterResponse;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\WebhookListenerEndpoint;
 
 class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
@@ -17,7 +17,7 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     private $logger;
     private $payloadFactory;
     private $processedMessages;
-    private $requestFinisher;
+    private AfterResponse $afterResponse;
     private $handler;
 
     /** @var callable[] */
@@ -27,13 +27,12 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
     {
         parent::setUp();
 
-        $this->resetShutdownFlag();
         $this->shutdownCallbacks = [];
 
         $this->logger = Mockery::mock(LoggerInterface::class)->shouldIgnoreMissing();
         $this->payloadFactory = Mockery::mock(PayloadFactory::class);
         $this->processedMessages = Mockery::mock(ProcessedWebhookMessages::class);
-        $this->requestFinisher = Mockery::mock(RequestFinisher::class)->shouldIgnoreMissing(true);
+        $this->afterResponse = new AfterResponse($this->logger);
         $this->handler = Mockery::mock(WebhookHandler::class);
         $this->handler->allows('accepts')->andReturn(true);
 
@@ -46,25 +45,13 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
         );
     }
 
-    protected function tearDown(): void
-    {
-        $this->resetShutdownFlag();
-
-        parent::tearDown();
-    }
-
-    private function resetShutdownFlag(): void
-    {
-        (new ReflectionProperty(WebhookListenerEndpoint::class, 'shutDownCalled'))->setValue(null, false);
-    }
-
     private function createTestee(): WebhookListenerEndpoint
     {
         return new WebhookListenerEndpoint(
             $this->logger,
             $this->payloadFactory,
             $this->processedMessages,
-            $this->requestFinisher,
+            $this->afterResponse,
             $this->handler
         );
     }
@@ -79,20 +66,30 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
         return $payload;
     }
 
-    private function deliver(WebhookListenerEndpoint $testee, Payload $payload): array
+    private function receive(WebhookListenerEndpoint $testee, Payload $payload): array
     {
         $this->payloadFactory->shouldReceive('fromArray')->once()->andReturn($payload);
 
         $request = Mockery::mock(WP_REST_Request::class);
         $request->allows('get_json_params')->andReturn([]);
 
-        $response = $testee->callback($request);
+        return $testee->callback($request);
+    }
 
-        foreach ($this->shutdownCallbacks as $callback) {
+    private function runShutdown(): void
+    {
+        $callbacks = $this->shutdownCallbacks;
+        $this->shutdownCallbacks = [];
+
+        foreach ($callbacks as $callback) {
             $callback();
         }
-        $this->shutdownCallbacks = [];
-        $this->resetShutdownFlag();
+    }
+
+    private function deliver(WebhookListenerEndpoint $testee, Payload $payload): array
+    {
+        $response = $this->receive($testee, $payload);
+        $this->runShutdown();
 
         return $response;
     }
@@ -166,29 +163,49 @@ class WebhookListenerEndpointTest extends BrainMonkeyWpTestCase
 
     /**
      * GIVEN a new message
-     * WHEN it is processed
-     * THEN the request ends before the handler runs
+     * WHEN it is received
+     * THEN the endpoint answers 200 without running the handler
+     * AND the handler runs when the deferred work runs
      */
-    public function testRequestEndsBeforeHandling(): void
+    public function testHandlesAfterResponse(): void
     {
-        $calls = [];
+        $handled = 0;
         $this->processedMessages->allows('claim')->andReturn(true);
-        $this->requestFinisher->shouldReceive('finishRequest')->once()->andReturnUsing(
-            static function () use (&$calls): bool {
-                $calls[] = 'flush';
-
-                return true;
-            }
-        );
-        $this->handler->shouldReceive('handle')->once()->andReturnUsing(
-            static function () use (&$calls): void {
-                $calls[] = 'handle';
+        $this->handler->allows('handle')->andReturnUsing(
+            static function () use (&$handled): void {
+                $handled++;
             }
         );
 
-        $this->deliver($this->createTestee(), $this->payload('message-1'));
+        $response = $this->receive($this->createTestee(), $this->payload('message-1'));
+        self::assertSame(['status' => 200], $response);
+        self::assertSame(0, $handled);
 
-        self::assertSame(['flush', 'handle'], $calls);
+        $this->runShutdown();
+        self::assertSame(1, $handled);
+    }
+
+    /**
+     * GIVEN one endpoint instance serves two different messages in the same process
+     * WHEN the deferred work of each runs
+     * THEN the handler applies both messages
+     */
+    public function testHandlesSecondMessageInSameProcess(): void
+    {
+        $this->claimEachMessageOnce();
+        $handled = [];
+        $this->handler->allows('handle')->andReturnUsing(
+            static function (Payload $payload) use (&$handled): void {
+                $handled[] = $payload->messageId();
+            }
+        );
+        $testee = $this->createTestee();
+
+        $this->receive($testee, $this->payload('message-1'));
+        $this->receive($testee, $this->payload('message-2'));
+        $this->runShutdown();
+
+        self::assertSame(['message-1', 'message-2'], $handled);
     }
 
     /**

@@ -6,7 +6,7 @@ namespace Syde\PayPal\PointOfSale\Test;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\ZettlePayloadFactory;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\LogHandler;
 use Syde\PayPal\PointOfSale\Webhooks\ProcessedWebhookMessages;
-use Syde\PayPal\PointOfSale\Webhooks\Rest\RequestFinisher;
+use Syde\PayPal\PointOfSale\Webhooks\Rest\AfterResponse;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\WebhookListenerEndpoint;
 use Mockery;
 use Psr\Log\LoggerInterface;
@@ -31,7 +31,7 @@ class WebhookEndpointTest extends MonkeryTestCase
             $loggerMock,
             $payloadFactory,
             $processedMessages,
-            new RequestFinisher(),
+            new AfterResponse($loggerMock),
             $logHandler
         );
 

@@ -24,27 +24,25 @@ class WebhookListenerEndpoint implements Endpoint
 
     private ProcessedWebhookMessages $processedMessages;
 
-    private RequestFinisher $requestFinisher;
+    private AfterResponse $afterResponse;
 
     /**
      * @var WebhookHandler[]
      */
     private array $handlers;
 
-    private static bool $shutDownCalled = false;
-
     public function __construct(
         LoggerInterface $logger,
         PayloadFactory $payloadFactory,
         ProcessedWebhookMessages $processedMessages,
-        RequestFinisher $requestFinisher,
+        AfterResponse $afterResponse,
         WebhookHandler ...$handlers
     ) {
 
         $this->logger = $logger;
         $this->payloadFactory = $payloadFactory;
         $this->processedMessages = $processedMessages;
-        $this->requestFinisher = $requestFinisher;
+        $this->afterResponse = $afterResponse;
         $this->handlers = $handlers;
     }
 
@@ -59,11 +57,6 @@ class WebhookListenerEndpoint implements Endpoint
         ];
     }
 
-    /**
-     * @inheritDoc
-     *
-     * phpcs:disable Generic.Metrics.NestingLevel.TooHigh
-     */
     public function callback(WP_REST_Request $request): array
     {
         $json = $request->get_json_params();
@@ -82,37 +75,16 @@ class WebhookListenerEndpoint implements Endpoint
             return ['status' => 200];
         }
 
-        $this->registerShutdownHook($payload);
+        $this->afterResponse->defer(
+            function () use ($payload): void {
+                $this->runHandlers($payload);
+            }
+        );
 
         return ['status' => 200];
     }
 
-    /**
-     * @param Payload $payload
-     */
-    public function registerShutdownHook(Payload $payload): void
-    {
-        /**
-         * We need to signal 200 or Pusher will start to think the webhook is failing.
-         * Hook into shutdown to postpone the actual processing until after the response is sent.
-         */
-        add_action(
-            'shutdown',
-            function () use ($payload): void {
-                if (self::$shutDownCalled) {
-                    return;
-                }
-
-                $this->requestFinisher->finishRequest();
-                $this->handle($payload);
-
-                self::$shutDownCalled = true;
-            },
-            -100
-        );
-    }
-
-    private function handle(Payload $payload): void
+    private function runHandlers(Payload $payload): void
     {
         $failed = false;
         foreach ($this->handlers as $handler) {
