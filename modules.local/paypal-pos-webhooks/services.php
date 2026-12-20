@@ -147,10 +147,8 @@ return [
     },
     'paypal-pos.webhook.storage' => static function (C $container): WebhookStorageInterface {
         return new WebhookStorage(
-            $container->get('paypal-pos.sdk.api.webhooks.factory'),
             $container->get('paypal-pos.webhook.storage.container'),
-            $container->get('paypal-pos.webhook.storage.option'),
-            $container->get('paypal-pos.webhook.config')
+            $container->get('paypal-pos.webhook.storage.option')
         );
     },
     'paypal-pos.webhook.signing-key' => static function (C $container): string {

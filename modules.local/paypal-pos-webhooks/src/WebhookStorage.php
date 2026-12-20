@@ -7,7 +7,6 @@ namespace Syde\PayPal\PointOfSale\Webhooks;
 use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\RegisteredWebhook;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Webhook;
-use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\WebhookFactory;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\ZettleWebhook;
 
 class WebhookStorage implements WebhookStorageInterface
@@ -18,33 +17,14 @@ class WebhookStorage implements WebhookStorageInterface
      */
     private const DESTINATION_HASH = 'destinationHash';
 
-    private WebhookFactory $webhookFactory;
-
     private WritableContainerInterface $optionContainer;
 
     private string $optionKey;
 
-    private array $defaultConfig;
-
-    /**
-     * WpOptionWebhookStorage constructor.
-     *
-     * @param WebhookFactory $webhookFactory
-     * @param WritableContainerInterface $optionContainer
-     * @param string $optionKey
-     * @param array $defaultConfig
-     */
-    public function __construct(
-        WebhookFactory $webhookFactory,
-        WritableContainerInterface $optionContainer,
-        string $optionKey,
-        array $defaultConfig
-    ) {
-
-        $this->optionKey = $optionKey;
+    public function __construct(WritableContainerInterface $optionContainer, string $optionKey)
+    {
         $this->optionContainer = $optionContainer;
-        $this->webhookFactory = $webhookFactory;
-        $this->defaultConfig = $defaultConfig;
+        $this->optionKey = $optionKey;
     }
 
     /**
@@ -69,19 +49,6 @@ class WebhookStorage implements WebhookStorageInterface
         $this->optionContainer->set($this->optionKey, $data);
 
         return true;
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function fetch(): Webhook
-    {
-        $config = $this->defaultConfig;
-        if ($this->optionContainer->has($this->optionKey)) {
-            $config = $this->optionContainer->get($this->optionKey);
-        }
-
-        return $this->webhookFactory->fromArray($config);
     }
 
     public function signingKey(): string
@@ -128,9 +95,6 @@ class WebhookStorage implements WebhookStorageInterface
         return true;
     }
 
-    /**
-     * Read without the WebhookFactory, which throws on an incomplete entry.
-     */
     private function rawStored(): array
     {
         if (!$this->optionContainer->has($this->optionKey)) {
