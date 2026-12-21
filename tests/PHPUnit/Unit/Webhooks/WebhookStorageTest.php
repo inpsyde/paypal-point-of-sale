@@ -7,7 +7,6 @@ namespace Syde\PayPal\PointOfSale\Tests\Unit\Webhooks;
 use Nyholm\Psr7\Uri;
 use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\RegisteredZettleWebhook;
-use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\WebhookFactory;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\ZettleWebhook;
 use Syde\PayPal\PointOfSale\Test\MonkeryTestCase;
 use Syde\PayPal\PointOfSale\Webhooks\WebhookStorage;
@@ -49,12 +48,7 @@ class WebhookStorageTest extends MonkeryTestCase
 
     private function createTestee(WritableContainerInterface $container): WebhookStorage
     {
-        return new WebhookStorage(
-            $this->createStub(WebhookFactory::class),
-            $container,
-            self::OPTION_KEY,
-            []
-        );
+        return new WebhookStorage($container, self::OPTION_KEY);
     }
 
     /**
@@ -321,25 +315,6 @@ class WebhookStorageTest extends MonkeryTestCase
             'key missing' => [[self::OPTION_KEY => ['destination' => self::OLD_URL]]],
             'key is not a string' => [[self::OPTION_KEY => ['signingKey' => 12345]]],
         ];
-    }
-
-    /**
-     * GIVEN a stored entry with a signing key but without uuid and status
-     * WHEN the signing key is requested
-     * THEN the key is returned without an exception
-     */
-    public function testSigningKeyOfIncompleteEntryIsReturnedWithoutThrowing(): void
-    {
-        $factory = $this->createStub(WebhookFactory::class);
-        $factory->method('fromArray')->willThrowException(new \InvalidArgumentException('incomplete'));
-        $testee = new WebhookStorage(
-            $factory,
-            $this->createContainer([self::OPTION_KEY => ['signingKey' => 'secret-key']]),
-            self::OPTION_KEY,
-            []
-        );
-
-        $this->assertSame('secret-key', $testee->signingKey());
     }
 
     /**
