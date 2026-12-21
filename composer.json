@@ -143,5 +143,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+pos-666-validate-product-name-length.ce907db"
+    "version": "2.0.1+pos-666-validate-product-name-length.5b06a57"
 }
