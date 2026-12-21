@@ -4,9 +4,16 @@ set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 
 NO_SYNC=false
+UNIT_ONLY=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --no-sync)
+      NO_SYNC=true
+      shift
+      ;;
+    # Skips the root integration tests, which call the PayPal POS API. Implies --no-sync.
+    --unit-only)
+      UNIT_ONLY=true
       NO_SYNC=true
       shift
       ;;
@@ -26,7 +33,11 @@ runTest() {
 
   echo "Running PHPUnit in $dir"
   cd "$dir"
-  vendor/bin/phpunit --stop-on-failure --exclude-group sync
+  if [ "$UNIT_ONLY" == true ] && [ "$dir" == "$DIR" ]; then
+    vendor/bin/phpunit --stop-on-failure tests/PHPUnit/Unit
+  else
+    vendor/bin/phpunit --stop-on-failure --exclude-group sync
+  fi
   if [ "$NO_SYNC" == false ]; then
     vendor/bin/phpunit --stop-on-failure --group sync
   fi

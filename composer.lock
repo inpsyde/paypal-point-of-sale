@@ -876,7 +876,7 @@
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-php-sdk",
-                "reference": "63f26f9c4183b265dc8a75a70660eda0e0259293"
+                "reference": "197daa39582d31546bbedb5cfd9308d31bfccef9"
             },
             "require": {
                 "inpsyde/modularity": "^1.7",
@@ -890,7 +890,6 @@
                 "fzaninotto/faker": "^1.9",
                 "inpsyde/monkery-test-case": "^6.0.1",
                 "phpunit/phpunit": "^8.0 || ^9.0",
-                "symfony/var-dumper": "^5.0",
                 "vlucas/phpdotenv": "^5.8.1"
             },
             "type": "inpsyde-module",
@@ -3978,11 +3977,11 @@
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.3.6",
+            "version": "2.6.1",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1427af4647235b4a73b13940b1f1258d3584f36e",
-                "reference": "1427af4647235b4a73b13940b1f1258d3584f36e",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -4020,9 +4019,9 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.3.6"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
-            "time": "2026-09-27T20:07:45+00:00"
+            "time": "2026-12-03T16:54:54+00:00"
         },
         {
             "name": "phpstan/phpstan",
@@ -5851,16 +5850,16 @@
         },
         {
             "name": "syde/phpcs",
-            "version": "1.0.1",
+            "version": "1.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inpsyde/phpcs.git",
-                "reference": "169d8fb6d364fb1f70f2175d97a7c5542722654b"
+                "reference": "3d9d4c0fec7ec32ef614a8fb7568d3f575583e28"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inpsyde/phpcs/zipball/169d8fb6d364fb1f70f2175d97a7c5542722654b",
-                "reference": "169d8fb6d364fb1f70f2175d97a7c5542722654b",
+                "url": "https://api.github.com/repos/inpsyde/phpcs/zipball/3d9d4c0fec7ec32ef614a8fb7568d3f575583e28",
+                "reference": "3d9d4c0fec7ec32ef614a8fb7568d3f575583e28",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -5947,10 +5946,10 @@
                 "static analysis"
             ],
             "support": {
-                "source": "https://github.com/inpsyde/phpcs/tree/1.0.1",
+                "source": "https://github.com/inpsyde/phpcs/tree/1.0.2",
                 "issues": "https://github.com/inpsyde/phpcs/issues"
             },
-            "time": "2025-12-01T10:32:02+00:00"
+            "time": "2026-12-18T01:58:00+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",
@@ -6455,5 +6454,5 @@
     "platform-overrides": {
         "php": "8.2.0"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
