@@ -10,6 +10,8 @@ concurrency:
 
 jobs:
   test:
+    # Dependabot runs get no Actions secrets, and every test here calls the PayPal POS API.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     env:
       IZETTLE_API_KEY: ${{ secrets.IZETTLE_API_KEY }}

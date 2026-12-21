@@ -26,8 +26,14 @@ jobs:
       - name: Validate composer.json
         run: composer validate
 
+      # Dependabot runs get no Actions secrets, so they skip the tests that call the PayPal POS API.
       - name: Run PHPUnit
+        if: github.actor != 'dependabot[bot]'
         run: ./phpunit.sh --no-sync
+
+      - name: Run PHPUnit without the API
+        if: github.actor == 'dependabot[bot]'
+        run: ./phpunit.sh --unit-only
   coding-standards-analysis-php:
       uses: inpsyde/reusable-workflows/.github/workflows/coding-standards-php.yml@main
       secrets:
