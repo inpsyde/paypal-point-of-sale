@@ -9,6 +9,7 @@ use Inpsyde\Queue\Queue\Job\JobRepository;
 use Mockery;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
 use Psr\Container\ContainerInterface;
+use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
 use Syde\PayPal\PointOfSale\Webhooks\Job\WebhookRegistrationJob;
 
 class ServicesTest extends BrainMonkeyWpTestCase
@@ -178,6 +179,48 @@ class ServicesTest extends BrainMonkeyWpTestCase
         $callable();
 
         static::assertTrue($queried);
+    }
+
+    /**
+     * GIVEN WordPress has not set up its rewrite rules, so rest_url() must not be called
+     * WHEN the webhook storage service is resolved and the migration adds the missing destination hash
+     * THEN the webhook config and the listener URL are never requested
+     * AND the stored hash is added
+     */
+    public function testStorageServiceIsUsableWithoutResolvingWebhookConfig(): void
+    {
+        Functions\expect('rest_url')->never();
+
+        $requested = [];
+        $destination = 'https://shop.example/listen';
+        $optionContainer = Mockery::mock(WritableContainerInterface::class);
+        $optionContainer->allows('has')->with('paypal-pos.webhook.listener')->andReturn(true);
+        $optionContainer->allows('get')
+            ->with('paypal-pos.webhook.listener')
+            ->andReturn(['destination' => $destination]);
+        $optionContainer->expects('set')->with(
+            'paypal-pos.webhook.listener',
+            ['destination' => $destination, 'destinationHash' => md5($destination)]
+        );
+        $services = [
+            'paypal-pos.webhook.storage.container' => $optionContainer,
+            'paypal-pos.webhook.storage.option' => 'paypal-pos.webhook.listener',
+        ];
+        $container = Mockery::mock(ContainerInterface::class);
+        $container->allows('get')->andReturnUsing(
+            static function (string $id) use (&$requested, $services): mixed {
+                $requested[] = $id;
+
+                return $services[$id];
+            }
+        );
+        $definitions = require dirname(__DIR__, 3) . '/services.php';
+
+        $storage = $definitions['paypal-pos.webhook.storage']($container);
+        $storage->addMissingDestinationHash();
+
+        static::assertNotContains('paypal-pos.webhook.config', $requested);
+        static::assertNotContains('paypal-pos.webhook.listener.url', $requested);
     }
 
     private function registrationPendingCallable(JobRepository $repository): callable
