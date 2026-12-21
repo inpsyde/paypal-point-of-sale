@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0fbb693961139d3eba4b483b943d1f40",
+    "content-hash": "f6811bd9f8b0b63375d1518ca8ce63dd",
     "packages": [
         {
             "name": "brain/nonces",
@@ -876,7 +876,7 @@
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-php-sdk",
-                "reference": "63f26f9c4183b265dc8a75a70660eda0e0259293"
+                "reference": "197daa39582d31546bbedb5cfd9308d31bfccef9"
             },
             "require": {
                 "inpsyde/modularity": "^1.7",
@@ -890,7 +890,6 @@
                 "fzaninotto/faker": "^1.9",
                 "inpsyde/monkery-test-case": "^6.0.1",
                 "phpunit/phpunit": "^8.0 || ^9.0",
-                "symfony/var-dumper": "^5.0",
                 "vlucas/phpdotenv": "^5.8.1"
             },
             "type": "inpsyde-module",
@@ -3541,11 +3540,11 @@
         },
         {
             "name": "php-stubs/woocommerce-stubs",
-            "version": "v4.9.2",
+            "version": "v11.3.1",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-stubs/woocommerce-stubs/zipball/a12d1002ab8697bfcd49fb4f3c9650a03b3e543e",
-                "reference": "a12d1002ab8697bfcd49fb4f3c9650a03b3e543e",
+                "url": "https://api.github.com/repos/php-stubs/woocommerce-stubs/zipball/80c661dc71012c7d82ebcb8098a11ef4b0f01bf3",
+                "reference": "80c661dc71012c7d82ebcb8098a11ef4b0f01bf3",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -3555,11 +3554,11 @@
                 ]
             },
             "require": {
-                "php-stubs/wordpress-stubs": "^5.3.0"
+                "php-stubs/wordpress-stubs": "^5.3 || ^6.0 || ^7.0"
             },
             "require-dev": {
-                "giacocorsiglia/stubs-generator": "^0.5.0",
-                "php": "~7.1"
+                "php": "~7.1 || ~8.0",
+                "php-stubs/generator": "^0.9.0"
             },
             "suggest": {
                 "symfony/polyfill-php73": "Symfony polyfill backporting some PHP 7.3+ features to lower PHP versions",
@@ -3580,9 +3579,9 @@
             ],
             "support": {
                 "issues": "https://github.com/php-stubs/woocommerce-stubs/issues",
-                "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v4.9.2"
+                "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v11.3.1"
             },
-            "time": "2021-02-11T18:52:52+00:00"
+            "time": "2026-11-19T22:34:55+00:00"
         },
         {
             "name": "php-stubs/wordpress-stubs",
@@ -6455,5 +6454,5 @@
     "platform-overrides": {
         "php": "8.2.0"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
