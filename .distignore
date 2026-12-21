@@ -36,6 +36,7 @@ node_modules/
 README.md
 DEVELOPMENT.md
 scoper.*.php
+check-requirements.php
 gulpfile.js
 Makefile
 phpstan*

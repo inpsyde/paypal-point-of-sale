@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0fbb693961139d3eba4b483b943d1f40",
+    "content-hash": "353604795bf067a3ba6b0fee31149923",
     "packages": [
         {
             "name": "brain/nonces",
@@ -3201,11 +3201,11 @@
         },
         {
             "name": "inpsyde/wp-stubs-versions",
-            "version": "dev-latest",
+            "version": "6.8.13",
             "dist": {
                 "type": "file",
-                "url": "https://raw.githubusercontent.com/inpsyde/wp-stubs/3733e52f6bc3d4e789a2dfc372de73339e069281/stubs/latest.php",
-                "reference": "3733e52f6bc3d4e789a2dfc372de73339e069281",
+                "url": "https://raw.githubusercontent.com/inpsyde/wp-stubs/68ad15ea195553c597b88fa3ab1497d72d30bcce/stubs/6.8.13.php",
+                "reference": "68ad15ea195553c597b88fa3ab1497d72d30bcce",
                 "mirrors": [
                     {
                         "url": "https://repo.packagist.com/inpsyde/dists/%package%/%version%/r%reference%.%type%",
@@ -3214,7 +3214,8 @@
                 ]
             },
             "type": "library",
-            "notification-url": "https://repo.packagist.com/inpsyde/downloads/"
+            "notification-url": "https://repo.packagist.com/inpsyde/downloads/",
+            "published-time": "2026-12-09T07:26:36+00:00"
         },
         {
             "name": "mockery/mockery",
@@ -3540,11 +3541,11 @@
         },
         {
             "name": "php-stubs/woocommerce-stubs",
-            "version": "v4.9.2",
+            "version": "v10.2.4",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-stubs/woocommerce-stubs/zipball/a12d1002ab8697bfcd49fb4f3c9650a03b3e543e",
-                "reference": "a12d1002ab8697bfcd49fb4f3c9650a03b3e543e",
+                "url": "https://api.github.com/repos/php-stubs/woocommerce-stubs/zipball/9fa9632f4cb2fb97e176de3274b7da18aa2e167b",
+                "reference": "9fa9632f4cb2fb97e176de3274b7da18aa2e167b",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -3554,11 +3555,11 @@
                 ]
             },
             "require": {
-                "php-stubs/wordpress-stubs": "^5.3.0"
+                "php-stubs/wordpress-stubs": "^5.3 || ^6.0"
             },
             "require-dev": {
-                "giacocorsiglia/stubs-generator": "^0.5.0",
-                "php": "~7.1"
+                "php": "~7.1 || ~8.0",
+                "php-stubs/generator": "^0.8.0"
             },
             "suggest": {
                 "symfony/polyfill-php73": "Symfony polyfill backporting some PHP 7.3+ features to lower PHP versions",
@@ -3579,9 +3580,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-stubs/woocommerce-stubs/issues",
-                "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v4.9.2"
+                "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v10.2.4"
             },
-            "time": "2021-02-11T18:52:52+00:00"
+            "time": "2026-03-03T01:25:56+00:00",
+            "published-time": "2026-03-11T04:31:33+00:00"
         },
         {
             "name": "php-stubs/wordpress-stubs",
@@ -6440,7 +6442,6 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "fakerphp/faker": 20,
-        "inpsyde/wp-stubs-versions": 20,
         "webmozart/path-util": 0
     },
     "prefer-stable": true,
@@ -6454,5 +6455,5 @@
     "platform-overrides": {
         "php": "8.2.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
