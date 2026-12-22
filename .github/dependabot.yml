@@ -24,6 +24,10 @@ updates:
     cooldown:
       default-days: 3
       semver-major-days: 14
+    ignore:
+      # Pinned to the minimum supported WooCommerce version (see check-requirements.sh).
+      - dependency-name: "php-stubs/woocommerce-stubs"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       composer-security:
         applies-to: security-updates

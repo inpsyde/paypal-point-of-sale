@@ -9,6 +9,7 @@ use Syde\PayPal\PointOfSale\Test\AuthenticatedRestRequestTestCase;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\InventoryBalanceChangedHandler;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\WebhookHandler;
 use Syde\PayPal\PointOfSale\Webhooks\Job\InventoryBalanceChangedJob;
+use Syde\PayPal\PointOfSale\Webhooks\ProcessedWebhookMessages;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\WebhookListenerEndpoint;
 use Mockery\MockInterface;
 use Psr\Container\ContainerInterface;
@@ -39,6 +40,16 @@ class InventoryBalanceChangedHandlerTest extends AuthenticatedRestRequestTestCas
             'paypal-pos.sdk.integration-id',
             function (ContainerInterface $container): string {
                 return $this->integrationUuid;
+            }
+        );
+
+        $this->injectFactory(
+            'paypal-pos.webhook.processed-messages',
+            function (ContainerInterface $container): ProcessedWebhookMessages {
+                $processedMessages = Mockery::mock(ProcessedWebhookMessages::class);
+                $processedMessages->allows('claim')->andReturn(true);
+
+                return $processedMessages;
             }
         );
 
