@@ -178,7 +178,6 @@ class InventoryBalanceChangedHandler implements WebhookHandler
             $this->inventoryBalanceChanged->execute(
                 Context::fromArray(
                     [
-                        // This salt prevents duplicate invocations of the same webhook message
                         'messageUuid' => (string) $payload->messageId(),
                         'localId' => $localId,
                         'change' => $remoteStockDiff,
