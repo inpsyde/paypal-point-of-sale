@@ -1,8 +1,12 @@
 includes:
     - vendor/phpstan/phpstan-deprecation-rules/rules.neon
     - vendor/swissspidy/phpstan-no-private/rules.neon
+    - vendor/johnbillion/wp-compat/extension.neon
 parameters:
     level: 8
+    # Flags WordPress APIs newer than the plugin header's "Requires at least".
+    WPCompat:
+        pluginFile: zettle-pos-integration.php
     reportUnmatchedIgnoredErrors: false
     scanFiles:
         - stubs/stubs.php
