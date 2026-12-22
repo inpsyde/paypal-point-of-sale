@@ -37,14 +37,10 @@ jobs:
   minimum-requirements:
     runs-on: ubuntu-latest
     steps:
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-
       - uses: actions/checkout@v7
 
       - name: Check minimum requirements against composer.json
-        run: composer check-requirements
+        run: ./check-requirements.sh
   coding-standards-analysis-php:
       uses: inpsyde/reusable-workflows/.github/workflows/coding-standards-php.yml@main
       secrets:

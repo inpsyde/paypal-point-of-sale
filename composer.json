@@ -109,7 +109,7 @@
             "@cs:phpcbf",
             "@cs:interactive"
         ],
-        "check-requirements": "@php check-requirements.php"
+        "check-requirements": "./check-requirements.sh"
     },
     "config": {
         "sort-packages": true,
