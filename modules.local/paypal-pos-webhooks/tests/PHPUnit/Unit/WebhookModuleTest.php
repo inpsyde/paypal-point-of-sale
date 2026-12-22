@@ -10,6 +10,7 @@ use Mockery;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
 use Psr\Container\ContainerInterface;
 use stdClass;
+use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
 use Syde\PayPal\PointOfSale\Webhooks\Bootstrap;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\RejectedWebhookLogger;
 use Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
@@ -168,28 +169,135 @@ class WebhookModuleTest extends BrainMonkeyWpTestCase
      */
     public function testMigrationAddsMissingDestinationHashToStorage(): void
     {
-        $migrate = null;
+        $migrations = [];
         Actions\expectAdded('paypal-point-of-sale.migrate')->whenHappen(
-            static function (callable $added) use (&$migrate): void {
-                $migrate = $added;
+            static function (callable $added) use (&$migrations): void {
+                $migrations[] = $added;
             }
         );
         $storage = Mockery::mock(WebhookStorageInterface::class);
         $storage->expects('addMissingDestinationHash')->once();
         $bootstrap = Mockery::mock(Bootstrap::class);
+        $options = Mockery::mock(WritableContainerInterface::class);
+        $options->allows('has')->andReturn(false);
         $container = Mockery::mock(ContainerInterface::class);
         $container->allows('get')->andReturnUsing(
-            static fn(string $id): object => match ($id) {
+            static fn(string $id): mixed => match ($id) {
                 'paypal-pos.webhook.storage' => $storage,
                 'paypal-pos.webhook.bootstrap' => $bootstrap,
+                'paypal-pos.webhook.storage.container' => $options,
+                'paypal-pos.webhook.storage.option' => 'webhook',
                 default => new stdClass(),
             }
         );
 
         (new WebhookModule())->run($container);
-        static::assertIsCallable($migrate);
+        static::assertNotEmpty($migrations);
 
-        $migrate();
+        foreach ($migrations as $migrate) {
+            $migrate();
+        }
+    }
+
+    /**
+     * GIVEN a merchant whose stored webhook subscription lacks a configured event
+     * WHEN the plugin migration action fires
+     * THEN the webhook registration is activated once to subscribe the missing event
+     *
+     * @dataProvider incompleteSubscriptionProvider
+     */
+    public function testMigrationActivatesWebhookForMissingEvent(array $stored): void
+    {
+        $bootstrap = Mockery::mock(Bootstrap::class);
+        $bootstrap->expects('activate')->once();
+
+        $this->runMigrations($bootstrap, true, $stored, ['InventoryBalanceChanged', 'PurchaseCreated']);
+    }
+
+    public function incompleteSubscriptionProvider(): array
+    {
+        return [
+            'newly added event missing' => [['eventNames' => ['InventoryBalanceChanged']]],
+            'stored option has no event names' => [['destination' => 'https://example.com']],
+        ];
+    }
+
+    /**
+     * GIVEN a merchant whose stored webhook subscription covers every configured event
+     * WHEN the plugin migration action fires
+     * THEN the webhook registration is not activated, so no PayPal POS API call is made
+     *
+     * @dataProvider completeSubscriptionProvider
+     */
+    public function testMigrationSkipsActivationWhenNoEventIsMissing(array $stored): void
+    {
+        $bootstrap = Mockery::mock(Bootstrap::class);
+        $bootstrap->expects('activate')->never();
+
+        $this->runMigrations($bootstrap, true, $stored, ['InventoryBalanceChanged', 'PurchaseCreated']);
+    }
+
+    public function completeSubscriptionProvider(): array
+    {
+        return [
+            'different order' => [['eventNames' => ['PurchaseCreated', 'InventoryBalanceChanged']]],
+            'additional unconfigured event' => [
+                ['eventNames' => ['PurchaseCreated', 'InventoryBalanceChanged', 'LegacyEvent']],
+            ],
+        ];
+    }
+
+    /**
+     * GIVEN a merchant who has not registered a webhook yet
+     * WHEN the plugin migration action fires
+     * THEN the webhook registration is not activated, because onboarding registers it later
+     */
+    public function testMigrationSkipsActivationWhenNothingIsStored(): void
+    {
+        $bootstrap = Mockery::mock(Bootstrap::class);
+        $bootstrap->expects('activate')->never();
+
+        $this->runMigrations($bootstrap, false, null, ['InventoryBalanceChanged', 'PurchaseCreated']);
+    }
+
+    /**
+     * @param list<string> $configuredEvents
+     */
+    private function runMigrations(
+        Bootstrap $bootstrap,
+        bool $hasStored,
+        ?array $stored,
+        array $configuredEvents
+    ): void {
+        $migrations = [];
+        Actions\expectAdded('paypal-point-of-sale.migrate')->whenHappen(
+            static function (callable $added) use (&$migrations): void {
+                $migrations[] = $added;
+            }
+        );
+        $storage = Mockery::mock(WebhookStorageInterface::class);
+        $storage->allows('addMissingDestinationHash');
+        $options = Mockery::mock(WritableContainerInterface::class);
+        $options->allows('has')->with('webhook')->andReturn($hasStored);
+        $options->allows('get')->with('webhook')->andReturn($stored);
+        $container = Mockery::mock(ContainerInterface::class);
+        $container->allows('get')->andReturnUsing(
+            static fn(string $id): mixed => match ($id) {
+                'paypal-pos.webhook.storage' => $storage,
+                'paypal-pos.webhook.bootstrap' => $bootstrap,
+                'paypal-pos.webhook.storage.container' => $options,
+                'paypal-pos.webhook.storage.option' => 'webhook',
+                'paypal-pos.webhook.config.events' => $configuredEvents,
+                default => new stdClass(),
+            }
+        );
+
+        (new WebhookModule())->run($container);
+        static::assertNotEmpty($migrations);
+
+        foreach ($migrations as $migrate) {
+            $migrate();
+        }
     }
 
     private function captureRestDispatchCallback(ContainerInterface $container): callable
