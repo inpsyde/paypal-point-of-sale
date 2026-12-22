@@ -35,7 +35,7 @@ jobs:
   # Same build as build.yml, so the tests install the package we ship.
   build:
     name: Build plugin package
-    uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@47877d3342b79def152fb5e800c5ee6fef48dc67 # main as of 2026-10-26
+    uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@5bb387e62bcd02bf3178130b4c2dcb4dc2ab1011 # main as of 2026-12-17
     secrets:
       GITHUB_USER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
       GITHUB_USER_NAME: ${{ secrets.DEPLOYBOT_USER }}
