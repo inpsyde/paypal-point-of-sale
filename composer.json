@@ -109,7 +109,7 @@
             "@cs:phpcbf",
             "@cs:interactive"
         ],
-        "check-requirements": "@php check-requirements.php"
+        "check-requirements": ".\/check-requirements.sh"
     },
     "config": {
         "sort-packages": true,
@@ -145,5 +145,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+align-stubs-with-requirements.d022e68"
+    "version": "2.0.1+align-stubs-with-requirements.6aa5670"
 }
