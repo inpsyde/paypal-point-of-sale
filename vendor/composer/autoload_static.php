@@ -1273,6 +1273,8 @@ class ComposerStaticInit0fbb693961139d3eba4b483b943d1f40
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Handler\\WebhookHandler' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Handler/WebhookHandler.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\InventoryBalanceChangedJob' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Job/InventoryBalanceChangedJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\WebhookRegistrationJob' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Job/WebhookRegistrationJob.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\ProcessedWebhookMessages' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/ProcessedWebhookMessages.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\AfterResponse' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/AfterResponse.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\Endpoint' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/Endpoint.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\RejectedWebhookLogger' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/RejectedWebhookLogger.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\SignatureVerifier' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/SignatureVerifier.php',

@@ -21,6 +21,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Handler\ProductDeletedHa
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Handler\WebhookHandler;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Job\InventoryBalanceChangedJob;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Job\WebhookRegistrationJob;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\AfterResponse;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\RejectedWebhookLogger;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\SignatureVerifier;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\WebhookListenerEndpoint;
@@ -101,7 +102,15 @@ return [
         return new WebhookListenerEndpoint(
             $container->get('paypal-pos.webhook.logger'),
             $container->get('paypal-pos.sdk.api.webhooks.payload.factory'),
+            $container->get('paypal-pos.webhook.processed-messages'),
+            new AfterResponse($container->get('paypal-pos.webhook.logger')),
             ...$container->get('paypal-pos.webhook.handlers')
+        );
+    },
+    'paypal-pos.webhook.processed-messages' => static function (C $container): ProcessedWebhookMessages {
+        return new ProcessedWebhookMessages(
+            $container->get('paypal-pos.sdk.wpdb'),
+            $container->get('paypal-pos.webhook.logger')
         );
     },
     'paypal-pos.webhook.rejection-logger' => static function (C $container): RejectedWebhookLogger {

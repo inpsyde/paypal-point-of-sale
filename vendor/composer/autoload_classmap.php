@@ -1004,6 +1004,8 @@ return array(
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Handler\\WebhookHandler' => $baseDir . '/modules/paypal-pos-webhooks/src/Handler/WebhookHandler.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\InventoryBalanceChangedJob' => $baseDir . '/modules/paypal-pos-webhooks/src/Job/InventoryBalanceChangedJob.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\WebhookRegistrationJob' => $baseDir . '/modules/paypal-pos-webhooks/src/Job/WebhookRegistrationJob.php',
+    'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\ProcessedWebhookMessages' => $baseDir . '/modules/paypal-pos-webhooks/src/ProcessedWebhookMessages.php',
+    'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\AfterResponse' => $baseDir . '/modules/paypal-pos-webhooks/src/Rest/AfterResponse.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\Endpoint' => $baseDir . '/modules/paypal-pos-webhooks/src/Rest/Endpoint.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\RejectedWebhookLogger' => $baseDir . '/modules/paypal-pos-webhooks/src/Rest/RejectedWebhookLogger.php',
     'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\SignatureVerifier' => $baseDir . '/modules/paypal-pos-webhooks/src/Rest/SignatureVerifier.php',
