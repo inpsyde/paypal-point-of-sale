@@ -3204,8 +3204,8 @@
             "version": "dev-latest",
             "dist": {
                 "type": "file",
-                "url": "https://raw.githubusercontent.com/inpsyde/wp-stubs/68ad15ea195553c597b88fa3ab1497d72d30bcce/stubs/latest.php",
-                "reference": "68ad15ea195553c597b88fa3ab1497d72d30bcce",
+                "url": "https://raw.githubusercontent.com/inpsyde/wp-stubs/3733e52f6bc3d4e789a2dfc372de73339e069281/stubs/latest.php",
+                "reference": "3733e52f6bc3d4e789a2dfc372de73339e069281",
                 "mirrors": [
                     {
                         "url": "https://repo.packagist.com/inpsyde/dists/%package%/%version%/r%reference%.%type%",
@@ -3214,8 +3214,7 @@
                 ]
             },
             "type": "library",
-            "notification-url": "https://repo.packagist.com/inpsyde/downloads/",
-            "published-time": "2026-12-09T07:26:36+00:00"
+            "notification-url": "https://repo.packagist.com/inpsyde/downloads/"
         },
         {
             "name": "johnbillion/wp-compat",
