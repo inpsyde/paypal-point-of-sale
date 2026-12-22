@@ -1,16 +1,18 @@
 includes:
     - vendor/phpstan/phpstan-deprecation-rules/rules.neon
     - vendor/swissspidy/phpstan-no-private/rules.neon
+    - vendor/johnbillion/wp-compat/extension.neon
 parameters:
     level: 8
+    # Flags WordPress APIs newer than the plugin header's "Requires at least".
+    WPCompat:
+        pluginFile: zettle-pos-integration.php
     reportUnmatchedIgnoredErrors: false
     scanFiles:
         - stubs/stubs.php
         - stubs/wpcli.php
+        - vendor/inpsyde/wp-stubs-versions/latest.php
         - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
-    # The pinned WordPress stubs file is named after its exact version, e.g. 6.8.13.php.
-    scanDirectories:
-        - vendor/inpsyde/wp-stubs-versions
     paths:
         - src/
         - modules.local/

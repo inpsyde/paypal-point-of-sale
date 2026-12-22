@@ -3,9 +3,10 @@
 /**
  * Checks that the minimum requirements in the plugin header and readme.txt match composer.json.
  *
- * PHPStan analyzes against the WordPress and WooCommerce stubs, so the stubs must be the
- * minimum supported versions: only then does it flag a call to an API the minimum lacks.
- * The stub constraints must be patch ranges (~X.Y.Z), so no update moves them past the minimum.
+ * PHPStan analyzes against the WooCommerce stubs, so they must be the minimum supported version:
+ * only then does it flag a call to an API that version lacks. Their constraint must be a patch
+ * range (~X.Y.Z), so no update moves it past the minimum. WordPress needs no stubs pin:
+ * wp-compat checks against the plugin header's "Requires at least" directly.
  *
  * Usage: composer check-requirements
  */
@@ -61,7 +62,6 @@ $requirements = [
     'WordPress' => [
         ['plugin header "Requires at least"', $header['Requires at least'] ?? null],
         ['readme.txt "Requires at least"', $readme['Requires at least'] ?? null],
-        ['composer.json inpsyde/wp-stubs-versions', minorVersion($requireDev['inpsyde/wp-stubs-versions'] ?? '')],
     ],
     'WooCommerce' => [
         ['plugin header "WC requires at least"', $header['WC requires at least'] ?? null],
@@ -94,11 +94,9 @@ foreach ($requirements as $name => $sources) {
     $errors[] = "{$name}: minimum versions differ. " . implode(', ', $listed) . '.';
 }
 
-foreach (['inpsyde/wp-stubs-versions', 'php-stubs/woocommerce-stubs'] as $package) {
-    $constraint = $requireDev[$package] ?? '';
-    if (preg_match('/^~\d+\.\d+\.\d+$/', $constraint) !== 1) {
-        $errors[] = "composer.json {$package} must be a patch range (~X.Y.Z), not \"{$constraint}\".";
-    }
+$wooStubs = $requireDev['php-stubs/woocommerce-stubs'] ?? '';
+if (preg_match('/^~\d+\.\d+\.\d+$/', $wooStubs) !== 1) {
+    $errors[] = "composer.json php-stubs/woocommerce-stubs must be a patch range (~X.Y.Z), not \"{$wooStubs}\".";
 }
 
 if ($errors === []) {
