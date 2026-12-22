@@ -912,7 +912,7 @@
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/paypal-pos-php-sdk",
-                "reference": "63f26f9c4183b265dc8a75a70660eda0e0259293"
+                "reference": "197daa39582d31546bbedb5cfd9308d31bfccef9"
             },
             "require": {
                 "inpsyde\/modularity": "^1.7",
@@ -926,7 +926,6 @@
                 "fzaninotto\/faker": "^1.9",
                 "inpsyde\/monkery-test-case": "^6.0.1",
                 "phpunit\/phpunit": "^8.0 || ^9.0",
-                "symfony\/var-dumper": "^5.0",
                 "vlucas\/phpdotenv": "^5.8.1"
             },
             "type": "inpsyde-module",

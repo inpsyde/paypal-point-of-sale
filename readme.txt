@@ -2,7 +2,7 @@
 Contributors: paypal, syde, zettle, woocommerce, biont, alexp11223, danieldudzic
 Tags: point-of-sale, inventory, stock-sync, woocommerce, pos
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: 2.0.1
 License: GPLv2 or later

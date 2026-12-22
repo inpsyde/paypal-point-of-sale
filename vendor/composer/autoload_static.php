@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit0fbb693961139d3eba4b483b943d1f40
+class ComposerStaticInitac6a0b08abda081eade8d3ef658733eb
 {
     public static $files = array (
         '9c67151ae59aff4788964ce8eb2a0f43' => __DIR__ . '/..' . '/clue/stream-filter/src/functions_include.php',
@@ -1115,8 +1115,10 @@ class ComposerStaticInit0fbb693961139d3eba4b483b943d1f40
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\Image\\UnexpectedImageUrlException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/Image/UnexpectedImageUrlException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\Image\\UnsupportedImageFileSizeException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/Image/UnsupportedImageFileSizeException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\Image\\UnsupportedImageFileTypeException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/Image/UnsupportedImageFileTypeException.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\MaximumProductNameLengthException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/MaximumProductNameLengthException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\MaximumStockException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/MaximumStockException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\MaximumVariantsException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/MaximumVariantsException.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\MinimumProductNameLengthException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/MinimumProductNameLengthException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\MinimumVariantsException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/MinimumVariantsException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\Presentation\\InvalidHexColorException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/Presentation/InvalidHexColorException.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\PhpSdk\\Exception\\Validator\\Presentation\\ShortHexColorException' => __DIR__ . '/../..' . '/modules/paypal-pos-php-sdk/src/Exception/Validator/Presentation/ShortHexColorException.php',
@@ -1270,6 +1272,8 @@ class ComposerStaticInit0fbb693961139d3eba4b483b943d1f40
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Handler\\WebhookHandler' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Handler/WebhookHandler.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\InventoryBalanceChangedJob' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Job/InventoryBalanceChangedJob.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Job\\WebhookRegistrationJob' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Job/WebhookRegistrationJob.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\ProcessedWebhookMessages' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/ProcessedWebhookMessages.php',
+        'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\AfterResponse' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/AfterResponse.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\Endpoint' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/Endpoint.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\RejectedWebhookLogger' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/RejectedWebhookLogger.php',
         'Syde\\Vendor\\Zettle\\Syde\\PayPal\\PointOfSale\\Webhooks\\Rest\\SignatureVerifier' => __DIR__ . '/../..' . '/modules/paypal-pos-webhooks/src/Rest/SignatureVerifier.php',
@@ -1325,9 +1329,9 @@ class ComposerStaticInit0fbb693961139d3eba4b483b943d1f40
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit0fbb693961139d3eba4b483b943d1f40::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit0fbb693961139d3eba4b483b943d1f40::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit0fbb693961139d3eba4b483b943d1f40::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitac6a0b08abda081eade8d3ef658733eb::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitac6a0b08abda081eade8d3ef658733eb::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitac6a0b08abda081eade8d3ef658733eb::$classMap;
 
         }, null, ClassLoader::class);
     }

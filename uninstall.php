@@ -9,6 +9,7 @@ use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Context;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\EphemeralJobRepository;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Job;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\Job\ResetOnboardingJob;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\ProcessedWebhookMessages;
 
 if (!defined('WP_UNINSTALL_PLUGIN')) {
     die('Direct access not allowed.');
@@ -35,4 +36,8 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
         new EphemeralJobRepository(),
         $container->get('inpsyde.queue.logger')
     );
+
+    $processedMessages = $container->get('paypal-pos.webhook.processed-messages');
+    assert($processedMessages instanceof ProcessedWebhookMessages);
+    $processedMessages->deleteAll();
 })();
