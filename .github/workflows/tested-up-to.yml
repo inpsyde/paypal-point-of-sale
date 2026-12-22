@@ -1,0 +1,97 @@
+name: Tested up to
+
+# Opens a PR that raises "Tested up to" and "WC tested up to" when a newer WordPress or WooCommerce
+# release is out. Its CI then checks the plugin at the new versions.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The deploybot key, because a push with the workflow token starts no workflows on the new branch.
+      - uses: actions/checkout@v7
+        with:
+          ref: dev/develop
+          ssh-key: ${{ secrets.DEPLOYBOT_SSH_PRIVATE_KEY }}
+
+      - name: Compare with the latest releases
+        id: versions
+        run: |
+          minor() { sed -nE 's/^([0-9]+\.[0-9]+).*/\1/p' <<<"$1"; }
+          header() { sed -nE "s/^[[:space:]*]*$1:[[:space:]]*([0-9.]+).*/\1/p" "$2" | head -n1; }
+
+          wp_tested=$(header 'Tested up to' readme.txt)
+          wc_tested=$(header 'WC tested up to' zettle-pos-integration.php)
+          wp_release=$(curl -fsS https://api.wordpress.org/core/version-check/1.7/ | jq -r '.offers[0].version')
+          wc_release=$(curl -fsS 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=woocommerce' | jq -r '.version')
+          wp_latest=$(minor "$wp_release")
+          wc_latest=$(minor "$wc_release")
+          echo "WordPress: tested up to $wp_tested, latest $wp_latest"
+          echo "WooCommerce: tested up to $wc_tested, latest $wc_latest"
+
+          newer() { [[ $1 != "$2" && $(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1) == "$1" ]]; }
+          wp=$wp_tested
+          wc=$wc_tested
+          newer "$wp_latest" "$wp_tested" && wp=$wp_latest
+          newer "$wc_latest" "$wc_tested" && wc=$wc_latest
+          if [[ $wp == "$wp_tested" && $wc == "$wc_tested" ]]; then
+            echo "Both are up to date."
+            exit 0
+          fi
+
+          open=$(gh pr list --base dev/develop --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("dev/bump-tested-up-to-"))] | length')
+          if (( open > 0 )); then
+            echo "::notice title=Tested up to::A bump PR is still open, so no new one is opened."
+            exit 0
+          fi
+
+          {
+            echo "wp=$wp"
+            echo "wc=$wc"
+            echo "wp-release=$wp_release"
+            echo "wc-release=$wc_release"
+            echo "branch=dev/bump-tested-up-to-wp-$wp-wc-$wc"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open the bump PR
+        if: steps.versions.outputs.branch
+        env:
+          WP: ${{ steps.versions.outputs.wp }}
+          WC: ${{ steps.versions.outputs.wc }}
+          BRANCH: ${{ steps.versions.outputs.branch }}
+          WP_RELEASE: ${{ steps.versions.outputs.wp-release }}
+          WC_RELEASE: ${{ steps.versions.outputs.wc-release }}
+          GIT_AUTHOR_NAME: ${{ secrets.DEPLOYBOT_USER }}
+          GIT_AUTHOR_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
+          GIT_COMMITTER_NAME: ${{ secrets.DEPLOYBOT_USER }}
+          GIT_COMMITTER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
+        run: |
+          sed -i -E "s/^(Tested up to:[[:space:]]*).*/\1$WP/" readme.txt
+          sed -i -E "s/^([[:space:]*]*WC tested up to:[[:space:]]*).*/\1$WC/" zettle-pos-integration.php
+          git switch -c "$BRANCH"
+          git commit -am "chore: 🔧 Raise the tested versions to WordPress $WP and WooCommerce $WC"
+          git push origin "$BRANCH"
+          gh pr create --draft --base dev/develop --head "$BRANCH" \
+            --title "Raise the tested versions to WordPress $WP and WooCommerce $WC" \
+            --body "$(cat <<EOF
+          # Description
+
+          ## 🎯 The goal
+
+          WordPress $WP and WooCommerce $WC are out. This raises \`Tested up to\` in \`readme.txt\` and \`WC tested up to\` in the plugin header, so merchants on these versions see no "not tested" warning.
+
+          ## 🧪 Before merging
+
+          - CI runs PHPStan against the WooCommerce stubs of the new version (\`static-analysis-wc-tested-up-to\`).
+          - Start the QIT workflow on this branch with WordPress $WP_RELEASE and WooCommerce $WC_RELEASE, and check \`activation\`, \`woo-api\`, and \`woo-e2e\`.
+          EOF
+          )"
