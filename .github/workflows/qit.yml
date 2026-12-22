@@ -6,6 +6,15 @@ on:
         types: [ completed ]
         branches: [ 'dev/develop', 'dev/release/**' ]
     workflow_dispatch:
+        inputs:
+            wordpress_version:
+                description: 'WordPress version for activation, woo-api, and woo-e2e, e.g. 6.8.5 (default: QIT stable)'
+                required: false
+                default: ''
+            woocommerce_version:
+                description: 'WooCommerce version for activation, woo-api, and woo-e2e, e.g. 10.2.2 (default: QIT stable)'
+                required: false
+                default: ''
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch || github.ref }}
@@ -54,4 +63,9 @@ jobs:
             # The other tests finish within the default 5 minutes.
             TIMEOUT_MINUTES: ${{ matrix.test == 'api-fuzz' && 50 || matrix.test == 'woo-e2e' && 30 || 5 }}
             QIT_TEST: ${{ matrix.test }}
+            # Only these tests accept versions. The inputs are empty outside manual runs.
+            QIT_OPTIONS: >-
+                ${{ contains(fromJSON('["activation", "woo-api", "woo-e2e"]'), matrix.test) && format('{0} {1}',
+                    inputs.wordpress_version && format('--wordpress_version={0}', inputs.wordpress_version) || '',
+                    inputs.woocommerce_version && format('--woocommerce_version={0}', inputs.woocommerce_version) || '') || '' }}
             PLUGIN_FOLDER_NAME: 'zettle-pos-integration'
