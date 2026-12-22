@@ -4,7 +4,7 @@ on:
     workflow_run:
         workflows: [ 'Build and distribute' ]
         types: [ completed ]
-        branches: [ 'dev/main', 'dev/release/**' ]
+        branches: [ 'dev/develop', 'dev/release/**' ]
     workflow_dispatch:
 
 concurrency:
@@ -12,12 +12,12 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    # Only manual runs build. A workflow_run tests the package its triggering run uploaded,
+    # because github.sha points to the default branch there, not to the triggering commit.
     build:
         name: Build plugin package
-        if: >-
-            github.event_name == 'workflow_dispatch' ||
-            (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
-        uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@main
+        if: github.event_name == 'workflow_dispatch'
+        uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@5bb387e62bcd02bf3178130b4c2dcb4dc2ab1011 # main as of 2026-12-17
         secrets:
             GITHUB_USER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
             GITHUB_USER_NAME: ${{ secrets.DEPLOYBOT_USER }}
@@ -29,16 +29,29 @@ jobs:
             PACKAGE_NAME: 'zettle-pos-integration'
 
     qit:
+        needs: build
+        if: >-
+            !cancelled() && (
+                (github.event_name == 'workflow_dispatch' && needs.build.result == 'success') ||
+                (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+            )
+        permissions:
+            actions: read
         strategy:
             fail-fast: false
             matrix:
-                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'security', 'malware']
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@main
-        needs: build
+                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'woo-e2e', 'api-fuzz', 'security', 'malware']
+        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@5bb387e62bcd02bf3178130b4c2dcb4dc2ab1011 # main as of 2026-12-17
         secrets:
             WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
             WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
         with:
             ARTIFACT_NAME: ${{ needs.build.outputs.artifact }}
+            ARTIFACT_PATTERN: ${{ github.event_name == 'workflow_run' && 'zettle-pos-integration-*' || '' }}
+            RUN_ID: ${{ github.event_name == 'workflow_run' && format('{0}', github.event.workflow_run.id) || '' }}
+            ALLOW_WARNINGS: true
+            # QIT's client waits up to 45 minutes for api-fuzz, and woo-e2e runs WooCommerce's whole end-to-end suite.
+            # The other tests finish within the default 5 minutes.
+            TIMEOUT_MINUTES: ${{ matrix.test == 'api-fuzz' && 50 || matrix.test == 'woo-e2e' && 30 || 5 }}
             QIT_TEST: ${{ matrix.test }}
             PLUGIN_FOLDER_NAME: 'zettle-pos-integration'

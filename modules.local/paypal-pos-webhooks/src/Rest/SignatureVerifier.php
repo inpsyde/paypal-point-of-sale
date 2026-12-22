@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Syde\PayPal\PointOfSale\Webhooks\Rest;
 
+use WP_Error;
 use WP_REST_Request;
 
 /**
@@ -22,27 +23,43 @@ class SignatureVerifier implements Verifier
         $this->signingKey = $signingKey;
     }
 
-    /**
-     * @inheritDoc
-     */
-    public function verify(WP_REST_Request $request): bool
+    public const ERROR_SIGNING_KEY_MISSING = 'paypal_pos_webhook_signing_key_missing';
+
+    public const ERROR_SIGNATURE_MISSING = 'paypal_pos_webhook_signature_missing';
+
+    public const ERROR_SIGNATURE_MISMATCH = 'paypal_pos_webhook_signature_mismatch';
+
+    public function verify(WP_REST_Request $request): bool|WP_Error
     {
         if ($this->isTestMessage($request)) {
             return true;
         }
 
-        $signature = $request->get_header('X-Izettle-Signature');
-
-        if (!$signature) {
-            return false;
+        if ($this->signingKey === '') {
+            return $this->reject(self::ERROR_SIGNING_KEY_MISSING, 'No webhook signing key is stored.');
         }
 
-        $toVerify = $this->sign(
+        $receivedSignature = $request->get_header('X-Izettle-Signature');
+
+        if (!$receivedSignature) {
+            return $this->reject(self::ERROR_SIGNATURE_MISSING, 'The signature header is missing.');
+        }
+
+        $expectedSignature = $this->sign(
             (string) $request['timestamp'],
             (string) $request['payload']
         );
 
-        return $signature === $toVerify;
+        if (!hash_equals($expectedSignature, $receivedSignature)) {
+            return $this->reject(self::ERROR_SIGNATURE_MISMATCH, 'The signature does not match.');
+        }
+
+        return true;
+    }
+
+    private function reject(string $code, string $message): WP_Error
+    {
+        return new WP_Error($code, $message, ['status' => 401]);
     }
 
     /**
