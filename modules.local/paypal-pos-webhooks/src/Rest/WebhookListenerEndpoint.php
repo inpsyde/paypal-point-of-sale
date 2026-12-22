@@ -9,6 +9,7 @@ use Psr\Log\LoggerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Payload;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\PayloadFactory;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\WebhookHandler;
+use Syde\PayPal\PointOfSale\Webhooks\ProcessedWebhookMessages;
 use Throwable;
 use WP_REST_Request;
 use WP_REST_Server;
@@ -21,21 +22,27 @@ class WebhookListenerEndpoint implements Endpoint
 
     private PayloadFactory $payloadFactory;
 
+    private ProcessedWebhookMessages $processedMessages;
+
+    private AfterResponse $afterResponse;
+
     /**
      * @var WebhookHandler[]
      */
     private array $handlers;
 
-    private static bool $shutDownCalled = false;
-
     public function __construct(
         LoggerInterface $logger,
         PayloadFactory $payloadFactory,
+        ProcessedWebhookMessages $processedMessages,
+        AfterResponse $afterResponse,
         WebhookHandler ...$handlers
     ) {
 
         $this->logger = $logger;
         $this->payloadFactory = $payloadFactory;
+        $this->processedMessages = $processedMessages;
+        $this->afterResponse = $afterResponse;
         $this->handlers = $handlers;
     }
 
@@ -50,47 +57,36 @@ class WebhookListenerEndpoint implements Endpoint
         ];
     }
 
-    /**
-     * @inheritDoc
-     *
-     * phpcs:disable Generic.Metrics.NestingLevel.TooHigh
-     */
     public function callback(WP_REST_Request $request): array
     {
         $json = $request->get_json_params();
         $payload = $this->payloadFactory->fromArray($json);
 
-        $this->registerShutdownHook($payload);
+        // PayPal POS redelivers until it gets a 200 in time.
+        if (!$this->processedMessages->claim($payload->messageId())) {
+            $this->logger->info(
+                sprintf(
+                    'Skipping duplicate webhook message %s (%s).',
+                    $payload->messageId(),
+                    $payload->eventName()
+                )
+            );
+
+            return ['status' => 200];
+        }
+
+        $this->afterResponse->defer(
+            function () use ($payload): void {
+                $this->runHandlers($payload);
+            }
+        );
 
         return ['status' => 200];
     }
 
-    /**
-     * @param Payload $payload
-     */
-    public function registerShutdownHook(Payload $payload): void
+    private function runHandlers(Payload $payload): void
     {
-        /**
-         * We need to signal 200 or Pusher will start to think the webhook is failing.
-         * Hook into shutdown to postpone the actual processing until after the response is sent.
-         */
-        add_action(
-            'shutdown',
-            function () use ($payload): void {
-                if (self::$shutDownCalled) {
-                    return;
-                }
-
-                $this->handle($payload);
-
-                self::$shutDownCalled = true;
-            },
-            -100
-        );
-    }
-
-    private function handle(Payload $payload): void
-    {
+        $failed = false;
         foreach ($this->handlers as $handler) {
             try {
                 if (!$handler->accepts($payload)) {
@@ -100,7 +96,19 @@ class WebhookListenerEndpoint implements Endpoint
                 $handler->handle($payload);
             } catch (Throwable $throwable) {
                 $this->logException($throwable, $this->logger);
+                $failed = true;
             }
+        }
+
+        // Kept claimed: a retry would reapply the variants that succeeded.
+        if ($failed) {
+            $this->logger->error(
+                sprintf(
+                    'Dropped webhook message %s (%s) after a handler failed.',
+                    $payload->messageId(),
+                    $payload->eventName()
+                )
+            );
         }
     }
 }
