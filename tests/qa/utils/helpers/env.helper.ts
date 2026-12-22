@@ -14,11 +14,7 @@ const checkEnvVars = ( names: string[] ): void => {
 	}
 };
 
-/**
- * Read an env var a test cannot run without. When it is missing, skip the test locally,
- * but fail it in CI, so a missing secret can never make a CI run look green.
- * @param name
- */
+// Missing: skip locally, fail in CI, so a missing secret can't make CI look green.
 export function requireEnv( name: string ): string {
 	const value = process.env[ name ];
 	if ( value ) {

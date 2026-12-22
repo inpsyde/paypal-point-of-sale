@@ -3,10 +3,7 @@ import type { PluginZipEntry } from './types';
 
 const FILES_DIR = path.join( __dirname, 'files' );
 
-/**
- * Additional plugins that tests may need to install.
- * Add an entry here for each plugin zip kept in resources/files/.
- */
+// One entry per plugin zip in resources/files/.
 export const e2ePlugins: Record< string, PluginZipEntry > = {
 	paypalPos: {
 		name: 'PayPal Point of Sale',

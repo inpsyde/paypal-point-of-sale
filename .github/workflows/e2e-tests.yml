@@ -1,14 +1,5 @@
 name: E2E Tests
-# The triggers below implement the minimum required by the QA automation standard:
-#   - Smoke tests on every push to a dev/** branch (every PR branch here is dev/**)
-#   - Full regression suite on workflow_dispatch (pre-release)
-#
-# Push instead of pull_request: the reusable build-and-distribute workflow checks out
-# github.ref_name, which on pull_request is the merge ref (e.g. "19/merge") and fails.
-# It also keeps CI from running on pull requests from outside the organization.
-# A new push to a branch cancels that branch's older run: only the latest commit
-# is tested. Runs from different branches run in parallel, except on Kinsta
-# (see the e2e-kinsta job).
+# push, not pull_request: build-and-distribute fails on the PR merge ref.
 concurrency:
   group: e2e-tests-${{ github.ref }}
   cancel-in-progress: true
@@ -41,12 +32,7 @@ on:
           - kinsta
 
 jobs:
-  # Same reusable build, pin and inputs as build.yml, so the tests install the
-  # package we ship. When build.yml already built this commit into the same
-  # build branch, the reusable workflow reuses that build instead of rebuilding.
-  # The test jobs zip its artifact as tests/qa/resources/files/paypal-point-of-sale.zip,
-  # the file the tests install; the plugin folder stays zettle-pos-integration/,
-  # as on WordPress.org.
+  # Same build as build.yml, so the tests install the package we ship.
   build:
     name: Build plugin package
     uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@47877d3342b79def152fb5e800c5ee6fef48dc67 # main as of 2026-10-26
@@ -125,11 +111,7 @@ jobs:
   e2e-kinsta:
     name: Run Playwright E2E Tests (Kinsta tst)
     needs: build
-    # Every run reinstalls the one shared Kinsta tst site, so two runs at once
-    # would break each other. Runs from all branches go through this group one at
-    # a time: a new run waits for the running one. GitHub keeps one waiting run
-    # per group, so if a third is started meanwhile, the older waiting run is
-    # canceled. This job only runs when started by hand, so that is rare.
+    # One shared Kinsta site: runs from all branches queue.
     concurrency:
       group: kinsta-tst
       cancel-in-progress: false

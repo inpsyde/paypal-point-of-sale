@@ -1,5 +1,3 @@
-/** Shared type definitions for test resources (fixtures, files, static data). */
-
 import type { CreateProductData } from '../utils/helpers/wc-product.helper';
 
 export interface PluginZipEntry {
