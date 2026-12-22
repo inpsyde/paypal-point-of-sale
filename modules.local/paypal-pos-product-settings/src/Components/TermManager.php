@@ -136,7 +136,7 @@ class TermManager
     /**
      * @param array|null $args
      *
-     * @return array{term_id: int, term_taxonomy_id: int|numeric-string}|WP_Error
+     * @return array|WP_Error
      */
     private function createTerm(?array $args = [])
     {
