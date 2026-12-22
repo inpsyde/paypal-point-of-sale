@@ -7,8 +7,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      # A failure on one PHP version does not cancel the jobs of the others.
+      fail-fast: false
       matrix:
-        php-versions: ['8.2', '8.3', '8.4']
+        php-versions: ['8.2', '8.3', '8.4', '8.5', '8.6']
     env:
       IZETTLE_API_KEY: ${{ secrets.IZETTLE_API_KEY }}
       IZETTLE_PLACEHOLDER_IMAGES_ENABLED: 1
