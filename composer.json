@@ -76,17 +76,18 @@
     "require-dev": {
         "brain\/monkey": "^2.0",
         "fakerphp\/faker": "^1.9@dev",
-        "syde\/phpcs": "^1.0.1",
+        "inpsyde\/wp-stubs-versions": "dev-latest",
+        "johnbillion\/wp-compat": "^3.2",
         "mockery\/mockery": "^1.3",
         "php-stubs\/woocommerce-stubs": "~10.2.0",
         "php-stubs\/wordpress-stubs": "^5.4",
-        "phpunit\/phpunit": "^8.0 || ^9.0",
-        "vlucas\/phpdotenv": "^5.8.1",
-        "webmozart\/path-util": "^2.3@stable",
         "phpstan\/phpstan": "^2.1",
         "phpstan\/phpstan-deprecation-rules": "^2.0",
+        "phpunit\/phpunit": "^8.0 || ^9.0",
         "swissspidy\/phpstan-no-private": "^1.0",
-        "inpsyde\/wp-stubs-versions": "~6.8.0"
+        "syde\/phpcs": "^1.0.1",
+        "vlucas\/phpdotenv": "^5.8.1",
+        "webmozart\/path-util": "^2.3@stable"
     },
     "autoload": {
         "psr-4": {
@@ -144,5 +145,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+align-stubs-with-requirements.dc0edc3"
+    "version": "2.0.1+align-stubs-with-requirements.0fa9c24"
 }

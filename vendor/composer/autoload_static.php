@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit353604795bf067a3ba6b0fee31149923
+class ComposerStaticInitac6a0b08abda081eade8d3ef658733eb
 {
     public static $files = array (
         '9c67151ae59aff4788964ce8eb2a0f43' => __DIR__ . '/..' . '/clue/stream-filter/src/functions_include.php',
@@ -1328,9 +1328,9 @@ class ComposerStaticInit353604795bf067a3ba6b0fee31149923
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit353604795bf067a3ba6b0fee31149923::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit353604795bf067a3ba6b0fee31149923::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit353604795bf067a3ba6b0fee31149923::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitac6a0b08abda081eade8d3ef658733eb::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitac6a0b08abda081eade8d3ef658733eb::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitac6a0b08abda081eade8d3ef658733eb::$classMap;
 
         }, null, ClassLoader::class);
     }
