@@ -48,7 +48,7 @@ jobs:
             exit 0
           fi
 
-          open=$(gh pr list --base dev/develop --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("dev/bump-tested-up-to-"))] | length')
+          open=$(gh pr list --base dev/develop --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("dev/bump-"))] | length')
           if (( open > 0 )); then
             echo "::notice title=Tested up to::A bump PR is still open, so no new one is opened."
             exit 0
