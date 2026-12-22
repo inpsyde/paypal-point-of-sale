@@ -113,6 +113,36 @@ return [
         }
 
         try {
+            $sharedGroupLabels = array_map(
+                static fn (array $localIds): string => implode(', ', $localIds),
+                $container->get('paypal-pos.id-map.local-id-groups-sharing-remote-id')
+            );
+            $items[] = $factory->createReportItem(
+                __('Products synced to the same PayPal Point of Sale product', 'paypal-point-of-sale'),
+                'Products synced to the same PayPal Point of Sale product',
+                $sharedGroupLabels ? implode('; ', $sharedGroupLabels) : __('None', 'paypal-point-of-sale')
+            );
+
+            $repairLabels = array_map(
+                static fn (array $repair): string => sprintf(
+                    /* translators: %1$d: ID of the WooCommerce product that kept its original PayPal Point of Sale product. %2$s: comma-separated IDs of the WooCommerce products relinked to new PayPal Point of Sale products. */
+                    __('%1$d (kept original), %2$s', 'paypal-point-of-sale'),
+                    $repair['kept'],
+                    implode(', ', $repair['relinked'])
+                ),
+                $container->get('paypal-pos.sync.shared-link-repairs')
+            );
+            $items[] = $factory->createReportItem(
+                __('Products repaired during the plugin update', 'paypal-point-of-sale'),
+                'Products repaired during the plugin update',
+                $repairLabels ? implode('; ', $repairLabels) : __('None', 'paypal-point-of-sale')
+            );
+        } catch (Exception $exc) {
+            $container->get('paypal-pos.logger')
+                ->warning(sprintf('Failed to load shared PayPal Point of Sale links: %1$s', $exc->getMessage()));
+        }
+
+        try {
             $org = $container->get('paypal-pos.sdk.dal.provider.organization')->provide();
             assert($org instanceof Organization);
 
