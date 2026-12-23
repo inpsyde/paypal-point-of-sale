@@ -31,6 +31,8 @@ jobs:
 
       - name: Compare with the latest releases
         id: versions
+        # Naming bash adds pipefail, so a failed request fails the step instead of reading as "up to date".
+        shell: bash
         run: |
           minor() { sed -nE 's/^([0-9]+\.[0-9]+).*/\1/p' <<<"$1"; }
           header() { sed -nE "s/^[[:space:]*]*$1:[[:space:]]*([0-9.]+).*/\1/p" "$2" | head -n1; }
@@ -46,6 +48,10 @@ jobs:
           wc_release=$(jq -r '.version' <<<"$wc_info")
           wp_latest=$(minor "$wp_release")
           wc_latest=$(minor "$wc_release")
+          if [[ -z $wp_latest || -z $wc_latest ]]; then
+            echo "::error title=Tested up to::Could not read the latest versions: WordPress '$wp_release', WooCommerce '$wc_release'."
+            exit 1
+          fi
           echo "WordPress: tested up to $wp_tested, latest $wp_latest"
           echo "WooCommerce: tested up to $wc_tested, latest $wc_latest"
 
@@ -91,7 +97,7 @@ jobs:
             exit 0
           fi
 
-          open=$(gh pr list --base dev/develop --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("dev/bump-"))] | length')
+          open=$(gh pr list --base dev/develop --state open --limit 500 --json headRefName --jq '[.[] | select(.headRefName | startswith("dev/bump-"))] | length')
           if (( open > 0 )); then
             echo "::notice title=Tested up to::A bump PR is still open, so no new one is opened."
             exit 0
@@ -123,7 +129,8 @@ jobs:
           sed -i -E "s/^([[:space:]*]*WC tested up to:[[:space:]]*).*/\1$WC/" zettle-pos-integration.php
           git switch -c "$BRANCH"
           git commit -am "chore: 🔧 Raise the tested versions to WordPress $WP and WooCommerce $WC"
-          git push origin "$BRANCH"
+          # Forced, as a closed bump PR or a failed "gh pr create" leaves the branch behind. No bump PR is open here.
+          git push --force origin "$BRANCH"
           gh pr create --draft --base dev/develop --head "$BRANCH" \
             --title "Raise the tested versions to WordPress $WP and WooCommerce $WC" \
             --body "$(cat <<EOF
