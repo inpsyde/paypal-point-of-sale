@@ -113,28 +113,25 @@ return [
     'paypal-pos.onboarding.zettle-link' => static function (C $container): array {
         return [
             'title' => __('Zettle.com', 'paypal-point-of-sale'),
-            'url' => __('https://zettle.com/', 'paypal-point-of-sale'),
+            'url' => 'https://zettle.com/',
         ];
     },
     'paypal-pos.onboarding.documentation-link' => static function (C $container): array {
         return [
             'title' => __('Documentation - Supported Product Types', 'paypal-point-of-sale'),
-            'url' => __(
-                'https://woocommerce.com/document/paypal-zettle-pos-for-woocommerce/#what-are-the-requirements-for-woocommerce-products-to-be-synchronized-with-paypal-zettle',
-                'paypal-point-of-sale'
-            ),
+            'url' => 'https://woocommerce.com/document/paypal-zettle-pos-for-woocommerce/#what-are-the-requirements-for-woocommerce-products-to-be-synchronized-with-paypal-zettle',
         ];
     },
     'paypal-pos.onboarding.zettle-products-link' => static function (C $container): array {
         return [
             'title' => __('Go to PayPal Point of Sale product library', 'paypal-point-of-sale'),
-            'url' => __('https://my.zettle.com/products', 'paypal-point-of-sale'),
+            'url' => 'https://my.zettle.com/products',
         ];
     },
     'paypal-pos.onboarding.support-link' => static function (C $container): array {
         return [
             'title' => __('PayPal Point of Sale Support', 'paypal-point-of-sale'),
-            'url' => __('https://zettle.com/', 'paypal-point-of-sale'),
+            'url' => 'https://zettle.com/',
         ];
     },
     'paypal-pos.onboarding.full-settings-link' => static function (C $container): array {
