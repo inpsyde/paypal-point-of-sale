@@ -72,29 +72,54 @@ export class PosSettingsPage extends WpPage {
 	// --- Assertions ---
 
 	assertWelcomeState = async () => {
-		await expect( this.welcomeHeading() ).toBeVisible();
-		await expect( this.connectButton() ).toBeVisible();
+		await expect(
+			this.welcomeHeading(),
+			'Assert the welcome screen is shown'
+		).toBeVisible();
+		await expect(
+			this.connectButton(),
+			'Assert the welcome screen offers Connect'
+		).toBeVisible();
 	};
 
 	assertApiCredentialsState = async () => {
-		await expect( this.authoriseHeading() ).toBeVisible();
-		await expect( this.apiKeyInput() ).toBeVisible();
-		await expect( this.authenticateButton() ).toBeVisible();
+		await expect(
+			this.authoriseHeading(),
+			'Assert the API credentials screen is shown'
+		).toBeVisible();
+		await expect(
+			this.apiKeyInput(),
+			'Assert the API credentials screen has the API key field'
+		).toBeVisible();
+		await expect(
+			this.authenticateButton(),
+			'Assert the API credentials screen offers Authenticate'
+		).toBeVisible();
 	};
 
 	assertInvalidCredentialsState = async () => {
-		await expect( this.authFailedHeading() ).toBeVisible();
-		await expect( this.startOverButton() ).toBeVisible();
+		await expect(
+			this.authFailedHeading(),
+			'Assert the Authentication failed screen is shown'
+		).toBeVisible();
+		await expect(
+			this.startOverButton(),
+			'Assert the Authentication failed screen offers Start over'
+		).toBeVisible();
 	};
 
 	assertConnectedState = async () => {
-		await expect( this.productsCountText() ).toBeVisible();
+		await expect(
+			this.productsCountText(),
+			'Assert the settings page shows the connected state with the product count'
+		).toBeVisible();
 	};
 
 	assertPriceSyncDisabled = async () => {
-		await expect( this.priceSyncStatusText() ).toHaveText(
-			/Prices syncing:\s*No/
-		);
+		await expect(
+			this.priceSyncStatusText(),
+			'Assert the settings page shows "Prices syncing: No"'
+		).toHaveText( /Prices syncing:\s*No/ );
 	};
 
 	selectMergeStrategyIfOffered = async (): Promise< void > => {
@@ -102,7 +127,10 @@ export class PosSettingsPage extends WpPage {
 			await this.page
 				.locator( 'label[for="zettle-merge-products"]' )
 				.click();
-			await expect( this.mergeRadio() ).toBeChecked();
+			await expect(
+				this.mergeRadio(),
+				'Assert the merge option is selected'
+			).toBeChecked();
 		}
 	};
 
@@ -119,8 +147,14 @@ export class PosSettingsPage extends WpPage {
 		await this.submitApiKey( apiKey );
 		// Wait for the next wizard step before checking for the merge option:
 		// `selectMergeStrategyIfOffered()` uses `isVisible()`, which doesn't wait.
-		await expect( this.authenticateButton() ).toBeHidden();
-		await expect( this.nextButton() ).toBeVisible();
+		await expect(
+			this.authenticateButton(),
+			'Assert the wizard left the API credentials screen'
+		).toBeHidden();
+		await expect(
+			this.nextButton(),
+			'Assert the wizard shows the sync options step'
+		).toBeVisible();
 		await this.selectMergeStrategyIfOffered();
 		await this.nextButton().click();
 		await this.startSyncButton().click();
@@ -141,9 +175,10 @@ export class PosSettingsPage extends WpPage {
 		// Wait for the screen after the sync, not for Cancel to hide: right after
 		// the click, Cancel may not be shown yet, so a hidden check passes at once.
 		try {
-			await expect( this.completeSetupButton() ).toBeVisible( {
-				timeout: 180_000,
-			} );
+			await expect(
+				this.completeSetupButton(),
+				'Assert the initial sync finished and the wizard offers Complete setup'
+			).toBeVisible( { timeout: 180_000 } );
 		} finally {
 			syncComplete = true;
 			await queueWorker;
@@ -157,14 +192,23 @@ export class PosSettingsPage extends WpPage {
 		await this.disconnectTrigger().click();
 		await this.disconnectModalHeading().waitFor();
 		await this.disconnectConfirm().click();
-		await expect( this.welcomeHeading() ).toBeVisible();
+		await expect(
+			this.welcomeHeading(),
+			'Assert disconnecting returns to the welcome screen'
+		).toBeVisible();
 	};
 
 	assertTabVisible = async () => {
-		await expect( this.wcSettingsTab() ).toBeVisible();
+		await expect(
+			this.wcSettingsTab(),
+			'Assert the WooCommerce settings have a PayPal Point of Sale tab'
+		).toBeVisible();
 	};
 
 	assertTabNotVisible = async () => {
-		await expect( this.wcSettingsTab() ).not.toBeVisible();
+		await expect(
+			this.wcSettingsTab(),
+			'Assert the WooCommerce settings have no PayPal Point of Sale tab'
+		).toBeHidden();
 	};
 }
