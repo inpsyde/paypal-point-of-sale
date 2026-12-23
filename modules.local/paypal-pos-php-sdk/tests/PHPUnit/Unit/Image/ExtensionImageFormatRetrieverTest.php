@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Brain\Monkey\Functions;
 use Syde\PayPal\PointOfSale\PhpSdk\Image\ExtensionImageFormatRetriever;
 use Syde\PayPal\PointOfSale\PhpSdk\Image\ImageFormat;
 use MonkeryTestCase\BrainMonkeyWpTestCase;
@@ -13,6 +14,8 @@ class ExtensionImageFormatRetrieverTest extends BrainMonkeyWpTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Functions\when('wp_parse_url')->alias('parse_url');
 
         $this->sut = new ExtensionImageFormatRetriever();
     }

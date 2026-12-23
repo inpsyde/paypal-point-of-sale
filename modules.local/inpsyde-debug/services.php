@@ -8,12 +8,11 @@ use Psr\Container\ContainerInterface as C;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
-    'inpsyde.debug.proxy-factory' => static function (C $ctr): DebugProxyFactory {
-        return new DebugProxyFactory(
-            ...$ctr->get('inpsyde.debug.exception-handlers')
-        );
-    },
     'inpsyde.debug.exception-handler' => static function (C $ctr): ExceptionHandler {
         return new CompositeExceptionHandler(...$ctr->get('inpsyde.debug.exception-handlers'));
     },

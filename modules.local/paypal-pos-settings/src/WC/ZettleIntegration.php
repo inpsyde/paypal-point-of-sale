@@ -44,6 +44,7 @@ class ZettleIntegration extends WC_Settings_API
         $this->id = $id;
 
         if (!$this->hasEditableFields($formFields) && ($isIntegrationPage)()) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WooCommerce's own global.
             $GLOBALS['hide_save_button'] = true;
         }
 
@@ -121,6 +122,7 @@ class ZettleIntegration extends WC_Settings_API
             }
         }
         $sanitized = apply_filters(
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own hook.
             'woocommerce_settings_api_sanitized_fields_' . $this->id,
             $settings
         );
@@ -146,6 +148,7 @@ class ZettleIntegration extends WC_Settings_API
             }
         }
 
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name, kept for backward compatibility.
         do_action('inpsyde.zettle.settings.updated', $changed, $this);
     }
 
