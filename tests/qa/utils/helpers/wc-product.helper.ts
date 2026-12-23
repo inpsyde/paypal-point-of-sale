@@ -1,4 +1,5 @@
 import type { WooCommerceApi } from '@inpsyde/playwright-utils/build';
+import { runCleanup } from './cleanup.helper';
 
 export type CreateProductData = { name: string } & Record< string, unknown >;
 
@@ -40,7 +41,7 @@ export async function deleteOrder(
 	wooCommerceApi: WooCommerceApi,
 	orderId: number
 ): Promise< void > {
-	await wooCommerceApi
-		.deleteOrder( orderId, { force: true } )
-		.catch( () => {} );
+	await runCleanup( `WC order ${ orderId }`, () =>
+		wooCommerceApi.deleteOrder( orderId, { force: true } )
+	);
 }
