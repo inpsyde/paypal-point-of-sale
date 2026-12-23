@@ -59,7 +59,7 @@ export const testRejectedProductSync = ( data: RejectedSyncCase ) => {
 					product.id
 				);
 			} finally {
-				await deleteProduct( cli, product.id );
+				await deleteProduct( wooCommerceApi, cli, product.id );
 			}
 		}
 	);
