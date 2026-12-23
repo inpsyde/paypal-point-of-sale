@@ -1,7 +1,8 @@
 name: Tested up to
 
 # Opens a PR that raises "Tested up to" and "WC tested up to" when a newer WordPress or WooCommerce
-# release is out. Its CI then checks the plugin at the new versions.
+# release is out. Its CI then checks the plugin at the new versions. It also warns when a minimum
+# version lags further behind the latest release than the support policy allows.
 on:
   schedule:
     - cron: '0 6 * * 1'
@@ -16,6 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      # Support policy, a product decision, as it decides which merchants stop getting updates.
+      # WordPress: how many releases (x.y) the minimum may lag behind the latest one.
+      WP_MINIMUM_RELEASES_BEHIND: 2
+      # WooCommerce: how many months old the minimum's x.y.0 release may be.
+      WC_MINIMUM_MAX_AGE_MONTHS: 6
     steps:
       # The deploybot key, because a push with the workflow token starts no workflows on the new branch.
       - uses: actions/checkout@v7
@@ -29,16 +35,53 @@ jobs:
           minor() { sed -nE 's/^([0-9]+\.[0-9]+).*/\1/p' <<<"$1"; }
           header() { sed -nE "s/^[[:space:]*]*$1:[[:space:]]*([0-9.]+).*/\1/p" "$2" | head -n1; }
 
+          newer() { [[ $1 != "$2" && $(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1) == "$1" ]]; }
+          # Each stable x.y release, from a JSON object keyed by version.
+          releases() { jq -r 'keys[]' | grep -E '^[0-9]+\.[0-9]+(\.[0-9]+)?$' | sed -E 's/^([0-9]+\.[0-9]+).*/\1/' | sort -uV; }
+
           wp_tested=$(header 'Tested up to' readme.txt)
           wc_tested=$(header 'WC tested up to' zettle-pos-integration.php)
           wp_release=$(curl -fsS https://api.wordpress.org/core/version-check/1.7/ | jq -r '.offers[0].version')
-          wc_release=$(curl -fsS 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=woocommerce' | jq -r '.version')
+          wc_info=$(curl -fsS 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=woocommerce')
+          wc_release=$(jq -r '.version' <<<"$wc_info")
           wp_latest=$(minor "$wp_release")
           wc_latest=$(minor "$wc_release")
           echo "WordPress: tested up to $wp_tested, latest $wp_latest"
           echo "WooCommerce: tested up to $wc_tested, latest $wc_latest"
 
-          newer() { [[ $1 != "$2" && $(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n1) == "$1" ]]; }
+          policy_notes=()
+          warn() {
+            policy_notes+=("$1")
+            echo "::warning title=Minimum versions::$1"
+          }
+
+          wp_minimum=$(header 'Requires at least' readme.txt)
+          wp_releases=$(curl -fsS https://api.wordpress.org/core/stable-check/1.0/ | releases)
+          wp_behind=0
+          while read -r release; do
+            newer "$release" "$wp_minimum" && wp_behind=$((wp_behind + 1))
+          done <<<"$wp_releases"
+          wp_suggested=$(tail -n "$((WP_MINIMUM_RELEASES_BEHIND + 1))" <<<"$wp_releases" | head -n1)
+          echo "WordPress: the minimum $wp_minimum is $wp_behind releases behind, the policy allows $WP_MINIMUM_RELEASES_BEHIND."
+          if (( wp_behind > WP_MINIMUM_RELEASES_BEHIND )); then
+            warn "WordPress $wp_minimum is $wp_behind releases behind the latest, the policy allows $WP_MINIMUM_RELEASES_BEHIND. The oldest release the policy allows is $wp_suggested."
+          fi
+
+          # "x.y yyyy-mm-dd" for each x.y.0 release, newest first. GitHub, as the plugin directory has no dates.
+          wc_dates=$(gh api --paginate 'repos/woocommerce/woocommerce/releases?per_page=100' \
+            --jq '.[] | select(.prerelease | not) | select(.tag_name | test("^[0-9]+\\.[0-9]+\\.0$")) | "\(.tag_name | rtrimstr(".0")) \(.published_at[:10])"')
+          wc_minimum=$(header 'WC requires at least' zettle-pos-integration.php)
+          wc_minimum_date=$(awk -v version="$wc_minimum" '$1 == version { print $2 }' <<<"$wc_dates")
+          wc_cutoff=$(date -u -d "-$WC_MINIMUM_MAX_AGE_MONTHS months" +%F)
+          wc_suggested=$(awk -v cutoff="$wc_cutoff" '$2 >= cutoff { version = $1 } END { print version }' <<<"$wc_dates")
+          echo "WooCommerce: the minimum $wc_minimum was released on ${wc_minimum_date:-an unknown date}, the policy allows releases since $wc_cutoff."
+          if [[ -z $wc_minimum_date ]]; then
+            echo "::warning title=Minimum versions::No release date found for WooCommerce $wc_minimum.0."
+          elif [[ $wc_minimum_date < $wc_cutoff ]] && newer "$wc_suggested" "$wc_minimum"; then
+            warn "WooCommerce $wc_minimum was released on $wc_minimum_date, more than $WC_MINIMUM_MAX_AGE_MONTHS months ago. The oldest release the policy allows is $wc_suggested."
+          fi
+          echo "policy-notes=${policy_notes[*]}" >> "$GITHUB_OUTPUT"
+
           wp=$wp_tested
           wc=$wc_tested
           newer "$wp_latest" "$wp_tested" && wp=$wp_latest
@@ -70,6 +113,7 @@ jobs:
           BRANCH: ${{ steps.versions.outputs.branch }}
           WP_RELEASE: ${{ steps.versions.outputs.wp-release }}
           WC_RELEASE: ${{ steps.versions.outputs.wc-release }}
+          POLICY_NOTES: ${{ steps.versions.outputs.policy-notes }}
           GIT_AUTHOR_NAME: ${{ secrets.DEPLOYBOT_USER }}
           GIT_AUTHOR_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
           GIT_COMMITTER_NAME: ${{ secrets.DEPLOYBOT_USER }}
@@ -93,5 +137,9 @@ jobs:
 
           - CI runs PHPStan against the WooCommerce stubs of the new version (\`static-analysis-wc-tested-up-to\`).
           - Start the QIT workflow on this branch with WordPress $WP_RELEASE and WooCommerce $WC_RELEASE, and check \`activation\`, \`woo-api\`, and \`woo-e2e\`.
+          ${POLICY_NOTES:+
+          ## ⚠️ Minimum versions
+
+          $POLICY_NOTES Raising a minimum is a separate PR, with a backward-compatibility statement.}
           EOF
           )"
