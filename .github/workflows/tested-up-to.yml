@@ -44,7 +44,7 @@ jobs:
           wp_tested=$(header 'Tested up to' readme.txt)
           wc_tested=$(header 'WC tested up to' zettle-pos-integration.php)
           wp_release=$(curl -fsS https://api.wordpress.org/core/version-check/1.7/ | jq -r '.offers[0].version')
-          wc_info=$(curl -fsS 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=woocommerce')
+          wc_info=$(curl -fsS --globoff 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=woocommerce')
           wc_release=$(jq -r '.version' <<<"$wc_info")
           wp_latest=$(minor "$wp_release")
           wc_latest=$(minor "$wc_release")
