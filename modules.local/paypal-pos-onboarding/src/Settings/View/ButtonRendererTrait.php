@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\Onboarding\Settings\View;
 
 use Syde\PayPal\PointOfSale\Onboarding\Settings\ButtonAction;
@@ -38,7 +40,7 @@ trait ButtonRendererTrait
         $disabled = $params['disabled'] ?? false;
         $hidden = $params['hidden'] ?? false;
         $type = $params['type'] ?? 'submit';
-        $value = $params['value'] ?? __('Save changes', 'woocommerce');
+        $value = $params['value'] ?? __('Save changes', 'paypal-point-of-sale');
         $attributes = $params['attributes'] ?? [];
 
         $attributesHtml = implode(' ', array_map(

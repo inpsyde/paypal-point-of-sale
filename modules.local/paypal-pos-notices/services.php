@@ -15,6 +15,10 @@ use Syde\PayPal\PointOfSale\Notices\Notice\NoticeDelegator;
 use Syde\PayPal\PointOfSale\Notices\Notice\NoticeInterface;
 use WP_Screen;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'paypal-pos.notices.is-plugins-page' => static function (C $container): callable {
         return static function (): bool {

@@ -10,6 +10,10 @@ use Syde\PayPal\PointOfSale\Sync\Job\EnqueueProductSyncJob;
 use Syde\PayPal\PointOfSale\Sync\Job\ExportProductJob;
 use Syde\PayPal\PointOfSale\Sync\Job\WipeRemoteProductsJob;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'paypal-pos.assets.url' => static function (C $container): string {
         return plugin_dir_url(__FILE__) . 'assets';

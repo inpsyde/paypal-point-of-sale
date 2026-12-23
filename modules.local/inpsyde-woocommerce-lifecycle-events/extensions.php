@@ -10,6 +10,10 @@ use WC_Product;
 use WC_Product_Simple;
 use WC_Product_Variable;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'inpsyde.wc-lifecycle-events.products.listener-provider' => static function (
         ProductEventListenerRegistry $provider,

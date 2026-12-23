@@ -6,6 +6,10 @@ use Inpsyde\Debug\ExceptionFormatter;
 use Psr\Container\ContainerInterface as C;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'inpsyde.debug.exception-formatters' => static function (array $previous, C $ctr): array {
         $previous[ZettleRestException::class] = new class implements ExceptionFormatter {

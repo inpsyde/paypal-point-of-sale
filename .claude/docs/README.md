@@ -38,7 +38,7 @@ Source: [skills/review-branch-before-pr/SKILL.md](../skills/review-branch-before
 
 ### `/describe-pr`
 
-Run after `/review-branch-before-pr`. Args: `[base-branch] [context]`, both optional; the base defaults to `dev/main`.
+Run after `/review-branch-before-pr`. Args: `[base-branch] [context]`, both optional; the base defaults to `dev/develop`.
 
 Drafts a reviewer-focused PR title and description, then creates a draft PR (`gh pr create -d`) or updates the existing one (`gh pr edit`) - only after you explicitly approve. The full house style lives next to the skill in `guideline.md`.
 

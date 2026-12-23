@@ -19,6 +19,7 @@ class MonkeryTestCase extends MockeryTestCase
             return rtrim( $value, '/\\' ) . '/';
         });
         when('esc_html')->returnArg();
+        when('wp_parse_url')->alias('parse_url');
 	}
 
 	protected function tearDown(): void

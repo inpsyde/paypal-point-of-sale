@@ -451,7 +451,7 @@
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-debug",
-                "reference": "73db0e3208790609b1ede943a0bde8401f259a5f"
+                "reference": "d7f6249fcafe13641dfec06c760221d19d38d402"
             },
             "require": {
                 "ext-json": "*",
@@ -459,20 +459,10 @@
                 "php": "^7.4 | ^8.0",
                 "psr/log": "^1.1"
             },
-            "require-dev": {
-                "brianium/paratest": "^4.0 || ^6.0",
-                "mockery/mockery": "^1.0",
-                "phpunit/phpunit": "^8.0 || ^9.0"
-            },
             "type": "inpsyde-module",
             "autoload": {
                 "psr-4": {
                     "Inpsyde\\Debug\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Inpsyde\\Debug\\Tests\\": "tests/PHPUnit"
                 }
             },
             "transport-options": {
@@ -2185,11 +2175,11 @@
         },
         {
             "name": "sniccowp/php-scoper-wordpress-excludes",
-            "version": "7.1.5",
+            "version": "7.2.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/snicco/php-scoper-wordpress-excludes/zipball/a9d3ab5bff2fbcdd3f2721539a93de286eeea7bf",
-                "reference": "a9d3ab5bff2fbcdd3f2721539a93de286eeea7bf",
+                "url": "https://api.github.com/repos/snicco/php-scoper-wordpress-excludes/zipball/4205357d961bdfea2df5cd363aa0eb12643214f0",
+                "reference": "4205357d961bdfea2df5cd363aa0eb12643214f0",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -2201,7 +2191,7 @@
             "require-dev": {
                 "php": "^7.4",
                 "php-stubs/wordpress-globals": "0.2.0",
-                "php-stubs/wordpress-stubs": "7.1.2",
+                "php-stubs/wordpress-stubs": "7.2.0",
                 "sniccowp/php-scoper-excludes": "dev-master"
             },
             "type": "library",
@@ -2227,9 +2217,9 @@
             ],
             "support": {
                 "issues": "https://github.com/snicco/php-scoper-wordpress-excludes/issues",
-                "source": "https://github.com/snicco/php-scoper-wordpress-excludes/tree/7.1.5"
+                "source": "https://github.com/snicco/php-scoper-wordpress-excludes/tree/7.2.0"
             },
-            "time": "2026-11-29T00:16:41+00:00"
+            "time": "2026-12-09T00:14:21+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -3290,8 +3280,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-16T22:24:21+00:00",
-            "published-time": "2026-12-16T22:25:35+00:00"
+            "time": "2026-12-16T22:24:21+00:00"
         },
         {
             "name": "mockery/mockery",
@@ -3658,8 +3647,7 @@
                 "issues": "https://github.com/php-stubs/woocommerce-stubs/issues",
                 "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v10.2.4"
             },
-            "time": "2026-03-03T01:25:56+00:00",
-            "published-time": "2026-03-11T04:31:33+00:00"
+            "time": "2026-03-03T01:25:56+00:00"
         },
         {
             "name": "php-stubs/wordpress-stubs",
@@ -6595,8 +6583,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-08T16:04:41+00:00",
-            "published-time": "2026-12-08T16:04:46+00:00"
+            "time": "2026-12-08T16:04:41+00:00"
         }
     ],
     "aliases": [],
@@ -6617,5 +6604,5 @@
     "platform-overrides": {
         "php": "8.2.0"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

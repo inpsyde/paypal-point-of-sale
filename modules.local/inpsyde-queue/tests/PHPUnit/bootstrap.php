@@ -8,4 +8,8 @@ require_once $vendor . 'brain/monkey/inc/patchwork-loader.php';
 require_once $vendor . 'autoload.php';
 unset($vendor);
 
+if (!defined('ABSPATH')) {
+    define('ABSPATH', sys_get_temp_dir() . '/wordpress/');
+}
+
 putenv('TESTS_PATH=' . __DIR__);

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+
 namespace Syde\PayPal\PointOfSale\Auth;
 
 use Http\Client\Common\Plugin;
@@ -24,6 +26,10 @@ use Syde\PayPal\PointOfSale\Auth\Rest\V1\EndpointInterface;
 use Syde\PayPal\PointOfSale\Auth\Rest\V1\ValidationEndpoint;
 use Syde\PayPal\PointOfSale\Auth\Validator\Validator;
 use Syde\PayPal\PointOfSale\Auth\Validator\ValidatorInterface;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $wire = static function (string ...$parts): callable {
     $class = array_shift($parts);

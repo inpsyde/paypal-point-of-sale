@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Syde\PayPal\PointOfSale;
 
-use Syde\PayPal\PointOfSale\Validation\ValidatorInterface;
 use Inpsyde\Modularity\Module\Module;
 use Inpsyde\Modularity\Package;
 use Inpsyde\Modularity\Properties\PluginProperties;
+use Syde\PayPal\PointOfSale\Validation\ValidatorInterface;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return static function (string $pluginFile, bool $validate = false): Package {
     // Must run before any service is resolved: some modules apply the filters from run().

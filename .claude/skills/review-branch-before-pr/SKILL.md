@@ -14,7 +14,7 @@ Current branch (already resolved): !`git rev-parse --abbrev-ref HEAD`
 
 Both optional:
 
-- A single token that names a git branch is the base branch. Default: `dev/main`.
+- A single token that names a git branch is the base branch. Default: `dev/develop`.
 - Any other text is context: the goal, requirements, or an issue description. Context from earlier in the conversation counts too.
 
 ## Steps

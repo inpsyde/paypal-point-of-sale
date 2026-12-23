@@ -59,23 +59,3 @@ You can customize this by adding to the `'inpsyde.debug.exception-log-levels'` m
 If no type is supplied via service extension, a fallback will be used
 that should be suitable for most occasions.
 To use the formatter in your own code, just grab it via the `'inpsyde.debug.exception-formatter'` service key.
-
-## Object Proxies
-
-Using `DebugProxyFactory`, you can create proxies of existing class instances that will catch any exception 
-thrown by it an pass it to the `ExceptionHandler`. This allows you to add logging logic without any implementing or consuming class knowing about it.
-It will be encapsulated in an entirely separate layer.
- 
- 
- You can add a logging proxy to existing services of other modules by providing an extension for them like this:
-
-```php
-
-    'http-client' => function (ContainerInterface $container, ClientInterface $client) {
-        $proxyFactory = $container->get('inpsyde.debug.proxy-factory');
-        assert($proxyFactory instanceof DebugProxyFactory);
-
-        return $proxyFactory->forInstanceMethods($client);
-    },
-
-```

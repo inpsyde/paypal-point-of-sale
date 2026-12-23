@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+
 namespace Inpsyde\StateMachine;
 
 use Inpsyde\StateMachine\Event\AggregateProvider;
@@ -18,6 +20,10 @@ use Inpsyde\StateMachine\Loader\ContainerLoader;
 use Inpsyde\StateMachine\Loader\LoaderInterface;
 use Psr\Container\ContainerInterface as C;
 use Psr\EventDispatcher\ListenerProviderInterface;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $wire = static function (string ...$parts): callable {
     $class = array_shift($parts);
