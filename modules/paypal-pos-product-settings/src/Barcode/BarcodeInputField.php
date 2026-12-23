@@ -1,6 +1,7 @@
 <?php
 
 declare (strict_types=1);
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings\Barcode;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings\Barcode\Repository\BarcodeRetrieverInterface;

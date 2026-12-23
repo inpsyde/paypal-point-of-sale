@@ -39,26 +39,11 @@ trait AttributeFormatterTrait
         if ($attribute->is_taxonomy()) {
             $taxonomy = get_taxonomy($attribute->get_taxonomy());
             assert($taxonomy instanceof WP_Taxonomy);
-            return $this->attributeNameFromTaxonomy($taxonomy);
+            // The name as the merchant entered it. The taxonomy's main label is WooCommerce's translated "Product <name>".
+            return $this->formatAttributeName((string) $taxonomy->labels->singular_name);
         }
 
         return $this->formatAttributeName((string) $attribute->get_name());
-    }
-
-    private function attributeNameFromTaxonomy(WP_Taxonomy $taxonomy): string
-    {
-        $needle = __('Product', 'woocommerce');
-        $label = $taxonomy->label;
-
-        if (strpos($label, $needle) === false) {
-            return $this->formatAttributeName($label);
-        }
-
-        if (!isset($taxonomy->labels->singular_name)) {
-            return str_replace($needle . ' ', '', $label);
-        }
-
-        return $this->formatAttributeName($taxonomy->labels->singular_name);
     }
 
     protected function nameFromTerm(WP_Term $term): string

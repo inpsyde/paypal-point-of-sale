@@ -2,10 +2,16 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth;
 
 use Syde\Vendor\Zettle\Http\Client\Common\Plugin\HeaderSetPlugin;
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     'inpsyde.http-client.plugins' =>

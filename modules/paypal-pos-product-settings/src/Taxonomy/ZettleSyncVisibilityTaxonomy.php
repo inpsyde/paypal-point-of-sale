@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings\Taxonomy;
 
 class ZettleSyncVisibilityTaxonomy
@@ -35,8 +37,8 @@ class ZettleSyncVisibilityTaxonomy
     public function create(): void
     {
         $labels = [
-            'name' => _x('PayPal Point of Sale Sync Visibilities', 'paypal-point-of-sale'),
-            'singular_name' => _x('PayPal Point of Sale Sync Visibility', 'paypal-point-of-sale'),
+            'name' => _x('PayPal Point of Sale Sync Visibilities', 'taxonomy general name', 'paypal-point-of-sale'),
+            'singular_name' => _x('PayPal Point of Sale Sync Visibility', 'taxonomy singular name', 'paypal-point-of-sale'),
             'search_items' => __('Search PayPal Point of Sale Sync Visibilities', 'paypal-point-of-sale'),
             'all_items' => __('All PayPal Point of Sale Sync Visibilities', 'paypal-point-of-sale'),
             'parent_item' => __('Parent PayPal Point of Sale Sync Visibility', 'paypal-point-of-sale'),

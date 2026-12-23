@@ -3,6 +3,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Context;
@@ -32,6 +34,10 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\EnqueueProductSyncJob;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\Job\WipeRemoteProductsJob;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\PriceSyncMode;
 use Throwable;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     /**

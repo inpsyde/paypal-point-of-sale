@@ -50,6 +50,10 @@ class PluginModule implements ServiceModule, ExtendingModule, ExecutableModule
             PHP_INT_MAX
         );
 
+        $loadLanguagePack = $container->get('paypal-pos.load-wordpress-org-language-pack');
+        add_action('init', $loadLanguagePack, 0);
+        add_action('change_locale', $loadLanguagePack);
+
         add_action('paypal-point-of-sale.migrate', $container->get('paypal-pos.clear-cache'));
 
         return true;

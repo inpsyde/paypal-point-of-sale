@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook names, kept for backward compatibility.
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Auth\HTTPlug;
 
 use Syde\Vendor\Zettle\Http\Client\Common\Plugin;

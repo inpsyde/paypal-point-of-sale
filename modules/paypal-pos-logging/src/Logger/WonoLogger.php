@@ -52,6 +52,7 @@ class WonoLogger implements LoggerInterface
     public function log($level, $message, array $context = [])
     {
         do_action(
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Wonolog's own hook.
             'wonolog.log',
             [
                 'message' => $message,

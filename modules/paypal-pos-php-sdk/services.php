@@ -78,6 +78,10 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Provider;
 use Syde\Vendor\Zettle\Symfony\Component\Uid\Uuid;
 use wpdb;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return array_merge(
     [
         'paypal-pos.sdk.dal.table.name' => static function (): string {

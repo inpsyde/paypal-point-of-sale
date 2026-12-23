@@ -2,16 +2,23 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
 use Exception;
-use Syde\Vendor\Zettle\Inpsyde\Debug\DebugProxyFactory;
+use Syde\Vendor\Zettle\Inpsyde\Debug\ExceptionHandler;
 use Syde\Vendor\Zettle\Inpsyde\WcStatusReport\ReportItemFactoryInterface;
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface as C;
 use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Http\ExceptionReportingRestClient;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\Organization;
-use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Psr18RestClient;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\RestClientInterface;
 use Throwable;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     'inpsyde.debug.logger' => static function (
@@ -43,14 +50,11 @@ return [
         return $container->get('paypal-pos.settings');
     },
     'paypal-pos.sdk.rest-client' =>
-        static function (Psr18RestClient $client, C $container): Psr18RestClient {
-            $proxyFactory = $container->get('inpsyde.debug.proxy-factory');
-            assert($proxyFactory instanceof DebugProxyFactory);
+        static function (RestClientInterface $client, C $container): RestClientInterface {
+            $exceptionHandler = $container->get('inpsyde.debug.exception-handler');
+            assert($exceptionHandler instanceof ExceptionHandler);
 
-            $proxy = $proxyFactory->forInstanceMethods($client);
-            assert($proxy instanceof Psr18RestClient);
-
-            return $proxy;
+            return new ExceptionReportingRestClient($client, $exceptionHandler);
         },
     'inpsyde.queue.exception-handler' =>
         static function (callable $previous, C $container): callable {

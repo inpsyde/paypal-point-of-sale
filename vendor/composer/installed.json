@@ -461,7 +461,7 @@
             "dist": {
                 "type": "path",
                 "url": ".\/modules.local\/inpsyde-debug",
-                "reference": "73db0e3208790609b1ede943a0bde8401f259a5f"
+                "reference": "d7f6249fcafe13641dfec06c760221d19d38d402"
             },
             "require": {
                 "ext-json": "*",
@@ -469,21 +469,11 @@
                 "php": "^7.4 | ^8.0",
                 "psr\/log": "^1.1"
             },
-            "require-dev": {
-                "brianium\/paratest": "^4.0 || ^6.0",
-                "mockery\/mockery": "^1.0",
-                "phpunit\/phpunit": "^8.0 || ^9.0"
-            },
             "type": "inpsyde-module",
             "installation-source": "dist",
             "autoload": {
                 "psr-4": {
                     "Syde\\Vendor\\Zettle\\Inpsyde\\Debug\\": "src\/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Syde\\Vendor\\Zettle\\Inpsyde\\Debug\\Tests\\": "tests\/PHPUnit"
                 }
             },
             "transport-options": {

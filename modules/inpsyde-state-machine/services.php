@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+
 namespace Syde\Vendor\Zettle\Inpsyde\StateMachine;
 
 use Syde\Vendor\Zettle\Inpsyde\StateMachine\Event\AggregateProvider;
@@ -18,6 +20,10 @@ use Syde\Vendor\Zettle\Inpsyde\StateMachine\Loader\ContainerLoader;
 use Syde\Vendor\Zettle\Inpsyde\StateMachine\Loader\LoaderInterface;
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface as C;
 use Syde\Vendor\Zettle\Psr\EventDispatcher\ListenerProviderInterface;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $wire = static function (string ...$parts): callable {
     $class = array_shift($parts);
