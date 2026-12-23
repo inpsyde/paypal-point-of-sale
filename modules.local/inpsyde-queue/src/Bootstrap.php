@@ -28,16 +28,13 @@ class Bootstrap
         $charset_collate = $wpdb->get_charset_collate();
         $prefix = $wpdb->get_blog_prefix();
         foreach ($this->tables as $table) {
-            //phpcs:disable Syde.Files.LineLength.TooLong
-            $sql = "CREATE TABLE IF NOT EXISTS {$prefix}{$table->name()} ({$table->schema()}) $charset_collate;";
-            // phpcs:ignore WordPress.DB.PreparedSQL
+            $tableName = $prefix . $table->name();
+            $sql = "CREATE TABLE IF NOT EXISTS {$tableName} ({$table->schema()}) {$charset_collate};";
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table names and schemas come from code.
             $wpdb->query($sql);
         }
     }
 
-    /**
-     * phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-     */
     public function deactivate(): void
     {
         global $wpdb;
@@ -45,7 +42,9 @@ class Bootstrap
         $prefix = $wpdb->get_blog_prefix();
 
         foreach ($this->tables as $table) {
-            $wpdb->query("DROP TABLE IF EXISTS {$prefix}{$table->name()}");
+            $tableName = $prefix . $table->name();
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names come from code.
+            $wpdb->query("DROP TABLE IF EXISTS {$tableName}");
         }
     }
 }
