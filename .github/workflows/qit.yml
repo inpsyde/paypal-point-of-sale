@@ -23,8 +23,28 @@ concurrency:
 jobs:
     # Only manual runs build. A workflow_run tests the package its triggering run uploaded,
     # because github.sha points to the default branch there, not to the triggering commit.
+    # The reusable QIT workflow pastes the versions into a shell command, so reject anything but a plain token.
+    validate-inputs:
+        name: Validate versions
+        if: github.event_name == 'workflow_dispatch'
+        runs-on: ubuntu-latest
+        permissions: {}
+        steps:
+            - name: Check the version inputs
+              env:
+                  WORDPRESS_VERSION: ${{ inputs.wordpress_version }}
+                  WOOCOMMERCE_VERSION: ${{ inputs.woocommerce_version }}
+              run: |
+                  for version in "$WORDPRESS_VERSION" "$WOOCOMMERCE_VERSION"; do
+                      if [[ ! $version =~ ^[0-9A-Za-z.-]*$ ]]; then
+                          echo "::error::A version may contain only letters, digits, dots, and hyphens."
+                          exit 1
+                      fi
+                  done
+
     build:
         name: Build plugin package
+        needs: validate-inputs
         if: github.event_name == 'workflow_dispatch'
         uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@5bb387e62bcd02bf3178130b4c2dcb4dc2ab1011 # main as of 2026-12-17
         secrets:
