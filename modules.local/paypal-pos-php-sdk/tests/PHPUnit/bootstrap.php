@@ -21,4 +21,8 @@ StubLoader::load();
 unset($root);
 unset($vendor);
 
+if (!defined('ABSPATH')) {
+    define('ABSPATH', sys_get_temp_dir() . '/wordpress/');
+}
+
 putenv('TESTS_PATH='.__DIR__);

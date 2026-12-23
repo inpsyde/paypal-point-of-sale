@@ -15,6 +15,10 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UriFactoryInterface;
 use WP_Http;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'inpsyde.http-client.factory' =>
         static function (ContainerInterface $container): HttpClientFactory {

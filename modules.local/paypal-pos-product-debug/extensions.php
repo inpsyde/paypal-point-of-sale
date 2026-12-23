@@ -10,6 +10,10 @@ use Inpsyde\Assets\Style;
 use Psr\Container\ContainerInterface as C;
 use Syde\PayPal\PointOfSale\ProductDebug\Rest\V1\ProductValidationEndpoint;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'inpsyde.assets.registry' => static function (array $previous, C $container): array {
         // see https://bugs.php.net/bug.php?id=49184

@@ -12,6 +12,10 @@ use Inpsyde\WcStatusReport\StatusReportRenderer;
 use Inpsyde\WcStatusReport\StatusReportRendererInterface;
 use Psr\Container\ContainerInterface as C;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'inpsyde.wc-status-report.item-factory' => static function (C $container): ReportItemFactoryInterface {
         return new ReportItemFactory();

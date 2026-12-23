@@ -101,6 +101,7 @@ class AsyncRequestRunner implements Runner
                 'timeout' => self::DEFAULT_TIMEOUT,
                 'blocking' => self::DEFAULT_IS_BLOCKING,
                 /** This filter is documented in wp-includes/class-wp-http-streams.php */
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
                 'sslverify' => apply_filters('https_local_ssl_verify', false),
             ],
         ];

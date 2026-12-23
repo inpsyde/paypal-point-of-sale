@@ -33,6 +33,10 @@ require_once $vendor.'inpsyde/wc-product-contracts/src/ProductType.php';
 unset($root);
 unset($vendor);
 
+if (!defined('ABSPATH')) {
+    define('ABSPATH', sys_get_temp_dir() . '/wordpress/');
+}
+
 if (!defined('HOUR_IN_SECONDS')) {
     define('HOUR_IN_SECONDS', 3600);
 }
