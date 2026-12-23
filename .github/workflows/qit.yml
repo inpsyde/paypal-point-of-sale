@@ -17,7 +17,8 @@ on:
                 default: ''
 
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch || github.ref }}
+    # The versions keep manual runs for different versions from canceling each other.
+    group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch || github.ref }}-${{ inputs.wordpress_version }}-${{ inputs.woocommerce_version }}
     cancel-in-progress: true
 
 jobs:
