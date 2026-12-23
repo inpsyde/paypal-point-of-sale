@@ -9,6 +9,10 @@ use Inpsyde\Queue\Queue\Job\JobContainer;
 use Inpsyde\Queue\Queue\Job\JobRecordFactoryInterface;
 use Psr\Container\ContainerInterface as C;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'inpsyde.queue.namespace' => static function (string $previous, C $container): string {
         return "zettle";

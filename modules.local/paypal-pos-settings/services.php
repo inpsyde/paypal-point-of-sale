@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\Settings;
 
 use Inpsyde\StateMachine\StateMachineInterface;
@@ -13,6 +15,10 @@ use Syde\PayPal\PointOfSale\Settings\Provider\SettingsPageProvider;
 use Syde\PayPal\PointOfSale\Settings\WC\SettingsPage;
 use Syde\PayPal\PointOfSale\Settings\WC\ZettleIntegration;
 use Syde\PayPal\PointOfSale\Settings\WC\ZettleIntegrationHeader;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     'paypal-pos.settings.url' => static function (C $container): string {

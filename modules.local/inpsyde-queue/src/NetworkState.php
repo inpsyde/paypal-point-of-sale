@@ -37,7 +37,9 @@ class NetworkState
     public function restore(): int
     {
         switch_to_blog($this->siteId);
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress core global.
         $GLOBALS['_wp_switched_stack'] = $this->stack;
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- WordPress core global.
         $GLOBALS['switched'] = (bool) $this->stack;
 
         return get_current_blog_id();

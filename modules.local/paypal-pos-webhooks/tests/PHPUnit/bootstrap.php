@@ -12,4 +12,8 @@ require_once __DIR__.'/Stubs/WP_Error.php';
 unset($root);
 unset($vendor);
 
+if (!defined('ABSPATH')) {
+    define('ABSPATH', sys_get_temp_dir() . '/wordpress/');
+}
+
 putenv('TESTS_PATH='.__DIR__);

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook names, kept for backward compatibility.
+
 namespace Syde\PayPal\PointOfSale\Auth\HTTPlug;
 
 use Http\Client\Common\Plugin;
