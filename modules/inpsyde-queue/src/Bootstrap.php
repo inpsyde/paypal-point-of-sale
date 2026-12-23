@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery -- Creates and drops the plugin's own tables.
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching -- Creates and drops the plugin's own tables.
-// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange -- Creates and drops the plugin's own tables.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery -- WordPress has no API for a plugin's own tables.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching -- CREATE and DROP return nothing to cache.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange -- Changing the schema is what this class is for.
 
 namespace Syde\Vendor\Zettle\Inpsyde\Queue;
 
