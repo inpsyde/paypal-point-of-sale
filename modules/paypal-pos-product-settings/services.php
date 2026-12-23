@@ -49,7 +49,8 @@ return [
         return __('PayPal Point of Sale Excluded', 'paypal-point-of-sale');
     },
     'paypal-pos.product-settings.term.excluded.slug' => static function (): string {
-        return __('zettle-excluded', 'paypal-point-of-sale');
+        // Not translatable: excluded products are found by this slug, so a translation would include them again.
+        return 'zettle-excluded';
     },
     'paypal-pos.product-settings.term.excluded' => static function (C $container): TermManager {
         $syncVisibilityTaxonomy = $container->get('paypal-pos.product-settings.taxonomy.sync-visibility');
