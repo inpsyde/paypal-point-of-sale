@@ -43,6 +43,32 @@ jobs:
 
       - name: Check minimum requirements against composer.json
         run: ./check-requirements.sh
+  # The main PHPStan job uses the WooCommerce stubs of the minimum version. This one uses the stubs
+  # of "WC tested up to", to catch WooCommerce APIs removed, changed, or deprecated since the minimum.
+  static-analysis-wc-tested-up-to:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSER_AUTH: ${{ secrets.PACKAGIST_AUTH_JSON }}
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - uses: actions/checkout@v7
+
+      # The newest stubs up to "WC tested up to", in case its stubs are not released yet.
+      - name: Install the WooCommerce stubs of "WC tested up to"
+        run: |
+          read -r major minor < <(sed -nE 's/^[[:space:]*]*WC tested up to:[[:space:]]*([0-9]+)\.([0-9]+).*/\1 \2/p' zettle-pos-integration.php | head -n1)
+          composer require --dev --no-interaction --no-progress --with-all-dependencies "php-stubs/woocommerce-stubs:<${major}.$((minor + 1))"
+          installed=$(composer show php-stubs/woocommerce-stubs --format=json | jq -r '.versions[0]')
+          echo "WC tested up to: ${major}.${minor}, stubs: ${installed}"
+          if [[ ${installed#v} != "${major}.${minor}."* ]]; then
+            echo "::warning title=WooCommerce stubs::No stubs for WooCommerce ${major}.${minor} yet, analyzed with ${installed}."
+          fi
+
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
   coding-standards-analysis-php:
       uses: inpsyde/reusable-workflows/.github/workflows/coding-standards-php.yml@main
       secrets:
