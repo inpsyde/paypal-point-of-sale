@@ -45,6 +45,7 @@
     "WordPress\\AiClient\\Providers\\Http\\Contracts\\WithHttpTransporterInterface",
     "WordPress\\AiClient\\Providers\\Http\\Contracts\\WithRequestAuthenticationInterface",
     "WordPress\\AiClient\\Providers\\Models\\Contracts\\ModelInterface",
+    "WordPress\\AiClient\\Providers\\Models\\EmbeddingGeneration\\Contracts\\EmbeddingGenerationModelInterface",
     "WordPress\\AiClient\\Providers\\Models\\ImageGeneration\\Contracts\\ImageGenerationModelInterface",
     "WordPress\\AiClient\\Providers\\Models\\ImageGeneration\\Contracts\\ImageGenerationOperationModelInterface",
     "WordPress\\AiClient\\Providers\\Models\\SpeechGeneration\\Contracts\\SpeechGenerationModelInterface",

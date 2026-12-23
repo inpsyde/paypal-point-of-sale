@@ -9,6 +9,10 @@ use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\JobContainer;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\JobRecordFactoryInterface;
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface as C;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'inpsyde.queue.namespace' => static function (string $previous, C $container): string {
         return "zettle";

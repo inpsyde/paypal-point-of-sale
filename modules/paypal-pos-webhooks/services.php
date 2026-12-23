@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks;
 
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Job;
@@ -26,6 +28,10 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\RejectedWebhookLogg
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\SignatureVerifier;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\Rest\WebhookListenerEndpoint;
 use Syde\Vendor\Zettle\Symfony\Component\Uid\Uuid;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $job = static function (string $type): string {
     return "paypal-pos.job.{$type}";
@@ -86,8 +92,8 @@ return [
         );
 
         $ngrokHost = getenv('NGROK_HOST');
-        $host = parse_url($url, PHP_URL_HOST);
-        if ($ngrokHost && $host) {
+        $host = wp_parse_url($url, PHP_URL_HOST);
+        if ($ngrokHost && is_string($host) && $host !== '') {
             $url = str_replace($host, $ngrokHost, $url);
         }
 

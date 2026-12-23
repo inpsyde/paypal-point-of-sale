@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings;
 
 use Syde\Vendor\Zettle\MetaboxOrchestra\BoxAction;
@@ -23,6 +25,10 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings\Provider\SyncVisi
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductSettings\Taxonomy\ZettleSyncVisibilityTaxonomy;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Provider;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'paypal-pos.product-settings.taxonomy.sync-visibility.key' =>
         static function (C $container): string {
@@ -43,7 +49,8 @@ return [
         return __('PayPal Point of Sale Excluded', 'paypal-point-of-sale');
     },
     'paypal-pos.product-settings.term.excluded.slug' => static function (): string {
-        return __('zettle-excluded', 'paypal-point-of-sale');
+        // Not translatable: excluded products are found by this slug, so a translation would include them again.
+        return 'zettle-excluded';
     },
     'paypal-pos.product-settings.term.excluded' => static function (C $container): TermManager {
         $syncVisibilityTaxonomy = $container->get('paypal-pos.product-settings.taxonomy.sync-visibility');

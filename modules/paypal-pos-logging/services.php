@@ -11,6 +11,10 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Logging\Logger\WonoLogger;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Logging\Logger\WooCommerceLogger;
 use WC_Logger;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'paypal-pos.logger.woocommerce.enabled' => static function (C $container): bool {
         return !(bool) getenv('IZETTLE_LOGGING_DISABLE_WOOOCOMMERCE');

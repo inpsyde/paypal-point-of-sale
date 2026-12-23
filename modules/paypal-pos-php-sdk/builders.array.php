@@ -3,6 +3,7 @@
 declare(strict_types=1);
 namespace Syde\Vendor\Zettle;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
 // phpcs:disable Syde.Functions.ReturnTypeDeclaration.NoReturnType
 // phpcs:disable SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface as C;
@@ -34,6 +35,9 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption\V
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption\VariantOptionCollection;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Exception\InvalidBuilderPayloadException;
+if (!\defined('ABSPATH')) {
+    exit;
+}
 $key = static function (string $className): string {
     return "paypal-pos.sdk.builder.array.{$className}";
 };

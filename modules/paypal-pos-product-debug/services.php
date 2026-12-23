@@ -10,6 +10,10 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductDebug\Listing\CustomColumn
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductDebug\Rest\V1\EndpointInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\ProductDebug\Rest\V1\ProductValidationEndpoint;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'paypal-pos.product.debug.listing.custom-column' =>
         static function (C $container): CustomColumn {

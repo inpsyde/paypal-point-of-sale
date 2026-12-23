@@ -5,12 +5,14 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 /**
  * Plugin Name: PayPal Point of Sale
  * Plugin URI:  https://zettle.inpsyde.com/
  * Description: PayPal Point of Sale Integration for WooCommerce
- * Version: 2.0.1+fix-ephemeral-job-repository-count.cad1f32
- * SHA: cad1f324a5a7012ef33dfbf1bdcb8b5e9a46e512
+ * Version: 2.0.1+fix-ephemeral-job-repository-count.b4b5ac3
+ * SHA: b4b5ac3d7d6cde44a62bad79c57f2cf4b10c8d30
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce
@@ -20,7 +22,6 @@ declare(strict_types=1);
  * Author URI:  https://www.paypal.com/us/business/pos
  * License:     GPL-2.0
  * Text Domain: paypal-point-of-sale
- * Domain Path: /languages
  */
 
 /**
@@ -34,6 +35,10 @@ namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
 use Syde\Vendor\Zettle\Inpsyde\Modularity\Package;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\ValidationFailedException;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 (static function (): void {
     /**

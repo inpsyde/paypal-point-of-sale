@@ -3,6 +3,7 @@
 declare(strict_types=1);
 namespace Syde\Vendor\Zettle;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
 use Syde\Vendor\Zettle\Psr\Container\ContainerInterface;
 // phpcs:disable Syde.Functions.ReturnTypeDeclaration.NoReturnType
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Image\ImageCollection;
@@ -25,6 +26,9 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Filter\DescriptionLengthFilter;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Serializer\CallbackSerializer;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Serializer\SerializerInterface;
+if (!\defined('ABSPATH')) {
+    exit;
+}
 $key = static function (string $className): string {
     return "paypal-pos.sdk.serializer.{$className}";
 };

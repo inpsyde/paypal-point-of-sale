@@ -1,6 +1,7 @@
 <?php
 
 declare (strict_types=1);
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\Settings\View;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\Settings\ButtonAction;
@@ -91,13 +92,13 @@ class ProductSyncParamView implements OnboardingView
                 <div class="form-choice-selector-content">
                     <label for="zettle-merge-products">
                         <?php 
-        esc_html_e('Add WooCommerce products', 'zettle-woocommerce');
+        esc_html_e('Add WooCommerce products', 'paypal-point-of-sale');
         ?>
                     </label>
 
                     <p class="form-choice-selector-content-description">
                         <?php 
-        esc_html_e('Synced WooCommerce products and stock quantities will be added to the existing PayPal Point of Sale library.', 'zettle-woocommerce');
+        esc_html_e('Synced WooCommerce products and stock quantities will be added to the existing PayPal Point of Sale library.', 'paypal-point-of-sale');
         ?>
                     </p>
                 </div>
@@ -114,13 +115,13 @@ class ProductSyncParamView implements OnboardingView
                 <div class="form-choice-selector-content">
                     <label for="zettle-wipe-products">
                         <?php 
-        esc_html_e('Replace PayPal Point of Sale library', 'zettle-woocommerce');
+        esc_html_e('Replace PayPal Point of Sale library', 'paypal-point-of-sale');
         ?>
                     </label>
 
                     <p class="form-choice-selector-content-description">
                         <?php 
-        esc_html_e('Replace your existing PayPal Point of Sale library with synced products and stock quantities from WooCommerce.', 'zettle-woocommerce');
+        esc_html_e('Replace your existing PayPal Point of Sale library with synced products and stock quantities from WooCommerce.', 'paypal-point-of-sale');
         ?>
                     </p>
                 </div>

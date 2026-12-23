@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery -- Creates and drops the plugin's own tables.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching -- Creates and drops the plugin's own tables.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.SchemaChange -- Creates and drops the plugin's own tables.
+
 namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk;
 
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DB\Table;
