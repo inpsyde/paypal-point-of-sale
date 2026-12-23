@@ -70,7 +70,7 @@ class EphemeralJobRepository implements JobRepository
     public function count(array $types = []): int
     {
         if (empty($types)) {
-            return $this->count($this->repository);
+            return \count($this->repository);
         }
 
         $count = 0;
