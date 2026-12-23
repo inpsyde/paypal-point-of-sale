@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Syde\PayPal\PointOfSale\Http;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Http;
 
-use Inpsyde\Debug\ExceptionHandler;
-use Syde\PayPal\PointOfSale\PhpSdk\RestClientInterface;
+use Syde\Vendor\Zettle\Inpsyde\Debug\ExceptionHandler;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\RestClientInterface;
 use Throwable;
 
 /**
