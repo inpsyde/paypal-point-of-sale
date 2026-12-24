@@ -1,0 +1,10 @@
+[
+    "WordPress\\AiClientDependencies\\Nyholm\\Psr7\\MessageTrait",
+    "WordPress\\AiClientDependencies\\Nyholm\\Psr7\\RequestTrait",
+    "WordPress\\AiClientDependencies\\Nyholm\\Psr7\\StreamTrait",
+    "WordPress\\AiClient\\Builders\\Traits\\ModelConfigurationTrait",
+    "WordPress\\AiClient\\Builders\\Traits\\ModelResolutionTrait",
+    "WordPress\\AiClient\\Common\\Traits\\WithDataCachingTrait",
+    "WordPress\\AiClient\\Providers\\Http\\Traits\\WithHttpTransporterTrait",
+    "WordPress\\AiClient\\Providers\\Http\\Traits\\WithRequestAuthenticationTrait"
+]

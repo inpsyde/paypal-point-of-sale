@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
 
-namespace Syde\PayPal\PointOfSale\Validation;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation;
 
 /**
  * Checks that PHP extensions (functions) are available.
