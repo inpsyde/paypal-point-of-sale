@@ -2,17 +2,24 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\Sync;
 
 use Exception;
 use Inpsyde\Queue\Processor\ProcessorBuilder;
 use Inpsyde\Queue\Processor\QueueProcessor;
 use Inpsyde\Queue\Queue\Job\Job;
+use Inpsyde\Queue\Queue\Job\NullJob;
 use Psr\Container\ContainerInterface as C;
+use Syde\PayPal\PointOfSale\Onboarding\OnboardingState;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\TaxationType;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Tax\TaxRate;
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Provider\Organization\OrganizationProvider;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ValidationErrorCodes;
+use Syde\PayPal\PointOfSale\PhpSdk\Map\WpdbMap;
+use Syde\PayPal\PointOfSale\PhpSdk\Validator\ProductValidator as SdkProductValidator;
 use Syde\PayPal\PointOfSale\PhpSdk\Validator\VariantOptionDefinitionsValidator;
 use Syde\PayPal\PointOfSale\PhpSdk\Validator\VariantOptionValidator;
 use Syde\PayPal\PointOfSale\Sync\Cli\ExcludeCommand;
@@ -24,6 +31,7 @@ use Syde\PayPal\PointOfSale\Sync\Job\DeleteProductJob;
 use Syde\PayPal\PointOfSale\Sync\Job\EnqueueProductSyncJob;
 use Syde\PayPal\PointOfSale\Sync\Job\ExportProductJob;
 use Syde\PayPal\PointOfSale\Sync\Job\ReExportProductJob;
+use Syde\PayPal\PointOfSale\Sync\Job\RepairSharedLinksJob;
 use Syde\PayPal\PointOfSale\Sync\Job\SetInventoryTrackingJob;
 use Syde\PayPal\PointOfSale\Sync\Job\SetStateJob;
 use Syde\PayPal\PointOfSale\Sync\Job\SyncStockJob;
@@ -50,6 +58,10 @@ use Syde\PayPal\PointOfSale\Sync\Validator\ProductValidator;
 use Throwable;
 use WC_Product_Variation;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 $job = static function (string $type): string {
     return "paypal-pos.job.{$type}";
 };
@@ -71,6 +83,15 @@ return [
             SyncStatusCodes::UNPURCHASABLE => __('Not purchasable', 'paypal-point-of-sale'),
             SyncStatusCodes::INVISIBLE => __('Not visible', 'paypal-point-of-sale'),
 
+            ValidationErrorCodes::TOO_SHORT_PRODUCT_NAME => __('Empty product name', 'paypal-point-of-sale'),
+            ValidationErrorCodes::TOO_LONG_PRODUCT_NAME => sprintf(
+                /* translators: %1$d maximum product name length (e.g. 256) */
+                __(
+                    'Product name too long, maximum %1$d characters (emoji count as more than one)',
+                    'paypal-point-of-sale'
+                ),
+                SdkProductValidator::MAXIMUM_NAME_LENGTH
+            ),
             ValidationErrorCodes::NO_VARIANTS => __('No variations', 'paypal-point-of-sale'),
             ValidationErrorCodes::TOO_MANY_VARIANTS => __('Too many variations', 'paypal-point-of-sale'),
             ValidationErrorCodes::NO_VARIANT_OPTIONS => __('No variation attributes', 'paypal-point-of-sale'),
@@ -151,6 +172,23 @@ return [
     $job(UnlinkVariantJob::TYPE) => static function (C $container): Job {
         return new UnlinkVariantJob(
             $container->get('paypal-pos.sdk.id-map.variant')
+        );
+    },
+    $job(RepairSharedLinksJob::TYPE) => static function (C $container): Job {
+        $productMap = $container->get('paypal-pos.sdk.id-map.product');
+        $variantMap = $container->get('paypal-pos.sdk.id-map.variant');
+        // Only WpdbMap can list shared links. Any other map, such as InMemoryMap, has none to repair.
+        if (!$productMap instanceof WpdbMap || !$variantMap instanceof WpdbMap) {
+            return new NullJob();
+        }
+
+        return new RepairSharedLinksJob(
+            $productMap,
+            $variantMap,
+            $container->get('paypal-pos.sync.product.sync-active-for-id'),
+            $container->get('inpsyde.queue.create-job-record'),
+            $container->get('paypal-pos.setup-info'),
+            $container->get('paypal-pos.onboarding.current-state') === OnboardingState::ONBOARDING_COMPLETED
         );
     },
     $job(SetStateJob::TYPE) => static function (C $container): Job {
@@ -447,6 +485,31 @@ return [
 
             return $org->taxationType();
         },
+    'paypal-pos.sync.repair-shared-links' => static function (C $container): callable {
+        return static function () use ($container): void {
+            $createJob = $container->get('inpsyde.queue.create-job-record');
+            $container->get('inpsyde.queue.repository')->add($createJob(RepairSharedLinksJob::TYPE, []));
+        };
+    },
+    'paypal-pos.sync.shared-link-repairs' => static function (C $container): array {
+        $setupInfo = $container->get('paypal-pos.setup-info');
+        if (!$setupInfo->has(RepairSharedLinksJob::REPAIRS_KEY)) {
+            return [];
+        }
+
+        $repairs = [];
+        foreach ((array) $setupInfo->get(RepairSharedLinksJob::REPAIRS_KEY) as $repair) {
+            if (!is_array($repair) || !isset($repair['kept'], $repair['relinked'])) {
+                continue;
+            }
+            $repairs[] = [
+                'kept' => (int) $repair['kept'],
+                'relinked' => array_map('intval', (array) $repair['relinked']),
+            ];
+        }
+
+        return $repairs;
+    },
     'paypal-pos.sdk.default-taxes' => static function (C $container): ?array {
         if ($container->get('paypal-pos.sync.taxation-type') !== TaxationType::SALES_TAX) {
             return null;

@@ -37,6 +37,7 @@ class BarcodeRepository implements BarcodeSaverInterface, BarcodeRetrieverInterf
     {
         $barcode = $owner->get_meta($this->key);
 
+        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The prefixed name comes from the module's services.
         return apply_filters($this->filterName, $barcode, $owner);
     }
 }

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
+
 namespace Syde\PayPal\PointOfSale\Assets;
 
 use Inpsyde\Assets\BaseAsset;
@@ -11,6 +13,10 @@ use Inpsyde\Queue\Queue\Job\JobRepository;
 use Psr\Container\ContainerInterface as C;
 use Syde\PayPal\PointOfSale\Auth\Rest\V1\ValidationEndpoint;
 use Syde\PayPal\PointOfSale\Onboarding\Counter\ProductSyncJobsCounter;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 return [
     'inpsyde.assets.registry' => static function (array $previous, C $container): array {

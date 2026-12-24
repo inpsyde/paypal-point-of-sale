@@ -13,8 +13,8 @@ class ExtensionImageFormatRetriever implements ImageFormatRetrieverInterface
 {
     public function determineImageFormat(string $url): string
     {
-        $path = parse_url($url, PHP_URL_PATH);
-        if (!$path) {
+        $path = wp_parse_url($url, PHP_URL_PATH);
+        if (!is_string($path) || $path === '') {
             throw new UnexpectedValueException('Failed to parse image URL');
         }
 

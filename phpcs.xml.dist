@@ -3,6 +3,9 @@
     	<file>./src</file>
     	<file>./modules</file>
     	<file>./zettle-pos-integration.php</file>
+    	<file>./bootstrap.php</file>
+    	<file>./modules.php</file>
+    	<file>./uninstall.php</file>
 
     	<config name="zettle-woocommerce" value="zettle-woocommerce"/>
 

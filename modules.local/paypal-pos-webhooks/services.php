@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Required inside a module method, so these variables are local.
+
 namespace Syde\PayPal\PointOfSale\Webhooks;
 
 use Inpsyde\Queue\Queue\Job\Job;
+use Inpsyde\Queue\Queue\Job\JobRepository;
+use Nyholm\Psr7\Uri;
 use Psr\Container\ContainerInterface as C;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\RegisteredWebhook;
+use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\WebhookFactory;
 use Syde\PayPal\PointOfSale\Sync\Job\UnlinkProductJob;
 use Syde\PayPal\PointOfSale\Webhooks\Cli\WebhookCommand;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\InventoryBalanceChangedHandler;
@@ -19,9 +23,15 @@ use Syde\PayPal\PointOfSale\Webhooks\Handler\ProductDeletedHandler;
 use Syde\PayPal\PointOfSale\Webhooks\Handler\WebhookHandler;
 use Syde\PayPal\PointOfSale\Webhooks\Job\InventoryBalanceChangedJob;
 use Syde\PayPal\PointOfSale\Webhooks\Job\WebhookRegistrationJob;
+use Syde\PayPal\PointOfSale\Webhooks\Rest\AfterResponse;
+use Syde\PayPal\PointOfSale\Webhooks\Rest\RejectedWebhookLogger;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\SignatureVerifier;
 use Syde\PayPal\PointOfSale\Webhooks\Rest\WebhookListenerEndpoint;
 use Symfony\Component\Uid\Uuid;
+
+if (!defined('ABSPATH')) {
+    exit;
+}
 
 $job = static function (string $type): string {
     return "paypal-pos.job.{$type}";
@@ -82,22 +92,36 @@ return [
         );
 
         $ngrokHost = getenv('NGROK_HOST');
-        if ($ngrokHost) {
-            $host = parse_url($url, PHP_URL_HOST);
-            if (!$host) {
-                return $url;
-            }
-
+        $host = wp_parse_url($url, PHP_URL_HOST);
+        if ($ngrokHost && is_string($host) && $host !== '') {
             $url = str_replace($host, $ngrokHost, $url);
         }
 
         return $url;
     },
+    'paypal-pos.webhook.destination' => static function (C $container): string {
+        // ZettleWebhookFactory parses stored and listed destinations with this Uri, so only this form
+        // compares equal to them.
+        return (string) new Uri($container->get('paypal-pos.webhook.listener.url'));
+    },
     'paypal-pos.webhook.listener' => static function (C $container): WebhookListenerEndpoint {
         return new WebhookListenerEndpoint(
             $container->get('paypal-pos.webhook.logger'),
             $container->get('paypal-pos.sdk.api.webhooks.payload.factory'),
+            $container->get('paypal-pos.webhook.processed-messages'),
+            new AfterResponse($container->get('paypal-pos.webhook.logger')),
             ...$container->get('paypal-pos.webhook.handlers')
+        );
+    },
+    'paypal-pos.webhook.processed-messages' => static function (C $container): ProcessedWebhookMessages {
+        return new ProcessedWebhookMessages(
+            $container->get('paypal-pos.sdk.wpdb'),
+            $container->get('paypal-pos.webhook.logger')
+        );
+    },
+    'paypal-pos.webhook.rejection-logger' => static function (C $container): RejectedWebhookLogger {
+        return new RejectedWebhookLogger(
+            $container->get('paypal-pos.webhook.logger')
         );
     },
     'paypal-pos.webhook.verifier' => static function (C $container): SignatureVerifier {
@@ -106,22 +130,19 @@ return [
         );
     },
     'paypal-pos.webhook.registration' => static function (C $container): WebhookRegistration {
-        $storage = $container->get('paypal-pos.webhook.storage');
-        assert($storage instanceof WebhookStorageInterface);
+        $webhookFactory = $container->get('paypal-pos.sdk.api.webhooks.factory');
+        assert($webhookFactory instanceof WebhookFactory);
 
         return new WebhookRegistration(
-            $storage->fetch(),
+            $webhookFactory->fromArray($container->get('paypal-pos.webhook.config')),
             $container->get('paypal-pos.sdk.api.webhooks'),
-            $container->get('paypal-pos.webhook.deletion'),
+            $container->get('paypal-pos.webhook.storage'),
             $container->get('paypal-pos.webhook.logger')
         );
     },
     'paypal-pos.webhook.deletion' => static function (C $container): WebhookDeletion {
-        $storage = $container->get('paypal-pos.webhook.storage');
-        assert($storage instanceof WebhookStorageInterface);
-
         return new WebhookDeletion(
-            $storage->fetch(),
+            $container->get('paypal-pos.webhook.destination'),
             $container->get('paypal-pos.sdk.api.webhooks'),
             $container->get('paypal-pos.webhook.logger'),
             $container->get('paypal-pos.webhook.can-register')
@@ -132,22 +153,23 @@ return [
     },
     'paypal-pos.webhook.storage' => static function (C $container): WebhookStorageInterface {
         return new WebhookStorage(
-            $container->get('paypal-pos.sdk.api.webhooks.factory'),
             $container->get('paypal-pos.webhook.storage.container'),
-            $container->get('paypal-pos.webhook.storage.option'),
-            $container->get('paypal-pos.webhook.config')
+            $container->get('paypal-pos.webhook.storage.option')
         );
     },
     'paypal-pos.webhook.signing-key' => static function (C $container): string {
         $storage = $container->get('paypal-pos.webhook.storage');
         assert($storage instanceof WebhookStorageInterface);
-        $webhook = $storage->fetch();
 
-        if ($webhook instanceof RegisteredWebhook) {
-            return $webhook->signingKey();
-        }
+        return $storage->signingKey();
+    },
+    'paypal-pos.webhook.registered-elsewhere' => static function (C $container): bool {
+        $storage = $container->get('paypal-pos.webhook.storage');
+        assert($storage instanceof WebhookStorageInterface);
 
-        return '';
+        return $storage->isRegisteredForOtherDestination(
+            $container->get('paypal-pos.webhook.destination')
+        );
     },
     'paypal-pos.webhook.logger' => static function (C $container): LoggerInterface {
         return new NullLogger();
@@ -165,6 +187,7 @@ return [
                 $container->get($job(InventoryBalanceChangedJob::TYPE)),
                 $container->get('paypal-pos.webhook.logger'),
                 $container->get('paypal-pos.sdk.id-map.variant'),
+                $container->get('paypal-pos.sdk.api.inventory.locations'),
                 $container->get('paypal-pos.sdk.integration-id')
             );
         },
@@ -178,12 +201,9 @@ return [
     },
     'paypal-pos.webhook.register' => static function (C $container): callable {
         return static function () use ($container): void {
-            $webhookStorage = $container->get('paypal-pos.webhook.storage');
-            assert($webhookStorage instanceof WebhookStorageInterface);
             $registration = $container->get('paypal-pos.webhook.registration');
             assert($registration instanceof WebhookRegistration);
-            $registered = $registration->execute();
-            $webhookStorage->persist($registered);
+            $registration->execute();
         };
     },
     'paypal-pos.webhook.delete' => static function (C $container): callable {
@@ -191,6 +211,14 @@ return [
             $deletion = $container->get('paypal-pos.webhook.deletion');
             assert($deletion instanceof WebhookDeletion);
             $deletion->execute();
+        };
+    },
+    'paypal-pos.webhook.is-registration-pending' => static function (C $container): callable {
+        return static function () use ($container): bool {
+            $jobRepository = $container->get('inpsyde.queue.repository');
+            assert($jobRepository instanceof JobRepository);
+
+            return $jobRepository->count([WebhookRegistrationJob::TYPE]) > 0;
         };
     },
     'paypal-pos.webhook.can-register' => static function (C $container): callable {
@@ -203,8 +231,8 @@ return [
     'paypal-pos.webhook.cli' => static function (C $container): WebhookCommand {
         return new WebhookCommand(
             $container->get('paypal-pos.sdk.api.webhooks'),
-            $container->get('paypal-pos.webhook.storage'),
-            $container->get('paypal-pos.webhook.registration')
+            $container->get('paypal-pos.webhook.registration'),
+            $container->get('paypal-pos.webhook.listener.url')
         );
     },
     'paypal-pos.webhook.bootstrap' => static function (C $container): Bootstrap {

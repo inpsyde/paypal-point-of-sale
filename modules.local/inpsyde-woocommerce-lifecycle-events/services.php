@@ -9,6 +9,10 @@ use Inpsyde\WcEvents\Event\ProductEventListenerRegistry;
 use Inpsyde\WcEvents\Hooks\ProductHooks;
 use Psr\Container\ContainerInterface as C;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 return [
     'inpsyde.wc-lifecycle-events.products.hooks' => static function (C $container): ProductHooks {
         return new ProductHooks(

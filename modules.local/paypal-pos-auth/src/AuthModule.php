@@ -54,6 +54,7 @@ class AuthModule implements ServiceModule, ExtendingModule, ExecutableModule
                 }
 
                 if (isset($changed['api_key'])) {
+                    // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy hook name, kept for backward compatibility.
                     do_action('inpsyde.zettle.credentials.updated', $changed);
                 }
             }

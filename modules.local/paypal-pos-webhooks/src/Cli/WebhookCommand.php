@@ -11,7 +11,6 @@ use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Subscriptions;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\WebhookException;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\ZettleRestException;
 use Syde\PayPal\PointOfSale\Webhooks\WebhookRegistration;
-use Syde\PayPal\PointOfSale\Webhooks\WebhookStorageInterface;
 use Symfony\Component\Uid\Uuid;
 use WP_CLI;
 
@@ -21,19 +20,19 @@ class WebhookCommand
 {
     private Subscriptions $subscriptions;
 
-    private WebhookStorageInterface $webhookStorage;
-
     private WebhookRegistration $webhookRegistration;
+
+    private string $listenerUrl;
 
     public function __construct(
         Subscriptions $subscriptions,
-        WebhookStorageInterface $webhookStorage,
-        WebhookRegistration $webhookRegistration
+        WebhookRegistration $webhookRegistration,
+        string $listenerUrl
     ) {
 
         $this->subscriptions = $subscriptions;
-        $this->webhookStorage = $webhookStorage;
         $this->webhookRegistration = $webhookRegistration;
+        $this->listenerUrl = $listenerUrl;
     }
 
     /**
@@ -48,15 +47,9 @@ class WebhookCommand
     public function register(): void
     {
         try {
-            $webhook = $this->webhookStorage->fetch();
+            WP_CLI::log("Registering webhook to destination: {$this->listenerUrl}");
 
-            $uri = (string) $webhook->destination();
-
-            WP_CLI::log("Registering webhook to destination: {$uri}");
-
-            $registered = $this->webhookRegistration->execute();
-
-            $this->webhookStorage->persist($registered);
+            $this->webhookRegistration->execute();
         } catch (ZettleRestException | WebhookException | AuthenticationException $exception) {
             WP_CLI::error($exception->getMessage());
         }

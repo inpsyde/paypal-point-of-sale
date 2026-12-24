@@ -7,38 +7,24 @@ namespace Syde\PayPal\PointOfSale\Webhooks;
 use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\RegisteredWebhook;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\Webhook;
-use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\WebhookFactory;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Webhooks\Entity\ZettleWebhook;
 
 class WebhookStorage implements WebhookStorageInterface
 {
-    private WebhookFactory $webhookFactory;
+    /**
+     * A search-replace during a site move or copy rewrites the stored destination URL,
+     * but not its hash, so the hash still names the URL the subscription was created for.
+     */
+    private const DESTINATION_HASH = 'destinationHash';
 
     private WritableContainerInterface $optionContainer;
 
     private string $optionKey;
 
-    private array $defaultConfig;
-
-    /**
-     * WpOptionWebhookStorage constructor.
-     *
-     * @param WebhookFactory $webhookFactory
-     * @param WritableContainerInterface $optionContainer
-     * @param string $optionKey
-     * @param array $defaultConfig
-     */
-    public function __construct(
-        WebhookFactory $webhookFactory,
-        WritableContainerInterface $optionContainer,
-        string $optionKey,
-        array $defaultConfig
-    ) {
-
-        $this->optionKey = $optionKey;
+    public function __construct(WritableContainerInterface $optionContainer, string $optionKey)
+    {
         $this->optionContainer = $optionContainer;
-        $this->webhookFactory = $webhookFactory;
-        $this->defaultConfig = $defaultConfig;
+        $this->optionKey = $optionKey;
     }
 
     /**
@@ -51,6 +37,7 @@ class WebhookStorage implements WebhookStorageInterface
             'transportName' => ZettleWebhook::TRANSPORT_NAME,
             'eventNames' => $webhook->eventNames(),
             'destination' => (string) $webhook->destination(),
+            self::DESTINATION_HASH => md5((string) $webhook->destination()),
             'contactEmail' => $webhook->contactEmail(),
         ];
 
@@ -64,17 +51,38 @@ class WebhookStorage implements WebhookStorageInterface
         return true;
     }
 
-    /**
-     * @inheritDoc
-     */
-    public function fetch(): Webhook
+    public function signingKey(): string
     {
-        $config = $this->defaultConfig;
-        if ($this->optionContainer->has($this->optionKey)) {
-            $config = $this->optionContainer->get($this->optionKey);
+        $signingKey = $this->rawStored()['signingKey'] ?? '';
+
+        return is_string($signingKey) ? $signingKey : '';
+    }
+
+    public function isRegisteredForOtherDestination(string $destination): bool
+    {
+        if ($this->signingKey() === '') {
+            return false;
         }
 
-        return $this->webhookFactory->fromArray($config);
+        $stored = $this->rawStored();
+        if (is_string($stored[self::DESTINATION_HASH] ?? null)) {
+            return $stored[self::DESTINATION_HASH] !== md5($destination);
+        }
+
+        // Registered before the hash was stored.
+        return ($stored['destination'] ?? '') !== $destination;
+    }
+
+    public function addMissingDestinationHash(): void
+    {
+        $stored = $this->rawStored();
+        $storedDestination = $stored['destination'] ?? null;
+        if (isset($stored[self::DESTINATION_HASH]) || !is_string($storedDestination)) {
+            return;
+        }
+
+        $stored[self::DESTINATION_HASH] = md5($storedDestination);
+        $this->optionContainer->set($this->optionKey, $stored);
     }
 
     /**
@@ -85,5 +93,16 @@ class WebhookStorage implements WebhookStorageInterface
         $this->optionContainer->unset($this->optionKey);
 
         return true;
+    }
+
+    private function rawStored(): array
+    {
+        if (!$this->optionContainer->has($this->optionKey)) {
+            return [];
+        }
+
+        $stored = $this->optionContainer->get($this->optionKey);
+
+        return is_array($stored) ? $stored : [];
     }
 }

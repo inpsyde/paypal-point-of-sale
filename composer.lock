@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "90f41f063576f9e0b2fc8af17b0983fd",
+    "content-hash": "ac6a0b08abda081eade8d3ef658733eb",
     "packages": [
         {
             "name": "brain/nonces",
@@ -447,11 +447,11 @@
         },
         {
             "name": "inpsyde/inpsyde-debug",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-debug",
-                "reference": "73db0e3208790609b1ede943a0bde8401f259a5f"
+                "reference": "d7f6249fcafe13641dfec06c760221d19d38d402"
             },
             "require": {
                 "ext-json": "*",
@@ -459,20 +459,10 @@
                 "php": "^7.4 | ^8.0",
                 "psr/log": "^1.1"
             },
-            "require-dev": {
-                "brianium/paratest": "^4.0 || ^6.0",
-                "mockery/mockery": "^1.0",
-                "phpunit/phpunit": "^8.0 || ^9.0"
-            },
             "type": "inpsyde-module",
             "autoload": {
                 "psr-4": {
                     "Inpsyde\\Debug\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Inpsyde\\Debug\\Tests\\": "tests/PHPUnit"
                 }
             },
             "transport-options": {
@@ -481,7 +471,7 @@
         },
         {
             "name": "inpsyde/inpsyde-http-client",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-http-client",
@@ -508,7 +498,7 @@
         },
         {
             "name": "inpsyde/inpsyde-queue",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-queue",
@@ -541,7 +531,7 @@
         },
         {
             "name": "inpsyde/inpsyde-state-machine",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-state-machine",
@@ -573,7 +563,7 @@
         },
         {
             "name": "inpsyde/inpsyde-woocommerce-lifecycle-events",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-woocommerce-lifecycle-events",
@@ -604,11 +594,11 @@
         },
         {
             "name": "inpsyde/metabox-orchestra",
-            "version": "0.4.4",
+            "version": "0.5.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inpsyde/MetaboxOrchestra/zipball/97aabb5d342e006d0e7ebeea906e06397aa50248",
-                "reference": "97aabb5d342e006d0e7ebeea906e06397aa50248",
+                "url": "https://api.github.com/repos/inpsyde/MetaboxOrchestra/zipball/b36a2e861647af02d3cf97aa89ac5d905a6c20ed",
+                "reference": "b36a2e861647af02d3cf97aa89ac5d905a6c20ed",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -662,9 +652,9 @@
             "description": "Package for OOP WordPress metabox orchestration.",
             "support": {
                 "issues": "https://github.com/inpsyde/MetaboxOrchestra/issues",
-                "source": "https://github.com/inpsyde/MetaboxOrchestra/tree/0.4.4"
+                "source": "https://github.com/inpsyde/MetaboxOrchestra/tree/0.5.0"
             },
-            "time": "2023-01-20T15:44:29+00:00"
+            "time": "2025-08-15T07:33:55+00:00"
         },
         {
             "name": "inpsyde/modularity",
@@ -730,7 +720,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-assets",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-assets",
@@ -752,7 +742,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-auth",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-auth",
@@ -779,7 +769,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-logging",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-logging",
@@ -816,7 +806,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-notices",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-notices",
@@ -837,7 +827,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-onboarding",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-onboarding",
@@ -872,11 +862,11 @@
         },
         {
             "name": "inpsyde/paypal-pos-php-sdk",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-php-sdk",
-                "reference": "0641ff71e15cf789822a33909ddf399605245bcf"
+                "reference": "197daa39582d31546bbedb5cfd9308d31bfccef9"
             },
             "require": {
                 "inpsyde/modularity": "^1.7",
@@ -890,8 +880,7 @@
                 "fzaninotto/faker": "^1.9",
                 "inpsyde/monkery-test-case": "^6.0.1",
                 "phpunit/phpunit": "^8.0 || ^9.0",
-                "symfony/var-dumper": "^5.0",
-                "vlucas/phpdotenv": "^4.1"
+                "vlucas/phpdotenv": "^5.8.1"
             },
             "type": "inpsyde-module",
             "autoload": {
@@ -910,7 +899,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-product-debug",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-product-debug",
@@ -931,7 +920,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-product-settings",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-product-settings",
@@ -953,7 +942,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-queue",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-queue",
@@ -975,7 +964,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-settings",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-settings",
@@ -996,7 +985,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-sync",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-sync",
@@ -1018,7 +1007,7 @@
         },
         {
             "name": "inpsyde/paypal-pos-webhooks",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/paypal-pos-webhooks",
@@ -1129,7 +1118,7 @@
         },
         {
             "name": "inpsyde/wc-product-contracts",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./packages.local/wc-product-contracts",
@@ -1160,7 +1149,7 @@
         },
         {
             "name": "inpsyde/wc-status-report",
-            "version": "dev-dev/main",
+            "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "./modules.local/inpsyde-wc-status-report",
@@ -2186,11 +2175,11 @@
         },
         {
             "name": "sniccowp/php-scoper-wordpress-excludes",
-            "version": "6.9.1",
+            "version": "7.2.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/snicco/php-scoper-wordpress-excludes/zipball/94867711087d0efc3d361dbe068044e0124f4c0b",
-                "reference": "94867711087d0efc3d361dbe068044e0124f4c0b",
+                "url": "https://api.github.com/repos/snicco/php-scoper-wordpress-excludes/zipball/4205357d961bdfea2df5cd363aa0eb12643214f0",
+                "reference": "4205357d961bdfea2df5cd363aa0eb12643214f0",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -2202,7 +2191,7 @@
             "require-dev": {
                 "php": "^7.4",
                 "php-stubs/wordpress-globals": "0.2.0",
-                "php-stubs/wordpress-stubs": "6.9.1",
+                "php-stubs/wordpress-stubs": "7.2.0",
                 "sniccowp/php-scoper-excludes": "dev-master"
             },
             "type": "library",
@@ -2228,9 +2217,9 @@
             ],
             "support": {
                 "issues": "https://github.com/snicco/php-scoper-wordpress-excludes/issues",
-                "source": "https://github.com/snicco/php-scoper-wordpress-excludes/tree/6.9.1"
+                "source": "https://github.com/snicco/php-scoper-wordpress-excludes/tree/7.2.0"
             },
-            "time": "2026-02-04T00:34:47+00:00"
+            "time": "2026-12-09T00:14:21+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -2675,11 +2664,11 @@
     "packages-dev": [
         {
             "name": "antecedent/patchwork",
-            "version": "2.2.3",
+            "version": "2.2.6",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/antecedent/patchwork/zipball/8b6b235f405af175259c8f56aea5fc23ab9f03ce",
-                "reference": "8b6b235f405af175259c8f56aea5fc23ab9f03ce",
+                "url": "https://api.github.com/repos/antecedent/patchwork/zipball/d588654e5c1304810b038db2b5c98d39b6f76c61",
+                "reference": "d588654e5c1304810b038db2b5c98d39b6f76c61",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -2692,7 +2681,9 @@
                 "php": ">=7.1.0"
             },
             "require-dev": {
-                "phpunit/phpunit": ">=4"
+                "phpcompatibility/php-compatibility": "^10.0.0@alpha",
+                "phpunit/phpunit": ">=4",
+                "squizlabs/php_codesniffer": "^3.13.5 || ^4.0"
             },
             "type": "library",
             "notification-url": "https://repo.packagist.com/inpsyde/downloads/",
@@ -2718,9 +2709,9 @@
             ],
             "support": {
                 "issues": "https://github.com/antecedent/patchwork/issues",
-                "source": "https://github.com/antecedent/patchwork/tree/2.2.3"
+                "source": "https://github.com/antecedent/patchwork/tree/2.2.6"
             },
-            "time": "2025-09-17T09:00:56+00:00"
+            "time": "2026-11-25T15:28:12+00:00"
         },
         {
             "name": "automattic/vipwpcs",
@@ -2779,11 +2770,11 @@
         },
         {
             "name": "brain/monkey",
-            "version": "2.7.0",
+            "version": "2.8.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Brain-WP/BrainMonkey/zipball/ea3aeb3d559ba3c0930b3f4d210b665a4c044d83",
-                "reference": "ea3aeb3d559ba3c0930b3f4d210b665a4c044d83",
+                "url": "https://api.github.com/repos/Brain-WP/BrainMonkey/zipball/7a7aa42265247fae63e38eebd9d6512a499238a2",
+                "reference": "7a7aa42265247fae63e38eebd9d6512a499238a2",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -2793,14 +2784,13 @@
                 ]
             },
             "require": {
-                "antecedent/patchwork": "^2.1.17",
-                "mockery/mockery": "~1.3.6 || ~1.4.4 || ~1.5.1 || ^1.6.10",
-                "php": ">=5.6.0"
+                "antecedent/patchwork": "^2.2.5",
+                "mockery/mockery": "~1.3.6 || ~1.4.4 || ~1.5.1 || ^1.6.13",
+                "php": ">=7.2.0"
             },
             "require-dev": {
-                "dealerdirect/phpcodesniffer-composer-installer": "^1.0.0",
-                "phpcompatibility/php-compatibility": "^9.3.0",
-                "phpunit/phpunit": "^5.7.27 || ^6.5.14 || ^7.5.20 || ^8.5.49 || ^9.6.30"
+                "phpcompatibility/php-compatibility": "^10.0.0@alpha",
+                "phpunit/phpunit": "^8.5.52 || ^9.6.34"
             },
             "type": "library",
             "extra": {
@@ -2846,7 +2836,7 @@
                 "issues": "https://github.com/Brain-WP/BrainMonkey/issues",
                 "source": "https://github.com/Brain-WP/BrainMonkey"
             },
-            "time": "2026-02-05T09:22:14+00:00"
+            "time": "2026-11-24T10:42:26+00:00"
         },
         {
             "name": "dealerdirect/phpcodesniffer-composer-installer",
@@ -3081,6 +3071,69 @@
             "time": "2024-11-21T13:46:39+00:00"
         },
         {
+            "name": "graham-campbell/result-type",
+            "version": "v1.2.0",
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/GrahamCampbell/Result-Type/zipball/adccca3324eece92ca35463648c12b9e6293c05b",
+                "reference": "adccca3324eece92ca35463648c12b9e6293c05b",
+                "shasum": "",
+                "mirrors": [
+                    {
+                        "url": "https://repo.packagist.com/inpsyde/dists/%package%/%version%/r%reference%.%type%",
+                        "preferred": true
+                    }
+                ]
+            },
+            "require": {
+                "php": "^7.2.5 || ^8.0",
+                "phpoption/phpoption": "^1.10"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^8.5.52 || ^9.6.34 || ^10.5.63 || ^11.5.55 || ^12.5.14"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "GrahamCampbell\\ResultType\\": "src/"
+                }
+            },
+            "notification-url": "https://repo.packagist.com/inpsyde/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Graham Campbell",
+                    "email": "hello@gjcampbell.co.uk",
+                    "homepage": "https://github.com/GrahamCampbell"
+                }
+            ],
+            "description": "An Implementation Of The Result Type",
+            "keywords": [
+                "Graham Campbell",
+                "GrahamCampbell",
+                "Result Type",
+                "Result-Type",
+                "result"
+            ],
+            "support": {
+                "issues": "https://github.com/GrahamCampbell/Result-Type/issues",
+                "source": "https://github.com/GrahamCampbell/Result-Type/tree/v1.2.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/GrahamCampbell",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/graham-campbell/result-type",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-08-24T09:06:52+00:00"
+        },
+        {
             "name": "hamcrest/hamcrest-php",
             "version": "v3.0.0",
             "dist": {
@@ -3152,6 +3205,82 @@
             },
             "type": "library",
             "notification-url": "https://repo.packagist.com/inpsyde/downloads/"
+        },
+        {
+            "name": "johnbillion/wp-compat",
+            "version": "3.2.0",
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/johnbillion/wp-compat/zipball/d5128c20d83809334c262aaafd5ae3dbd1b10cfa",
+                "reference": "d5128c20d83809334c262aaafd5ae3dbd1b10cfa",
+                "shasum": "",
+                "mirrors": [
+                    {
+                        "url": "https://repo.packagist.com/inpsyde/dists/%package%/%version%/r%reference%.%type%",
+                        "preferred": true
+                    }
+                ]
+            },
+            "require": {
+                "php": ">= 7.2.24",
+                "phpstan/phpstan": "^1.12 || ^2.0",
+                "wp-hooks/wordpress-core": "^1.13"
+            },
+            "require-dev": {
+                "dealerdirect/phpcodesniffer-composer-installer": "^0.7.0",
+                "nikic/php-parser": "^4.18 || ^5.1",
+                "phpstan/phpstan-deprecation-rules": "^1.0 || ^2.0",
+                "phpstan/phpstan-phpunit": "^1.0 || ^2.0",
+                "phpstan/phpstan-strict-rules": "^1.0 || ^2.0",
+                "phpunit/phpunit": "^8.5 || ^9.0",
+                "roots/wordpress": "*",
+                "wp-coding-standards/wpcs": "3.4.1"
+            },
+            "suggest": {
+                "phpstan/phpstan-deprecation-rules": "PHPStan rules for detecting usage of deprecated symbols",
+                "swissspidy/phpstan-no-private": "PHPStan rules for detecting usage of pseudo-private functions, classes, and methods",
+                "szepeviktor/phpstan-wordpress": "WordPress extensions for PHPStan"
+            },
+            "type": "phpstan-extension",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                },
+                "wordpress-install-dir": "vendor/wordpress/wordpress"
+            },
+            "autoload": {
+                "psr-4": {
+                    "WPCompat\\PHPStan\\": "src/"
+                }
+            },
+            "notification-url": "https://repo.packagist.com/inpsyde/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "John Blackbourn",
+                    "homepage": "https://johnblackbourn.com/"
+                }
+            ],
+            "description": "PHPStan extension to help verify that your PHP code is compatible with a given version of WordPress",
+            "keywords": [
+                "PHPStan",
+                "wordpress"
+            ],
+            "support": {
+                "issues": "https://github.com/johnbillion/wp-compat/issues",
+                "source": "https://github.com/johnbillion/wp-compat"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/johnbillion",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-16T22:24:21+00:00"
         },
         {
             "name": "mockery/mockery",
@@ -3477,11 +3606,11 @@
         },
         {
             "name": "php-stubs/woocommerce-stubs",
-            "version": "v4.9.2",
+            "version": "v10.2.4",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-stubs/woocommerce-stubs/zipball/a12d1002ab8697bfcd49fb4f3c9650a03b3e543e",
-                "reference": "a12d1002ab8697bfcd49fb4f3c9650a03b3e543e",
+                "url": "https://api.github.com/repos/php-stubs/woocommerce-stubs/zipball/9fa9632f4cb2fb97e176de3274b7da18aa2e167b",
+                "reference": "9fa9632f4cb2fb97e176de3274b7da18aa2e167b",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -3491,11 +3620,11 @@
                 ]
             },
             "require": {
-                "php-stubs/wordpress-stubs": "^5.3.0"
+                "php-stubs/wordpress-stubs": "^5.3 || ^6.0"
             },
             "require-dev": {
-                "giacocorsiglia/stubs-generator": "^0.5.0",
-                "php": "~7.1"
+                "php": "~7.1 || ~8.0",
+                "php-stubs/generator": "^0.8.0"
             },
             "suggest": {
                 "symfony/polyfill-php73": "Symfony polyfill backporting some PHP 7.3+ features to lower PHP versions",
@@ -3516,9 +3645,9 @@
             ],
             "support": {
                 "issues": "https://github.com/php-stubs/woocommerce-stubs/issues",
-                "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v4.9.2"
+                "source": "https://github.com/php-stubs/woocommerce-stubs/tree/v10.2.4"
             },
-            "time": "2021-02-11T18:52:52+00:00"
+            "time": "2026-03-03T01:25:56+00:00"
         },
         {
             "name": "php-stubs/wordpress-stubs",
@@ -3914,11 +4043,11 @@
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.3.6",
+            "version": "2.6.1",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1427af4647235b4a73b13940b1f1258d3584f36e",
-                "reference": "1427af4647235b4a73b13940b1f1258d3584f36e",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -3956,17 +4085,17 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.3.6"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
-            "time": "2026-09-27T20:07:45+00:00"
+            "time": "2026-12-03T16:54:54+00:00"
         },
         {
             "name": "phpstan/phpstan",
-            "version": "2.2.16",
+            "version": "2.4.0",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/46a6d9060e5a7763adfcc21ebcb8b504ebdbcb92",
-                "reference": "46a6d9060e5a7763adfcc21ebcb8b504ebdbcb92",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504",
+                "reference": "ea68c21b4f16a6969196a8c663dcf58e7bae5504",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -4028,15 +4157,15 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-25T09:31:51+00:00"
+            "time": "2026-12-04T09:27:29+00:00"
         },
         {
             "name": "phpstan/phpstan-deprecation-rules",
-            "version": "2.0.5",
+            "version": "2.0.7",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan-deprecation-rules/zipball/67bedd65c24bc72840afc45aed48b1059dd44bec",
-                "reference": "67bedd65c24bc72840afc45aed48b1059dd44bec",
+                "url": "https://api.github.com/repos/phpstan/phpstan-deprecation-rules/zipball/b0e238c8d05d309ef15064d83ee10426a33857a4",
+                "reference": "b0e238c8d05d309ef15064d83ee10426a33857a4",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -4047,7 +4176,7 @@
             },
             "require": {
                 "php": "^7.4 || ^8.0",
-                "phpstan/phpstan": "^2.1.39"
+                "phpstan/phpstan": "^2.3.8"
             },
             "require-dev": {
                 "php-parallel-lint/php-parallel-lint": "^1.2",
@@ -4078,9 +4207,9 @@
             ],
             "support": {
                 "issues": "https://github.com/phpstan/phpstan-deprecation-rules/issues",
-                "source": "https://github.com/phpstan/phpstan-deprecation-rules/tree/2.0.5"
+                "source": "https://github.com/phpstan/phpstan-deprecation-rules/tree/2.0.7"
             },
-            "time": "2026-07-22T06:50:43+00:00"
+            "time": "2026-12-03T16:53:51+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -5787,16 +5916,16 @@
         },
         {
             "name": "syde/phpcs",
-            "version": "1.0.1",
+            "version": "1.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inpsyde/phpcs.git",
-                "reference": "169d8fb6d364fb1f70f2175d97a7c5542722654b"
+                "reference": "3d9d4c0fec7ec32ef614a8fb7568d3f575583e28"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inpsyde/phpcs/zipball/169d8fb6d364fb1f70f2175d97a7c5542722654b",
-                "reference": "169d8fb6d364fb1f70f2175d97a7c5542722654b",
+                "url": "https://api.github.com/repos/inpsyde/phpcs/zipball/3d9d4c0fec7ec32ef614a8fb7568d3f575583e28",
+                "reference": "3d9d4c0fec7ec32ef614a8fb7568d3f575583e28",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -5883,10 +6012,10 @@
                 "static analysis"
             ],
             "support": {
-                "source": "https://github.com/inpsyde/phpcs/tree/1.0.1",
+                "source": "https://github.com/inpsyde/phpcs/tree/1.0.2",
                 "issues": "https://github.com/inpsyde/phpcs/issues"
             },
-            "time": "2025-12-01T10:32:02+00:00"
+            "time": "2026-12-18T01:58:00+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",
@@ -6059,96 +6188,6 @@
             "time": "2026-05-27T06:59:30+00:00"
         },
         {
-            "name": "symfony/var-dumper",
-            "version": "v5.4.48",
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/symfony/var-dumper/zipball/42f18f170aa86d612c3559cfb3bd11a375df32c8",
-                "reference": "42f18f170aa86d612c3559cfb3bd11a375df32c8",
-                "shasum": "",
-                "mirrors": [
-                    {
-                        "url": "https://repo.packagist.com/inpsyde/dists/%package%/%version%/r%reference%.%type%",
-                        "preferred": true
-                    }
-                ]
-            },
-            "require": {
-                "php": ">=7.2.5",
-                "symfony/polyfill-mbstring": "~1.0",
-                "symfony/polyfill-php80": "^1.16"
-            },
-            "conflict": {
-                "symfony/console": "<4.4"
-            },
-            "require-dev": {
-                "ext-iconv": "*",
-                "symfony/console": "^4.4|^5.0|^6.0",
-                "symfony/http-kernel": "^4.4|^5.0|^6.0",
-                "symfony/process": "^4.4|^5.0|^6.0",
-                "symfony/uid": "^5.1|^6.0",
-                "twig/twig": "^2.13|^3.0.4"
-            },
-            "suggest": {
-                "ext-iconv": "To convert non-UTF-8 strings to UTF-8 (or symfony/polyfill-iconv in case ext-iconv cannot be used).",
-                "ext-intl": "To show region name in time zone dump",
-                "symfony/console": "To use the ServerDumpCommand and/or the bin/var-dump-server script"
-            },
-            "bin": [
-                "Resources/bin/var-dump-server"
-            ],
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "Resources/functions/dump.php"
-                ],
-                "psr-4": {
-                    "Symfony\\Component\\VarDumper\\": ""
-                },
-                "exclude-from-classmap": [
-                    "/Tests/"
-                ]
-            },
-            "notification-url": "https://repo.packagist.com/inpsyde/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Nicolas Grekas",
-                    "email": "p@tchwork.com"
-                },
-                {
-                    "name": "Symfony Community",
-                    "homepage": "https://symfony.com/contributors"
-                }
-            ],
-            "description": "Provides mechanisms for walking through any arbitrary PHP variable",
-            "homepage": "https://symfony.com",
-            "keywords": [
-                "debug",
-                "dump"
-            ],
-            "support": {
-                "source": "https://github.com/symfony/var-dumper/tree/v5.4.48"
-            },
-            "funding": [
-                {
-                    "url": "https://symfony.com/sponsor",
-                    "type": "custom"
-                },
-                {
-                    "url": "https://github.com/fabpot",
-                    "type": "github"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
-                    "type": "tidelift"
-                }
-            ],
-            "time": "2024-11-08T15:21:10+00:00"
-        },
-        {
             "name": "theseer/tokenizer",
             "version": "1.3.1",
             "dist": {
@@ -6201,11 +6240,11 @@
         },
         {
             "name": "vlucas/phpdotenv",
-            "version": "v4.3.0",
+            "version": "v5.8.1",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vlucas/phpdotenv/zipball/67a491df68208bef8c37092db11fa3885008efcf",
-                "reference": "67a491df68208bef8c37092db11fa3885008efcf",
+                "url": "https://api.github.com/repos/phpdotenv/phpdotenv/zipball/ba37876e98122ca15151247ce1187d20ee8bf4e0",
+                "reference": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -6215,28 +6254,30 @@
                 ]
             },
             "require": {
-                "php": "^5.5.9 || ^7.0 || ^8.0",
-                "phpoption/phpoption": "^1.7.3",
-                "symfony/polyfill-ctype": "^1.17"
+                "ext-pcre": "*",
+                "graham-campbell/result-type": "^1.2",
+                "php": "^7.2.5 || ^8.0",
+                "phpoption/phpoption": "^1.10",
+                "symfony/polyfill-ctype": "^1.26",
+                "symfony/polyfill-mbstring": "^1.26",
+                "symfony/polyfill-php80": "^1.26"
             },
             "require-dev": {
-                "bamarni/composer-bin-plugin": "^1.4.1",
+                "bamarni/composer-bin-plugin": "^1.8.2",
                 "ext-filter": "*",
-                "ext-pcre": "*",
-                "phpunit/phpunit": "^4.8.36 || ^5.7.27 || ^6.5.14 || ^7.5.20 || ^8.5.30"
+                "phpunit/phpunit": "^8.5.34 || ^9.6.13 || ^10.4.2"
             },
             "suggest": {
-                "ext-filter": "Required to use the boolean validator.",
-                "ext-pcre": "Required to use most of the library."
+                "ext-filter": "Required to use the boolean validator."
             },
             "type": "library",
             "extra": {
                 "bamarni-bin": {
                     "bin-links": true,
-                    "forward-command": true
+                    "forward-command": false
                 },
                 "branch-alias": {
-                    "dev-master": "4.3-dev"
+                    "dev-master": "5.8-dev"
                 }
             },
             "autoload": {
@@ -6260,15 +6301,15 @@
                     "homepage": "https://github.com/vlucas"
                 }
             ],
-            "description": "Loads environment variables from `.env` to `getenv()`, `$_ENV` and `$_SERVER` automagically.",
+            "description": "Loads environment variables from `.env` to `$_ENV` and `$_SERVER` automagically, and optionally to `getenv()`.",
             "keywords": [
                 "dotenv",
                 "env",
                 "environment"
             ],
             "support": {
-                "issues": "https://github.com/vlucas/phpdotenv/issues",
-                "source": "https://github.com/vlucas/phpdotenv/tree/v4.3.0"
+                "issues": "https://github.com/phpdotenv/phpdotenv/issues",
+                "source": "https://github.com/phpdotenv/phpdotenv/tree/v5.8.1"
             },
             "funding": [
                 {
@@ -6280,7 +6321,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2022-10-16T00:51:09+00:00"
+            "time": "2026-11-23T00:53:11+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -6459,6 +6500,90 @@
                 }
             ],
             "time": "2026-07-27T11:53:23+00:00"
+        },
+        {
+            "name": "wp-hooks/wordpress-core",
+            "version": "1.14.0",
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/wp-hooks/wordpress-core-hooks/zipball/e351edd86bc78b6bb23ebce6a7c99f38dad1b79e",
+                "reference": "e351edd86bc78b6bb23ebce6a7c99f38dad1b79e",
+                "shasum": "",
+                "mirrors": [
+                    {
+                        "url": "https://repo.packagist.com/inpsyde/dists/%package%/%version%/r%reference%.%type%",
+                        "preferred": true
+                    }
+                ]
+            },
+            "replace": {
+                "johnbillion/wp-hooks": "*"
+            },
+            "require-dev": {
+                "erusev/parsedown": "1.8.0-beta-7",
+                "oomphinc/composer-installers-extender": "^2",
+                "roots/wordpress-core-installer": "^1.0.0",
+                "roots/wordpress-full": "7.2",
+                "wp-hooks/generator": "1.0.3"
+            },
+            "type": "library",
+            "extra": {
+                "wp-hooks": {
+                    "ignore-files": [
+                        "wp-admin/includes/deprecated.php",
+                        "wp-admin/includes/ms-deprecated.php",
+                        "wp-content/",
+                        "wp-includes/build/pages/",
+                        "wp-includes/deprecated.php",
+                        "wp-includes/ID3/",
+                        "wp-includes/ms-deprecated.php",
+                        "wp-includes/pomo/",
+                        "wp-includes/random_compat/",
+                        "wp-includes/Requests/",
+                        "wp-includes/SimplePie/",
+                        "wp-includes/sodium_compat/",
+                        "wp-includes/Text/"
+                    ],
+                    "ignore-hooks": [
+                        "load-categories.php",
+                        "load-edit-link-categories.php",
+                        "load-edit-tags.php",
+                        "load-page-new.php",
+                        "load-page.php",
+                        "option_enable_xmlrpc",
+                        "edit_post_{$field}",
+                        "pre_post_{$field}",
+                        "post_{$field}",
+                        "pre_option_enable_xmlrpc",
+                        "$page_hook",
+                        "$hook",
+                        "$hook_name"
+                    ]
+                },
+                "wordpress-install-dir": "vendor/wordpress/wordpress"
+            },
+            "notification-url": "https://repo.packagist.com/inpsyde/downloads/",
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "John Blackbourn",
+                    "homepage": "https://johnblackbourn.com/"
+                }
+            ],
+            "description": "All the actions and filters from WordPress core in machine-readable JSON format.",
+            "support": {
+                "issues": "https://github.com/wp-hooks/wordpress-core-hooks/issues",
+                "source": "https://github.com/wp-hooks/wordpress-core-hooks/tree/1.14.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sponsors/johnbillion",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-08T16:04:41+00:00"
         }
     ],
     "aliases": [],
@@ -6476,5 +6601,8 @@
         "ext-mbstring": "*"
     },
     "platform-dev": {},
+    "platform-overrides": {
+        "php": "8.2.0"
+    },
     "plugin-api-version": "2.9.0"
 }

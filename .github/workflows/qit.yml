@@ -4,20 +4,50 @@ on:
     workflow_run:
         workflows: [ 'Build and distribute' ]
         types: [ completed ]
-        branches: [ 'dev/main', 'dev/release/**' ]
+        branches: [ 'dev/develop', 'dev/release/**' ]
     workflow_dispatch:
+        inputs:
+            wordpress_version:
+                description: 'WordPress version for activation, woo-api, and woo-e2e, e.g. 6.8.5 (default: QIT stable)'
+                required: false
+                default: ''
+            woocommerce_version:
+                description: 'WooCommerce version for activation, woo-api, and woo-e2e, e.g. 10.2.2 (default: QIT stable)'
+                required: false
+                default: ''
 
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch || github.ref }}
+    # The versions keep manual runs for different versions from canceling each other.
+    group: ${{ github.workflow }}-${{ github.event.workflow_run.head_branch || github.ref }}-${{ inputs.wordpress_version }}-${{ inputs.woocommerce_version }}
     cancel-in-progress: true
 
 jobs:
+    # Only manual runs build. A workflow_run tests the package its triggering run uploaded,
+    # because github.sha points to the default branch there, not to the triggering commit.
+    # The reusable QIT workflow pastes the versions into a shell command, so reject anything but a plain token.
+    validate-inputs:
+        name: Validate versions
+        if: github.event_name == 'workflow_dispatch'
+        runs-on: ubuntu-latest
+        permissions: {}
+        steps:
+            - name: Check the version inputs
+              env:
+                  WORDPRESS_VERSION: ${{ inputs.wordpress_version }}
+                  WOOCOMMERCE_VERSION: ${{ inputs.woocommerce_version }}
+              run: |
+                  for version in "$WORDPRESS_VERSION" "$WOOCOMMERCE_VERSION"; do
+                      if [[ ! $version =~ ^[0-9A-Za-z.-]*$ ]]; then
+                          echo "::error::A version may contain only letters, digits, dots, and hyphens."
+                          exit 1
+                      fi
+                  done
+
     build:
         name: Build plugin package
-        if: >-
-            github.event_name == 'workflow_dispatch' ||
-            (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
-        uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@main
+        needs: validate-inputs
+        if: github.event_name == 'workflow_dispatch'
+        uses: inpsyde/reusable-workflows/.github/workflows/build-and-distribute.yml@5bb387e62bcd02bf3178130b4c2dcb4dc2ab1011 # main as of 2026-12-17
         secrets:
             GITHUB_USER_EMAIL: ${{ secrets.DEPLOYBOT_EMAIL }}
             GITHUB_USER_NAME: ${{ secrets.DEPLOYBOT_USER }}
@@ -29,16 +59,44 @@ jobs:
             PACKAGE_NAME: 'zettle-pos-integration'
 
     qit:
+        needs: build
+        if: >-
+            !cancelled() && (
+                (github.event_name == 'workflow_dispatch' && needs.build.result == 'success') ||
+                (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+            )
+        permissions:
+            actions: read
         strategy:
             fail-fast: false
             matrix:
-                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'security', 'malware']
-        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@main
-        needs: build
+                test: ['phpcompatibility', 'validation', 'activation', 'woo-api', 'woo-e2e', 'api-fuzz', 'security', 'malware']
+                # plugin-check fails any package whose version differs from readme.txt's Stable tag. Only a release
+                # build started by hand gets the release version; every other build adds the branch and commit to it.
+                include: >-
+                    ${{ fromJSON(
+                        github.event_name == 'workflow_run'
+                        && startsWith(github.event.workflow_run.head_branch, 'dev/release/')
+                        && github.event.workflow_run.event == 'workflow_dispatch'
+                        && '[{"test": "plugin-check"}]'
+                        || '[]'
+                    ) }}
+        uses: inpsyde/reusable-workflows/.github/workflows/woo-qit.yml@5bb387e62bcd02bf3178130b4c2dcb4dc2ab1011 # main as of 2026-12-17
         secrets:
             WOO_PARTNER_USER: ${{ secrets.WOO_PARTNER_USER }}
             WOO_PARTNER_SECRET: ${{ secrets.WOO_PARTNER_SECRET }}
         with:
             ARTIFACT_NAME: ${{ needs.build.outputs.artifact }}
+            ARTIFACT_PATTERN: ${{ github.event_name == 'workflow_run' && 'zettle-pos-integration-*' || '' }}
+            RUN_ID: ${{ github.event_name == 'workflow_run' && format('{0}', github.event.workflow_run.id) || '' }}
+            ALLOW_WARNINGS: true
+            # QIT's client waits up to 45 minutes for api-fuzz, and woo-e2e runs WooCommerce's whole end-to-end suite.
+            # The other tests finish within the default 5 minutes.
+            TIMEOUT_MINUTES: ${{ matrix.test == 'api-fuzz' && 50 || matrix.test == 'woo-e2e' && 30 || 5 }}
             QIT_TEST: ${{ matrix.test }}
+            # Only these tests accept versions. The inputs are empty outside manual runs.
+            QIT_OPTIONS: >-
+                ${{ contains(fromJSON('["activation", "woo-api", "woo-e2e"]'), matrix.test) && format('{0} {1}',
+                    inputs.wordpress_version && format('--wordpress_version={0}', inputs.wordpress_version) || '',
+                    inputs.woocommerce_version && format('--woocommerce_version={0}', inputs.woocommerce_version) || '') || '' }}
             PLUGIN_FOLDER_NAME: 'zettle-pos-integration'

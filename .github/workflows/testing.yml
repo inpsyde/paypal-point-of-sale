@@ -7,8 +7,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      # A failure on one PHP version does not cancel the jobs of the others.
+      fail-fast: false
       matrix:
-        php-versions: ['8.2', '8.3', '8.4']
+        php-versions: ['8.2', '8.3', '8.4', '8.5', '8.6']
     env:
       IZETTLE_API_KEY: ${{ secrets.IZETTLE_API_KEY }}
       IZETTLE_PLACEHOLDER_IMAGES_ENABLED: 1
@@ -18,7 +20,7 @@ jobs:
         with:
           php-version: ${{ matrix.php-versions }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Packagist.com Auth
         run: composer config --global --auth http-basic.repo.packagist.com token ${{ secrets.PACKAGIST_TOKEN }}
@@ -26,8 +28,47 @@ jobs:
       - name: Validate composer.json
         run: composer validate
 
+      # Dependabot runs get no Actions secrets, so they skip the tests that call the PayPal POS API.
       - name: Run PHPUnit
+        if: github.actor != 'dependabot[bot]'
         run: ./phpunit.sh --no-sync
+
+      - name: Run PHPUnit without the API
+        if: github.actor == 'dependabot[bot]'
+        run: ./phpunit.sh --unit-only
+  minimum-requirements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check minimum requirements against composer.json
+        run: ./check-requirements.sh
+  # The main PHPStan job uses the WooCommerce stubs of the minimum version. This one uses the stubs
+  # of "WC tested up to", to catch WooCommerce APIs removed, changed, or deprecated since the minimum.
+  static-analysis-wc-tested-up-to:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSER_AUTH: ${{ secrets.PACKAGIST_AUTH_JSON }}
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - uses: actions/checkout@v7
+
+      # The newest stubs up to "WC tested up to", in case its stubs are not released yet.
+      - name: Install the WooCommerce stubs of "WC tested up to"
+        run: |
+          read -r major minor < <(sed -nE 's/^[[:space:]*]*WC tested up to:[[:space:]]*([0-9]+)\.([0-9]+).*/\1 \2/p' zettle-pos-integration.php | head -n1)
+          composer require --dev --no-interaction --no-progress --with-all-dependencies "php-stubs/woocommerce-stubs:<${major}.$((minor + 1))"
+          installed=$(composer show php-stubs/woocommerce-stubs --format=json | jq -r '.versions[0]')
+          echo "WC tested up to: ${major}.${minor}, stubs: ${installed}"
+          if [[ ${installed#v} != "${major}.${minor}."* ]]; then
+            echo "::warning title=WooCommerce stubs::No stubs for WooCommerce ${major}.${minor} yet, analyzed with ${installed}."
+          fi
+
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
   coding-standards-analysis-php:
       uses: inpsyde/reusable-workflows/.github/workflows/coding-standards-php.yml@main
       secrets:
