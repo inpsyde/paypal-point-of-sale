@@ -1,4 +1,4 @@
-import { WpPage, expect } from '@inpsyde/playwright-utils/build';
+import { PostList, expect } from '@inpsyde/playwright-utils/build';
 import { Locator } from '@playwright/test';
 
 export type ProductSyncStatus =
@@ -16,12 +16,10 @@ export type ProductSyncStatus =
  * WooCommerce product admin list page with PayPal POS sync-status column assertions.
  *
  * NOTE: WooCommerceProductList has been contributed to @inpsyde/playwright-utils
- * (branch dev/wc-product-admin-pages) but is not yet published. The generic list
- * functionality is inlined here until that PR is merged and released.
+ * (branch dev/wc-product-admin-pages) but is not yet published. Until then, the
+ * product-specific list parts live here, on top of the generic PostList.
  */
-export class WcProductsPage extends WpPage {
-	url = '/wp-admin/edit.php?post_type=product';
-
+export class WcProductsPage extends PostList {
 	// ── Generic product list ──────────────────────────────────────────────────
 
 	/**
@@ -34,21 +32,11 @@ export class WcProductsPage extends WpPage {
 			.filter( { hasText: productName } );
 
 	/**
-	 * Navigate to the product list.
-	 * First string arg is treated as an optional post status filter (e.g. 'draft', 'trash').
-	 * @param {...any} args
+	 * Opens the product list, optionally filtered by post status.
+	 * @param postStatus For example 'draft' or 'trash'; empty for all products.
 	 */
-	async visit(
-		...args: ( string | number | { assertNoErrors?: boolean } )[]
-	): Promise< void > {
-		const postStatus =
-			typeof args[ 0 ] === 'string' ? args[ 0 ] : undefined;
-		const params = new URLSearchParams( { post_type: 'product' } );
-		if ( postStatus ) {
-			params.set( 'post_status', postStatus );
-		}
-		await this.page.goto( `/wp-admin/edit.php?${ params }` );
-		await this.page.waitForLoadState( 'load' );
+	async visit( postStatus: string = '' ): Promise< void > {
+		await super.visit( 'product', postStatus );
 	}
 
 	// ── PayPal POS sync-status column ─────────────────────────────────────────
