@@ -1,3 +1,4 @@
+import { expect } from '@inpsyde/playwright-utils/build';
 import { uniqueValue } from '../../../../utils';
 import type { RejectedSyncCase } from '../test-scenarios/rejected-sync.scenario';
 
@@ -11,7 +12,18 @@ const tooManyVariationSizes = Array.from(
 
 const tooLongTitle = `POS-647 ${ 'A'.repeat( 250 ) }`; // 258 chars total
 
+const noRatesTaxClassName = uniqueValue( 'POS-650 No Rates' );
+
 export const rejectedSyncCases: RejectedSyncCase[] = [
+	{
+		title: 'POS-573 | Draft product is not synced to POS @regression',
+		productData: {
+			name: uniqueValue( 'POS-573 Draft Product' ),
+			status: 'draft',
+			regular_price: '9.99',
+		},
+		expectedStatus: 'not-published',
+	},
 	{
 		title: 'POS-643 | Unsupported product type shows Unsupported status @regression',
 		productData: {
@@ -81,5 +93,62 @@ export const rejectedSyncCases: RejectedSyncCase[] = [
 			regular_price: '10.00',
 		},
 		expectedStatus: 'not-synced',
+	},
+	{
+		title: 'POS-650 | Product With Invalid/Unconfigured Tax Class Is Not Synced @regression',
+		productData: {
+			name: uniqueValue( 'POS-650 No Tax Rate' ),
+			regular_price: '15.00',
+		},
+		expectedStatus: 'no-tax-rate',
+		// A new tax class has no rates.
+		beforeCreate: async ( { requestUtils } ) => {
+			const taxClass = await requestUtils.rest< { slug: string } >( {
+				path: '/wc/v3/taxes/classes',
+				method: 'POST',
+				data: { name: noRatesTaxClassName },
+			} );
+			return { tax_class: taxClass.slug };
+		},
+		afterSync: async ( { wcStatusLogs }, productId ) => {
+			const logContent = await wcStatusLogs.viewLatestLogForSource(
+				'paypal-point-of-sale'
+			);
+			// The log file holds the whole day, so match this product's line
+			// (ExportProductJob: "Skipping <class> <id>, not syncable because: ...").
+			expect(
+				logContent,
+				'Assert plugin log records the "No tax rate" rejection reason for this product'
+			).toMatch(
+				new RegExp(
+					`\\b${ productId }, not syncable because: [^\\n]*No tax rate`
+				)
+			);
+		},
+		afterDelete: async ( { requestUtils }, productData ) => {
+			await requestUtils.rest( {
+				path: `/wc/v3/taxes/classes/${ productData.tax_class }`,
+				method: 'DELETE',
+				params: { force: true },
+			} );
+		},
+	},
+	{
+		title: 'POS-651 | Product With Hidden Catalog Visibility Is Not Synced @regression',
+		productData: {
+			name: uniqueValue( 'POS-651 Hidden Catalog Visibility' ),
+			regular_price: '10.00',
+			catalog_visibility: 'hidden',
+		},
+		expectedStatus: 'not-visible',
+	},
+	{
+		title: 'POS-665 | Product Set to Private Visibility Is Not Synced @regression',
+		productData: {
+			name: uniqueValue( 'POS-665 Private Product' ),
+			regular_price: '10.00',
+			status: 'private',
+		},
+		expectedStatus: 'not-published',
 	},
 ];

@@ -3,19 +3,10 @@ import { expect } from '@inpsyde/playwright-utils/build';
 import {
 	test,
 	requireEnv,
-	processQueue,
-	syncAndAssertStatus,
-	ensurePosTestReady,
 	createProduct,
-	deleteProduct,
 	deleteOrder,
 	canReceiveWebhooks,
-	ensureWebhookRegistered,
-	getPosVariantUuid,
-	getPosProductUuid,
-	getPosStockBalance,
 	signWebhookPayload,
-	ZettleApiClient,
 } from '../../utils';
 import {
 	posStockUpdateProduct,
@@ -25,53 +16,26 @@ import {
 } from './src';
 
 const WEBHOOK_ENDPOINT = '/wp-json/zettle/v1/webhook/listen';
-const ZETTLE_CLIENT_ID = 'de149dc7-44b5-4390-ab64-88e301771f06';
 
 test.describe( 'Stock Sync', () => {
-	test.beforeEach(
-		async ( {
-			requestUtils,
-			plugins,
-			wooCommerceUtils,
-			wooCommerceApi,
-			posSettings,
-			cli,
-		} ) => {
-			await ensurePosTestReady( {
-				requestUtils,
-				plugins,
-				wooCommerceUtils,
-				wooCommerceApi,
-				posSettings,
-				cli,
-			} );
+	test.beforeEach( async ( { posUtils } ) => {
+		await posUtils.ensurePosTestReady();
 
-			requireEnv( 'PAYPAL_POS_API_KEY' );
-			test.setTimeout( 5 * 60_000 );
-		}
-	);
+		requireEnv( 'PAYPAL_POS_API_KEY' );
+		test.setTimeout( 5 * 60_000 );
+	} );
 
 	test( 'POS-587 | WooCommerce Stock Update Reflected in POS @regression', async ( {
-		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate(
-			ZETTLE_CLIENT_ID,
-			requireEnv( 'PAYPAL_POS_API_KEY' )
-		);
-
 		const product = await createProduct(
 			wooCommerceApi,
 			posStockUpdateProduct
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posStockUpdateProduct.name,
 				'synced',
 				product.id
@@ -81,29 +45,27 @@ test.describe( 'Stock Sync', () => {
 				stock_quantity: 25,
 			} );
 
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posStockUpdateProduct.name,
 				'synced',
 				product.id
 			);
 			await expect
-				.poll( () => getPosStockBalance( cli, zettleApi, product.id ), {
+				.poll( () => posUtils.getPosStockBalance( product.id ), {
 					message:
 						'Assert PayPal POS stock balance is the updated WooCommerce stock (10 → 25)',
 				} )
 				.toBe( 25 );
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-588 | Disabling stock management updates POS inventory tracking @regression', async ( {
 		wcProducts,
 		wcStatusLogs,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
 		const product = await createProduct(
 			wooCommerceApi,
@@ -111,15 +73,13 @@ test.describe( 'Stock Sync', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posStockMgmtDisableProduct.name,
 				'synced',
 				product.id
 			);
 
-			const posUuid = await getPosProductUuid( cli, product.id );
+			const posUuid = await posUtils.getPosProductUuid( product.id );
 			expect(
 				posUuid,
 				'Assert synced product has a PayPal POS UUID in the ID map'
@@ -129,7 +89,7 @@ test.describe( 'Stock Sync', () => {
 				manage_stock: false,
 			} );
 
-			await processQueue( cli );
+			await posUtils.processQueue();
 			await wcProducts.visit();
 			await wcProducts.assertProductSyncStatus(
 				posStockMgmtDisableProduct.name,
@@ -149,31 +109,22 @@ test.describe( 'Stock Sync', () => {
 				`Disabled inventory tracking for WC product ${ product.id } with UUID ${ posUuid }`
 			);
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-586 | WC Order Reduces POS Stock @regression', async ( {
 		wcProducts,
-		request,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
-		const zettleApi = new ZettleApiClient( request );
-		await zettleApi.authenticate(
-			ZETTLE_CLIENT_ID,
-			requireEnv( 'PAYPAL_POS_API_KEY' )
-		);
-
 		const product = await createProduct(
 			wooCommerceApi,
 			posOrderStockProduct
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
+			await posUtils.syncAndAssertStatus(
 				posOrderStockProduct.name,
 				'synced',
 				product.id
@@ -185,7 +136,7 @@ test.describe( 'Stock Sync', () => {
 				line_items: [ { product_id: product.id, quantity: 3 } ],
 			} );
 
-			await processQueue( cli );
+			await posUtils.processQueue();
 			await wcProducts.visit();
 			await wcProducts.assertProductSyncStatus(
 				posOrderStockProduct.name,
@@ -193,7 +144,7 @@ test.describe( 'Stock Sync', () => {
 				product.id
 			);
 			await expect
-				.poll( () => getPosStockBalance( cli, zettleApi, product.id ), {
+				.poll( () => posUtils.getPosStockBalance( product.id ), {
 					message:
 						'Assert PayPal POS stock balance dropped by the 3 ordered items (20 → 17)',
 				} )
@@ -201,15 +152,14 @@ test.describe( 'Stock Sync', () => {
 
 			await deleteOrder( wooCommerceApi, order.id );
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 
 	test( 'POS-585 | POS sale updates WooCommerce stock via InventoryBalanceChanged webhook @critical', async ( {
-		wcProducts,
 		page,
-		cli,
 		wooCommerceApi,
+		posUtils,
 	} ) => {
 		test.skip(
 			! canReceiveWebhooks(),
@@ -222,71 +172,77 @@ test.describe( 'Stock Sync', () => {
 		);
 
 		try {
-			await syncAndAssertStatus(
-				cli,
-				wcProducts,
-				posWebhookStockProduct.name,
-				'synced',
-				product.id
-			);
+			const { signingKey, variantUuid } =
+				await test.step( 'Sync the product and register the webhook', async () => {
+					await posUtils.syncAndAssertStatus(
+						posWebhookStockProduct.name,
+						'synced',
+						product.id
+					);
 
-			const signingKey = await ensureWebhookRegistered( cli );
-			expect(
-				signingKey,
-				'Assert webhook is registered and has a signing key'
-			).toBeTruthy();
+					const key = await posUtils.ensureWebhookRegistered();
+					expect(
+						key,
+						'Assert webhook is registered and has a signing key'
+					).toBeTruthy();
 
-			const variantUuid = await getPosVariantUuid( cli, product.id );
-			expect(
-				variantUuid,
-				'Assert synced product has a POS variant UUID in the ID map'
-			).not.toBeNull();
+					const uuid = await posUtils.getPosVariantUuid( product.id );
+					expect(
+						uuid,
+						'Assert synced product has a POS variant UUID in the ID map'
+					).not.toBeNull();
+					return { signingKey: key, variantUuid: uuid };
+				} );
 
-			const timestamp = String( Date.now() );
-			const eventPayload = JSON.stringify( {
-				balanceBefore: [ { variantUuid, balance: 20 } ],
-				balanceAfter: [ { variantUuid, balance: 18 } ],
-			} );
-			const fullPayload = JSON.stringify( {
-				eventName: 'InventoryBalanceChanged',
-				organizationUuid: 'test-org',
-				messageId: crypto.randomUUID(),
-				timestamp,
-				payload: eventPayload,
-			} );
+			await test.step( 'Send a signed InventoryBalanceChanged webhook', async () => {
+				const timestamp = String( Date.now() );
+				const eventPayload = JSON.stringify( {
+					balanceBefore: [ { variantUuid, balance: 20 } ],
+					balanceAfter: [ { variantUuid, balance: 18 } ],
+				} );
+				const fullPayload = JSON.stringify( {
+					eventName: 'InventoryBalanceChanged',
+					organizationUuid: 'test-org',
+					messageId: crypto.randomUUID(),
+					timestamp,
+					payload: eventPayload,
+				} );
 
-			const signature = signWebhookPayload(
-				timestamp,
-				eventPayload,
-				signingKey
-			);
+				const signature = signWebhookPayload(
+					timestamp,
+					eventPayload,
+					signingKey
+				);
 
-			const response = await page.request.post( WEBHOOK_ENDPOINT, {
-				headers: {
-					'Content-Type': 'application/json',
-					'X-Izettle-Signature': signature,
-				},
-				data: fullPayload,
-			} );
-
-			await expect( response ).toBeOK();
-
-			await expect
-				.poll(
-					async () => {
-						const updated = await wooCommerceApi.getProduct(
-							product.id
-						);
-						return updated.stock_quantity;
+				const response = await page.request.post( WEBHOOK_ENDPOINT, {
+					headers: {
+						'Content-Type': 'application/json',
+						'X-Izettle-Signature': signature,
 					},
-					{
-						message:
-							'Assert stock quantity reflects the InventoryBalanceChanged webhook payload',
-					}
-				)
-				.toBe( 18 );
+					data: fullPayload,
+				} );
+
+				await expect( response ).toBeOK();
+			} );
+
+			await test.step( 'Check that WooCommerce took the stock from the webhook', async () => {
+				await expect
+					.poll(
+						async () => {
+							const updated = await wooCommerceApi.getProduct(
+								product.id
+							);
+							return updated.stock_quantity;
+						},
+						{
+							message:
+								'Assert stock quantity reflects the InventoryBalanceChanged webhook payload',
+						}
+					)
+					.toBe( 18 );
+			} );
 		} finally {
-			await deleteProduct( wooCommerceApi, cli, product.id );
+			await posUtils.deleteProduct( product.id );
 		}
 	} );
 } );
