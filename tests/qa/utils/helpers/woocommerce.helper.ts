@@ -94,13 +94,3 @@ export async function setCurrency(
 		woocommerce_currency: currency,
 	} );
 }
-
-export async function ensureStoreConfigured(
-	wooCommerceUtils: WooCommerceUtils,
-	wooCommerceApi: WooCommerceApi
-): Promise< void > {
-	await ensureWooCommerceApiKeys( wooCommerceUtils, wooCommerceApi );
-	await setupSiteVisibility( wooCommerceUtils );
-	await setupGeneralSettings( wooCommerceApi );
-	await setupTaxes( wooCommerceUtils );
-}

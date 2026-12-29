@@ -83,9 +83,8 @@ export default defineConfig< BaseExtend >( {
             name: 'setup:env',
             testMatch: /00-setup\/env\.setup\.ts/,
         },
-        // Store-level config (permalinks, visibility, API keys, e-mails, general, tax).
-        // Not destructive on its own, but depends on setup:env having just run so it can
-        // refresh the admin session the reset invalidated. Runs via `npm run e2e:env:reset`.
+        // Store settings (permalinks, visibility, API keys, general, tax). Part of every
+        // run: shard:plugin-foundation depends on it, so the shards share one store setup.
         {
             name: 'setup:woocommerce',
             testMatch: /00-setup\/woocommerce\.setup\.ts/,
@@ -108,20 +107,19 @@ export default defineConfig< BaseExtend >( {
         {
             name: 'shard:plugin-foundation',
             testMatch: /01-plugin-foundation\/.*\.spec\.ts/,
-            dependencies: [ 'setup:env' ],
+            dependencies: [ 'setup:woocommerce' ],
         },
         {
             name: 'shard:onboarding',
             testMatch: /02-onboarding\/.*\.spec\.ts/,
             dependencies: [ 'shard:plugin-foundation' ],
         },
-        // These depend on setup:paypal-pos so a full run is ordered mechanically
-        // (01 → 02 → connect → 03 → 04 → 05 → disconnect). `dependencies` is the
-        // only ordering contract Playwright offers — without it, projects are
-        // scheduled by readiness, not declaration order. To run a single test
-        // without the chain, pass --no-deps (or `npm run e2e:test:single`): each
-        // spec's own beforeEach bootstraps what it needs idempotently. See
-        // docs/qa/README.md "Test Dependency Model".
+        // A full run: env → store → 01 → 02 → connect → 03, 04 and 05 → disconnect.
+        // 03, 04 and 05 depend only on the connection, so Playwright doesn't fix their
+        // order, and none of them may rely on another's state. With --no-deps
+        // (`npm run e2e:test:single`), each spec's beforeEach still activates the
+        // plugin and connects PayPal POS if needed. See docs/qa/README.md
+        // "Test Dependency Model".
         {
             name: 'shard:product-sync',
             testMatch: /03-product-sync\/.*\.spec\.ts/,
