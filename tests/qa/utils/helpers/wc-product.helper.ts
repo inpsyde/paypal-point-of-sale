@@ -1,10 +1,5 @@
 import { expect, type WooCommerceApi } from '@inpsyde/playwright-utils/build';
-import {
-	runWpCli,
-	processQueue,
-	syncProduct,
-	type AnyCli,
-} from './pos-cli.helper';
+import { processQueue, syncProduct, type AnyCli } from './pos-cli.helper';
 import { getPosProductUuid } from './webhook.helper';
 import type { WcProductsPage, ProductSyncStatus } from '../admin';
 import type { ZettleApiClient } from '../api';
@@ -41,20 +36,21 @@ export async function createProduct(
 }
 
 /**
- * Delete a WC product via WP-CLI — always, even in tests that never called processQueue().
- * REST deletion can fail with a stale nonce once processQueue() has run, so using WP-CLI
- * everywhere keeps cleanup uniform instead of depending on what each test happens to do.
+ * Delete a WC product permanently, for test cleanup, and let the plugin process the
+ * resulting queue jobs. pw-utils' deleteProduct() only moves it to the trash (M6),
+ * so this sends the REST request with `force` itself.
+ * @param wooCommerceApi
  * @param cli
  * @param productId
  */
 export async function deleteProduct(
+	wooCommerceApi: WooCommerceApi,
 	cli: AnyCli,
 	productId: number
 ): Promise< void > {
-	await runWpCli(
-		cli,
-		`wc product delete ${ productId } --force=true --user=1`
-	).catch( () => {} );
+	await wooCommerceApi
+		.wcRequest( 'delete', `products/${ productId }`, { force: true } )
+		.catch( () => {} );
 	await processQueue( cli );
 }
 

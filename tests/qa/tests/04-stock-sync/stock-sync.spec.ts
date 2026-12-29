@@ -95,7 +95,7 @@ test.describe( 'Stock Sync', () => {
 				} )
 				.toBe( 25 );
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -149,7 +149,7 @@ test.describe( 'Stock Sync', () => {
 				`Disabled inventory tracking for WC product ${ product.id } with UUID ${ posUuid }`
 			);
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -201,7 +201,7 @@ test.describe( 'Stock Sync', () => {
 
 			await deleteOrder( wooCommerceApi, order.id );
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 
@@ -286,7 +286,7 @@ test.describe( 'Stock Sync', () => {
 				)
 				.toBe( 18 );
 		} finally {
-			await deleteProduct( cli, product.id );
+			await deleteProduct( wooCommerceApi, cli, product.id );
 		}
 	} );
 } );

@@ -16,6 +16,8 @@ import { e2ePlugins } from '../../resources';
 
 export type AnyCli = VipCli | SshCli | WpEnvCli | LocalhostCli | DdevCli;
 
+// WP-CLI only where REST has no equivalent: the `zettle` commands and the plugin's
+// `woocommerce_zettle_settings` option. Use wooCommerceApi for WooCommerce data.
 export async function runWpCli(
 	cli: AnyCli,
 	command: string
