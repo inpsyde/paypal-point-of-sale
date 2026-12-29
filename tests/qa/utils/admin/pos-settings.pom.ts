@@ -1,8 +1,12 @@
-import { WpPage, expect } from '@inpsyde/playwright-utils/build';
+import {
+	WpPage,
+	expect,
+	wooCommerceUrls,
+} from '@inpsyde/playwright-utils/build';
 import { processQueue, type AnyCli } from '../helpers';
 
 export class PosSettingsPage extends WpPage {
-	url = '/wp-admin/admin.php?page=wc-settings&tab=zettle';
+	url = `${ wooCommerceUrls.admin.settings.home }&tab=zettle`;
 
 	// --- WC Settings tab ---
 	wcSettingsTab = () => this.page.locator( 'a.nav-tab[href*="tab=zettle"]' );

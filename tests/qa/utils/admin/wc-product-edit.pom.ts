@@ -1,4 +1,4 @@
-import { PostEditClassic, expect } from '@inpsyde/playwright-utils/build';
+import { PostEditClassic, expect, urls } from '@inpsyde/playwright-utils/build';
 
 export type WcProductType = 'simple' | 'variable' | 'grouped' | 'external';
 
@@ -26,7 +26,7 @@ export class WcProductEditPage extends PostEditClassic {
 	stockQuantityInput = () => this.page.locator( '#_stock' );
 
 	visitNew = async () => {
-		await this.page.goto( '/wp-admin/post-new.php?post_type=product' );
+		await this.page.goto( `${ urls.admin.post.new }product` );
 		await this.page.waitForLoadState( 'load' );
 	};
 
