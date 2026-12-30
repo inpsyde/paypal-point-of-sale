@@ -4,7 +4,7 @@ Tags: point-of-sale, inventory, stock-sync, woocommerce, pos
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,22 @@ Please report security bugs found in the source code of the PayPal POS plugin th
 8. Excluding a product from sync.
 
 == Changelog ==
+
+= 2.0.2 =
+
+* Fix - Resolved product link collisions that sent stock changes to the wrong PayPal POS product
+* Fix - Resolved missing validation of incoming webhook requests (reported by Naoki Kawahigashi & Sh3kaf)
+* Fix - Resolved webhook registration issues that stopped sync from PayPal POS to WooCommerce
+* Fix - Resolved incorrect stock updates for variants with more than one inventory location
+* Fix - Resolved repeated stock changes when PayPal POS sends the same webhook again
+* Fix - Resolved stale "Synced" status after PayPal POS rejected a product title update
+* Fix - Products with an empty name or a name longer than 256 characters are removed from PayPal POS until the name is fixed
+* Fix - Translations from WordPress.org are now loaded
+* Fix - The names of variant options in PayPal POS no longer depend on the site language
+* Fix - Resolved a notice about early translation loading in WP-CLI
+* Enhancement - A notice shows when the webhook registration failed or the site address changed
+* Enhancement - Rejected webhook requests are written to the log
+* Tweak - Tested up to WordPress 7.2 and WooCommerce 11.4
 
 = 2.0.1 =
 
