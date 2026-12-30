@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Syde\PayPal\PointOfSale;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
 use Error;
 
