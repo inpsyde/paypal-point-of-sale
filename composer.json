@@ -145,5 +145,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+pos-747-atomic-queue-lock.1d85103"
+    "version": "2.0.1+pos-747-atomic-queue-lock.cc7d3ee"
 }

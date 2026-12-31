@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue;
 
 /**
- * Needs no timeout: the operating system releases an flock() when the process ends, even after a crash.
- * Never delete the file: another process could lock a new one at the same path while this lock is still held.
+ * No timeout: the operating system releases an flock() when the process ends.
+ * The file must not be deleted: a new file at the same path has a separate lock.
  */
 class FileBasedLocker implements Locker
 {
@@ -30,7 +30,7 @@ class FileBasedLocker implements Locker
 
         $handle = $this->openFile();
         if ($handle === null) {
-            // Run unlocked, otherwise the queue would never run.
+            // No usable lock file: run unlocked.
             return true;
         }
 
@@ -38,7 +38,7 @@ class FileBasedLocker implements Locker
             return false;
         }
 
-        // Without $wouldBlock, a failed flock() means the file system does not support it: run unlocked too.
+        // Also reached if the file system does not support flock() ($wouldBlock is not set): run unlocked.
         $this->handle = $handle;
 
         return true;
@@ -61,7 +61,7 @@ class FileBasedLocker implements Locker
      */
     private function openFile(): mixed
     {
-        // Read access is enough to lock a file that another user created, such as root through WP-CLI.
+        // Read access is enough to lock a file owned by another user.
         foreach (['c', 'r'] as $mode) {
             // WP_Filesystem cannot lock files.
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged
