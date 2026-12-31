@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 // phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The domain differs from the WordPress.org slug on purpose, see the paypal-pos.load-wordpress-org-language-pack service.
 
-namespace Syde\PayPal\PointOfSale;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
 use Exception;
-use Inpsyde\Debug\ExceptionHandler;
-use Inpsyde\WcStatusReport\ReportItemFactoryInterface;
-use Psr\Container\ContainerInterface as C;
-use Psr\Log\LoggerInterface;
-use Syde\PayPal\PointOfSale\Http\ExceptionReportingRestClient;
-use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\Organization;
-use Syde\PayPal\PointOfSale\PhpSdk\RestClientInterface;
+use Syde\Vendor\Zettle\Inpsyde\Debug\ExceptionHandler;
+use Syde\Vendor\Zettle\Inpsyde\WcStatusReport\ReportItemFactoryInterface;
+use Syde\Vendor\Zettle\Psr\Container\ContainerInterface as C;
+use Syde\Vendor\Zettle\Psr\Log\LoggerInterface;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Http\ExceptionReportingRestClient;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Organization\Organization;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\RestClientInterface;
 use Throwable;
 
 if (!defined('ABSPATH')) {

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Syde\PayPal\PointOfSale;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
-use Inpsyde\Modularity\Package;
-use Inpsyde\Queue\Queue\Job\Context;
-use Inpsyde\Queue\Queue\Job\EphemeralJobRepository;
-use Inpsyde\Queue\Queue\Job\Job;
-use Syde\PayPal\PointOfSale\Onboarding\Job\ResetOnboardingJob;
-use Syde\PayPal\PointOfSale\Webhooks\ProcessedWebhookMessages;
+use Syde\Vendor\Zettle\Inpsyde\Modularity\Package;
+use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Context;
+use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\EphemeralJobRepository;
+use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\Job;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Onboarding\Job\ResetOnboardingJob;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\ProcessedWebhookMessages;
 
 if (!defined('WP_UNINSTALL_PLUGIN')) {
     die('Direct access not allowed.');

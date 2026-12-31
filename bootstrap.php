@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Syde\PayPal\PointOfSale;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
-use Inpsyde\Modularity\Module\Module;
-use Inpsyde\Modularity\Package;
-use Inpsyde\Modularity\Properties\PluginProperties;
-use Syde\PayPal\PointOfSale\Validation\ValidatorInterface;
+use Syde\Vendor\Zettle\Inpsyde\Modularity\Module\Module;
+use Syde\Vendor\Zettle\Inpsyde\Modularity\Package;
+use Syde\Vendor\Zettle\Inpsyde\Modularity\Properties\PluginProperties;
+use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Validation\ValidatorInterface;
 
 if (!defined('ABSPATH')) {
     exit;
