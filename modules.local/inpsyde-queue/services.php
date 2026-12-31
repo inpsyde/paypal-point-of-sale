@@ -157,7 +157,6 @@ return [
         return "{$container->get('inpsyde.queue.namespace')}_queue_running";
     },
     'inpsyde.queue.locker.file.path' => static function (C $container): string {
-        // Not ".lock": versions up to 2.0.1 delete that file.
         $namespace = $container->get('inpsyde.queue.namespace');
         $siteId = $container->get('inpsyde.queue.site');
         $tempDir = rtrim($container->get('inpsyde.queue.temp-dir'), '/');

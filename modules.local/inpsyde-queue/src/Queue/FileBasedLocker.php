@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Inpsyde\Queue\Queue;
 
 /**
- * No timeout: the operating system releases an flock() when the process ends.
  * The file must not be deleted: a new file at the same path has a separate lock.
  */
 class FileBasedLocker implements Locker
@@ -61,7 +60,7 @@ class FileBasedLocker implements Locker
      */
     private function openFile(): mixed
     {
-        // Read access is enough to lock a file owned by another user.
+        // 'r' is the fallback for a lock file that this user cannot write to.
         foreach (['c', 'r'] as $mode) {
             // WP_Filesystem cannot lock files.
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged
