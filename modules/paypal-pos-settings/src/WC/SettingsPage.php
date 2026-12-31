@@ -44,7 +44,7 @@ class SettingsPage extends WC_Settings_Page
      */
     public function get_settings()
     {
-        // phpcs:enable
+        // phpcs:enable PSR1.Methods.CamelCapsMethodName.NotCamelCaps, Syde.Functions.ReturnTypeDeclaration.NoReturnType
         return $this->settingsApi->get_form_fields();
     }
     public function output(): void
@@ -85,7 +85,7 @@ class SettingsPage extends WC_Settings_Page
      */
     public function save()
     {
-        // phpcs:enable
+        // phpcs:enable Syde.Functions.ReturnTypeDeclaration.NoReturnType
         $this->settingsApi->process_admin_options();
     }
 }

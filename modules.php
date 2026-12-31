@@ -22,9 +22,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Queue\ZettleQueueModule;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Settings\SettingsModule;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Sync\SyncModule;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
-if (!\defined('ABSPATH')) {
-    exit;
-}
+\defined('ABSPATH') || exit;
 return [
     InpsydeDebugModule::class,
     HttpClientModule::class,
