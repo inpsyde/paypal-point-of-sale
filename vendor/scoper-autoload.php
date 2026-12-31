@@ -39,13 +39,13 @@ if (!function_exists('humbug_phpscoper_expose_class')) {
 }
 (static function () {
     $exposedClasses = [
-        'Attribute' => 'Syde\Vendor\Zettle\Attribute',
+        'WP_CLI' => 'Syde\Vendor\Zettle\WP_CLI',
+        'WP_CLI\ExitException' => 'Syde\Vendor\Zettle\WP_CLI\ExitException',
         'PhpToken' => 'Syde\Vendor\Zettle\PhpToken',
         'ValueError' => 'Syde\Vendor\Zettle\ValueError',
         'UnhandledMatchError' => 'Syde\Vendor\Zettle\UnhandledMatchError',
+        'Attribute' => 'Syde\Vendor\Zettle\Attribute',
         'Stringable' => 'Syde\Vendor\Zettle\Stringable',
-        'WP_CLI' => 'Syde\Vendor\Zettle\WP_CLI',
-        'WP_CLI\ExitException' => 'Syde\Vendor\Zettle\WP_CLI\ExitException',
     ];
 
     $autoload = static function ($class) use ($exposedClasses) {
