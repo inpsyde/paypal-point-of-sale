@@ -43,9 +43,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\Uuid\Uuid;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 $key = static function (string $className): string {
     return "paypal-pos.sdk.builder.woocommerce.{$className}";

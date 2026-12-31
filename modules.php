@@ -22,9 +22,7 @@ use Syde\PayPal\PointOfSale\Settings\SettingsModule;
 use Syde\PayPal\PointOfSale\Sync\SyncModule;
 use Syde\PayPal\PointOfSale\Webhooks\WebhookModule;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 return [
     InpsydeDebugModule::class,
