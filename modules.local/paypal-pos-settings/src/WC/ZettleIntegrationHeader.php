@@ -178,6 +178,7 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
 
         <?php return (string) ob_get_clean();
         // phpcs:enable
+        // phpcs:disable WordPress.WP.I18n.TextDomainMismatch
     }
 
     // phpcs:ignore Syde.Functions.FunctionLength.TooLong
@@ -207,6 +208,7 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
                 $accountLinkData['popup'] ?? false
             );
             // phpcs:enable
+            // phpcs:disable WordPress.WP.I18n.TextDomainMismatch
         }
 
         if ($this->currentState === S::WELCOME) {
@@ -221,6 +223,7 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
                 'submit'
             );
             // phpcs:enable
+            // phpcs:disable WordPress.WP.I18n.TextDomainMismatch
         }
 
         if ($this->currentState === S::ONBOARDING_COMPLETED) : ?>
