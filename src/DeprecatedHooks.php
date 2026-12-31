@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Syde\PayPal\PointOfSale;
+namespace Syde\Vendor\Zettle\Syde\PayPal\PointOfSale;
 
 /**
  * Keeps the hook names used before the 2.0.0 rebranding working.
