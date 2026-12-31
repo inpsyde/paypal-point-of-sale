@@ -109,6 +109,7 @@ Please report security bugs found in the source code of the PayPal POS plugin th
 * Fix - Resolved webhook registration issues that stopped sync from PayPal POS to WooCommerce
 * Fix - Resolved incorrect stock updates for variants with more than one inventory location
 * Fix - Resolved repeated stock changes when PayPal POS sends the same webhook again
+* Fix - Resolved stock changes being sent twice to PayPal POS when two sync runs overlap
 * Fix - Resolved stale "Synced" status after PayPal POS rejected a product title update
 * Fix - Products with an empty name or a name longer than 256 characters are removed from PayPal POS until the name is fixed
 * Fix - Translations from WordPress.org are now loaded
