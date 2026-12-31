@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Syde\PayPal\PointOfSale\PhpSdk;
 
+defined('ABSPATH') || exit;
+
 use Psr\Container\ContainerInterface;
 use Psr\Container\ContainerInterface as C;
 use Psr\Http\Message\UriFactoryInterface;
@@ -77,10 +79,6 @@ use Syde\PayPal\PointOfSale\PhpSdk\Validator\WordPressImageValidator;
 use Syde\PayPal\PointOfSale\Provider;
 use Symfony\Component\Uid\Uuid;
 use wpdb;
-
-if (!defined('ABSPATH')) {
-    exit;
-}
 
 return array_merge(
     [

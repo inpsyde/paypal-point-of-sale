@@ -37,9 +37,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\VariantOption\VariantOptionCollect
 use Syde\PayPal\PointOfSale\PhpSdk\DAL\Entity\Vat\Vat;
 use Syde\PayPal\PointOfSale\PhpSdk\Exception\InvalidBuilderPayloadException;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 $key = static function (string $className): string {
     return "paypal-pos.sdk.builder.array.{$className}";
