@@ -20,6 +20,10 @@ class EphemeralLocker implements Locker
      */
     public function lock(): bool
     {
+        if ($this->isLocked) {
+            return false;
+        }
+
         $this->isLocked = true;
 
         return true;
@@ -33,13 +37,5 @@ class EphemeralLocker implements Locker
         $this->isLocked = false;
 
         return true;
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function isLocked(): bool
-    {
-        return $this->isLocked;
     }
 }
