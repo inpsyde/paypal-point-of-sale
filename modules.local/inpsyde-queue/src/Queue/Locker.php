@@ -20,7 +20,7 @@ namespace Inpsyde\Queue\Queue;
 interface Locker
 {
     /**
-     * Must be atomic, so that only one caller can get the lock.
+     * Must be atomic.
      *
      * @return bool False if the lock is already taken.
      */

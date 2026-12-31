@@ -88,7 +88,7 @@ class FileBasedLockerTest extends TestCase
 
     /**
      * GIVEN a finished run released the lock and another run holds it now
-     * WHEN the finished run releases the lock again, as at shutdown
+     * WHEN the finished run releases the lock again
      * THEN the lock stays with the current holder
      */
     public function testUnlockWhenRepeatedKeepsNextLock(): void
@@ -107,7 +107,7 @@ class FileBasedLockerTest extends TestCase
     /**
      * GIVEN a queue run holds the lock
      * WHEN it releases the lock
-     * THEN the lock file stays in place for later runs
+     * THEN the lock file still exists
      */
     public function testUnlockKeepsFile(): void
     {
@@ -120,7 +120,7 @@ class FileBasedLockerTest extends TestCase
     }
 
     /**
-     * GIVEN the lock file is read-only, as when another system user created it
+     * GIVEN the lock file is read-only
      * WHEN two runs try to take the lock
      * THEN only the first one gets it
      */
@@ -138,7 +138,7 @@ class FileBasedLockerTest extends TestCase
     /**
      * GIVEN the directory for the lock file does not exist
      * WHEN a queue run takes and releases the lock
-     * THEN both succeed, so that the queue runs unlocked instead of never
+     * THEN both succeed
      */
     public function testLockWhenDirectoryMissingSucceeds(): void
     {
