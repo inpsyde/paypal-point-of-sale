@@ -42,9 +42,7 @@ use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Iterator\WcProductAttachme
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\MapRecordCreator;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Map\OneToOneMapInterface;
 use Syde\Vendor\Zettle\Syde\PayPal\PointOfSale\PhpSdk\Uuid\Uuid;
-if (!\defined('ABSPATH')) {
-    exit;
-}
+\defined('ABSPATH') || exit;
 $key = static function (string $className): string {
     return "paypal-pos.sdk.builder.woocommerce.{$className}";
 };
