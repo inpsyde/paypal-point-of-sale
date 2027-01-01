@@ -113,6 +113,7 @@ class SyncStockJob implements Job
             wp_cache_flush_runtime();
         }
 
+        $isDone = true;
         foreach (
             $this->fetchVariantUuids(
                 $wcProduct,
@@ -165,7 +166,8 @@ class SyncStockJob implements Job
                 $logger
             );
             if (!$result) {
-                return false;
+                $isDone = false;
+                continue;
             }
             /**
              * Take care of the remaining stock change
@@ -176,19 +178,23 @@ class SyncStockJob implements Job
                     "This stock change $stockChange is larger than allowed by PayPal Point of Sale."
                     . ' We will sync the rest in a new request'
                 );
-                $this->execute(
+                $isRemainderDone = $this->execute(
                     Context::fromArray(
                         [
                             'productId' => $localId,
+                            'frontOffice' => $isFrontOffice,
                         ]
                     ),
                     $repository,
                     $logger
                 );
+                if (!$isRemainderDone) {
+                    $isDone = false;
+                }
             }
         }
 
-        return true;
+        return $isDone;
     }
 
     /**
@@ -323,12 +329,8 @@ class SyncStockJob implements Job
         } catch (ZettleRestException $exception) {
             $this->logException($exception, $logger);
 
-            /**
-             * Returning false means the job can be retried.
-             * It could be that 'manage_stock' has only recently been enabled and we
-             * are still waiting for a SetInventoryTrackingJob
-             */
-            return !$this->isRecoverable($exception);
+            // False means retry: the error is temporary, or a SetInventoryTrackingJob is still pending.
+            return !$this->isRecoverable($exception) && !$exception->isTemporary();
         }
 
         return true;

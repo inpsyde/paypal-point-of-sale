@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Syde\PayPal\PointOfSale\PhpSdk\Exception;
 
 use Exception;
+use Psr\Http\Client\NetworkExceptionInterface;
 use Throwable;
 
 class ZettleRestException extends Exception
@@ -56,6 +57,13 @@ class ZettleRestException extends Exception
     public function type(): string
     {
         return $this->json['errorType'] ?? self::TYPE_UNKNOWN;
+    }
+
+    public function isTemporary(): bool
+    {
+        return $this->getCode() === 429
+            || $this->getCode() >= 500
+            || $this->getPrevious() instanceof NetworkExceptionInterface;
     }
 
     public function developerMessage(): string
