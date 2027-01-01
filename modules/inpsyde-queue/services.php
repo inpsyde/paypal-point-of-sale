@@ -22,7 +22,6 @@ use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\JobRecordFactoryInterface;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\JobRepository;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\NullJob;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Job\WpDbJobRepository;
-use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Locker;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Runner\AggregateRunner;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Runner\AsyncRequestRunner;
 use Syde\Vendor\Zettle\Inpsyde\Queue\Queue\Runner\Runner;
@@ -162,23 +161,9 @@ return [
         $siteId = $container->get('inpsyde.queue.site');
         $tempDir = rtrim($container->get('inpsyde.queue.temp-dir'), '/');
 
-        return "{$tempDir}/{$namespace}-queue-{$siteId}.lock";
+        return "{$tempDir}/{$namespace}-queue-{$siteId}.flock";
     },
-    'inpsyde.queue.locker.timeout' => static function (C $container): int {
-        $namespace = strtoupper($container->get('inpsyde.queue.namespace'));
-        $envTimeout = (int) getenv("{$namespace}_QUEUE_FILE_LOCKER_TIMEOUT");
-        if ($envTimeout) {
-            return $envTimeout;
-        }
-
-        return max((int) ini_get('max_execution_time'), 30);
-    },
-    'inpsyde.queue.locker' => static function (C $container): Locker {
-        return new FileBasedLocker(
-            $container->get('inpsyde.queue.locker.timeout'),
-            $container->get('inpsyde.queue.locker.file.path')
-        );
-    },
+    'inpsyde.queue.locker' => $wire(FileBasedLocker::class, 'inpsyde.queue.locker.file.path'),
     'inpsyde.queue.runner' => static function (C $container): Runner {
         return new AggregateRunner(
             ...$container->get('inpsyde.queue.runners')

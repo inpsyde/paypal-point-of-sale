@@ -149,6 +149,7 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
         <?php 
         return (string) ob_get_clean();
         // phpcs:enable
+        // phpcs:disable WordPress.WP.I18n.TextDomainMismatch
     }
     // phpcs:ignore Syde.Functions.FunctionLength.TooLong
     protected function renderMeta(): string
@@ -168,11 +169,13 @@ class ZettleIntegrationHeader implements ZettleIntegrationTemplate
             // phpcs:disable WordPress.Security.EscapeOutput
             echo $this->renderLink($accountLinkData['url'], $accountLinkData['title'], $accountLinkData['icon'], 'btn btn-secondary', 'btn', '_blank', $accountLinkData['popup'] ?? false);
             // phpcs:enable
+            // phpcs:disable WordPress.WP.I18n.TextDomainMismatch
         }
         if ($this->currentState === S::WELCOME) {
             // phpcs:disable WordPress.Security.EscapeOutput
             echo $this->renderButton(__('Connect', 'paypal-point-of-sale'), 'save', __('Save changes', 'paypal-point-of-sale'), false, 'btn btn-primary', 'btn', 'submit');
             // phpcs:enable
+            // phpcs:disable WordPress.WP.I18n.TextDomainMismatch
         }
         if ($this->currentState === S::ONBOARDING_COMPLETED) {
             ?>

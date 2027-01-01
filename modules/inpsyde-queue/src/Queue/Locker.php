@@ -20,17 +20,14 @@ namespace Syde\Vendor\Zettle\Inpsyde\Queue\Queue;
 interface Locker
 {
     /**
-     * @return bool
+     * Must be atomic.
+     *
+     * @return bool False if the lock is already taken.
      */
     public function lock(): bool;
 
     /**
-     * @return bool
+     * Releases the lock only if this instance holds it.
      */
     public function unlock(): bool;
-
-    /**
-     * @return bool
-     */
-    public function isLocked(): bool;
 }

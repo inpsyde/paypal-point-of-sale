@@ -29,7 +29,7 @@ class LockingQueueProcessor implements QueueProcessor
 
     public function process(): int
     {
-        if ($this->locker->isLocked()) {
+        if (!$this->locker->lock()) {
             throw new QueueLockedException(
                 sprintf(
                     'The queue is currently locked by %s',
@@ -38,20 +38,11 @@ class LockingQueueProcessor implements QueueProcessor
             );
         }
 
-        $this->locker->lock();
-
-        /**
-         * At the end of script execution, unlock the queue again in case some Job
-         * caused an error that prevented this function from completing.
-         *
-         * We're using register_shutdown_function() instead of WordPress's 'shutdown'
-         * hook since WP/WC will generously call that hook during regular error recovery
-         */
-        register_shutdown_function([$this->locker, 'unlock']);
-        $result = $this->inner()->process();
-        $this->locker->unlock();
-
-        return $result;
+        try {
+            return $this->inner()->process();
+        } finally {
+            $this->locker->unlock();
+        }
     }
 
     protected function inner(): QueueProcessor

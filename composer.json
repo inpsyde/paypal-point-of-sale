@@ -145,5 +145,5 @@
             "dump-modules": "modules.php"
         }
     },
-    "version": "2.0.1+pos-709-retry-failed-stock-movements.ddee91d"
+    "version": "2.0.1+pos-709-retry-failed-stock-movements.8b85b27"
 }
