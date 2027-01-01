@@ -4,61 +4,72 @@ declare(strict_types=1);
 
 namespace Inpsyde\Queue\Queue;
 
+/**
+ * The file must not be deleted: a new file at the same path has a separate lock.
+ */
 class FileBasedLocker implements Locker
 {
-    private int $timeout;
-
     private string $file;
 
     /**
-     * FileBasedLocker constructor.
-     *
-     * @param int $timeout
-     * @param string $file
+     * @var resource|null
      */
-    public function __construct(int $timeout, string $file)
+    private $handle = null;
+
+    public function __construct(string $file)
     {
-        $this->timeout = $timeout;
         $this->file = $file;
     }
 
-    /**
-     * @return bool
-     */
     public function lock(): bool
     {
-        // Low-level file lock; WP_Filesystem is unavailable in queue runner context.
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-        return (bool) file_put_contents($this->file, (string) time());
-    }
-
-    /**
-     * @return bool
-     */
-    public function unlock(): bool
-    {
-        if (!file_exists($this->file)) {
-            return true;
-        }
-
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-        return unlink($this->file);
-    }
-
-    /**
-     * @return bool
-     */
-    public function isLocked(): bool
-    {
-        $file = $this->file;
-
-        if (!file_exists($file)) {
+        if ($this->handle !== null) {
             return false;
         }
 
-        $value = filemtime($file);
-        $expiration = time() - $this->timeout;
+        $handle = $this->openFile();
+        if ($handle === null) {
+            // No usable lock file: run unlocked.
+            return true;
+        }
 
-        return $value > $expiration;
+        if (!flock($handle, LOCK_EX | LOCK_NB, $wouldBlock) && $wouldBlock) {
+            return false;
+        }
+
+        // Also reached if the file system does not support flock() ($wouldBlock is not set): run unlocked.
+        $this->handle = $handle;
+
+        return true;
+    }
+
+    public function unlock(): bool
+    {
+        if ($this->handle === null) {
+            return true;
+        }
+
+        $isReleased = flock($this->handle, LOCK_UN);
+        $this->handle = null;
+
+        return $isReleased;
+    }
+
+    /**
+     * @return resource|null
+     */
+    private function openFile(): mixed
+    {
+        // 'r' is the fallback for a lock file that this user cannot write to.
+        foreach (['c', 'r'] as $mode) {
+            // WP_Filesystem cannot lock files.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged
+            $handle = @fopen($this->file, $mode);
+            if ($handle !== false) {
+                return $handle;
+            }
+        }
+
+        return null;
     }
 }

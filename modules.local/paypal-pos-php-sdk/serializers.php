@@ -27,9 +27,7 @@ use Syde\PayPal\PointOfSale\PhpSdk\Filter\DescriptionLengthFilter;
 use Syde\PayPal\PointOfSale\PhpSdk\Serializer\CallbackSerializer;
 use Syde\PayPal\PointOfSale\PhpSdk\Serializer\SerializerInterface;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 $key = static function (string $className): string {
     return "paypal-pos.sdk.serializer.{$className}";

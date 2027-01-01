@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Syde\PayPal\PointOfSale\PhpSdk;
 
+defined('ABSPATH') || exit;
+
 use Psr\Container\ContainerInterface;
 use Psr\Container\ContainerInterface as C;
-use Psr\Http\Message\UriFactoryInterface;
 use Syde\PayPal\PointOfSale\Container\WritableContainerInterface;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Image\Images;
 use Syde\PayPal\PointOfSale\PhpSdk\API\Inventory\Inventory;
@@ -77,10 +78,6 @@ use Syde\PayPal\PointOfSale\PhpSdk\Validator\WordPressImageValidator;
 use Syde\PayPal\PointOfSale\Provider;
 use Symfony\Component\Uid\Uuid;
 use wpdb;
-
-if (!defined('ABSPATH')) {
-    exit;
-}
 
 return array_merge(
     [
@@ -404,7 +401,7 @@ return array_merge(
         },
         'paypal-pos.sdk.api.oauth.users' => static function (C $container): Users {
             /**
-             * @var UriFactoryInterface $uriFactory
+             * @var \Psr\Http\Message\UriFactoryInterface $uriFactory
              */
             $uriFactory = $container->get('inpsyde.http-client.uri-factory');
 
@@ -415,7 +412,7 @@ return array_merge(
         },
         'paypal-pos.sdk.api.oauth.organizations' => static function (C $container): Organizations {
             /**
-             * @var UriFactoryInterface $uriFactory
+             * @var \Psr\Http\Message\UriFactoryInterface $uriFactory
              */
             $uriFactory = $container->get('inpsyde.http-client.uri-factory');
 
@@ -457,7 +454,7 @@ return array_merge(
         },
         'paypal-pos.sdk.api.products' => static function (C $container): Products {
             /**
-             * @var UriFactoryInterface $uriFactory
+             * @var \Psr\Http\Message\UriFactoryInterface $uriFactory
              */
             $uriFactory = $container->get('inpsyde.http-client.uri-factory');
 
@@ -472,7 +469,7 @@ return array_merge(
         },
         'paypal-pos.sdk.api.images' => static function (C $container): Images {
             /**
-             * @var UriFactoryInterface $uriFactory
+             * @var \Psr\Http\Message\UriFactoryInterface $uriFactory
              */
             $uriFactory = $container->get('inpsyde.http-client.uri-factory');
 
@@ -489,7 +486,7 @@ return array_merge(
         },
         'paypal-pos.sdk.api.webhooks' => static function (C $container): Subscriptions {
             /**
-             * @var UriFactoryInterface $uriFactory
+             * @var \Psr\Http\Message\UriFactoryInterface $uriFactory
              */
             $uriFactory = $container->get('inpsyde.http-client.uri-factory');
 
@@ -504,7 +501,7 @@ return array_merge(
         },
         'paypal-pos.sdk.api.inventory' => static function (C $container): Inventory {
             /**
-             * @var UriFactoryInterface $uriFactory
+             * @var \Psr\Http\Message\UriFactoryInterface $uriFactory
              */
             $uriFactory = $container->get('inpsyde.http-client.uri-factory');
 
@@ -518,7 +515,7 @@ return array_merge(
         },
         'paypal-pos.sdk.api.taxes' => static function (C $container): Taxes {
             /**
-             * @var UriFactoryInterface $uriFactory
+             * @var \Psr\Http\Message\UriFactoryInterface $uriFactory
              */
             $uriFactory = $container->get('inpsyde.http-client.uri-factory');
 
@@ -530,7 +527,7 @@ return array_merge(
         },
         'paypal-pos.sdk.api.inventory.locations' => static function (C $container): Locations {
             /**
-             * @var UriFactoryInterface $uriFactory
+             * @var \Psr\Http\Message\UriFactoryInterface $uriFactory
              */
             $uriFactory = $container->get('inpsyde.http-client.uri-factory');
 

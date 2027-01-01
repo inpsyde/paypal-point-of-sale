@@ -7,6 +7,8 @@ declare(strict_types=1);
 
 namespace Syde\PayPal\PointOfSale\Sync;
 
+defined('ABSPATH') || exit;
+
 use Exception;
 use Inpsyde\Queue\Processor\ProcessorBuilder;
 use Inpsyde\Queue\Processor\QueueProcessor;
@@ -57,10 +59,6 @@ use Syde\PayPal\PointOfSale\Sync\Status\SyncStatusCodes;
 use Syde\PayPal\PointOfSale\Sync\Validator\ProductValidator;
 use Throwable;
 use WC_Product_Variation;
-
-if (!defined('ABSPATH')) {
-    exit;
-}
 
 $job = static function (string $type): string {
     return "paypal-pos.job.{$type}";
